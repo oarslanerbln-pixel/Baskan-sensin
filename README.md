@@ -19,10 +19,14 @@ Mobile-first, low-poly 3D country-management strategy game (Turkish UI). Fiction
 | `World` | Three.js diorama, particles, camera, riso print post-process |
 | `Game` | UI flow, meta-progression (localStorage), history book |
 
-## Visual language: "Resmî Riso"
-A fictional state's paperwork printed in five riso inks (violet stamp, red, federal blue, sunflower, green) on cheap paper. Post-process pass: misregistered red drum, ink outlines, cel bands, halftone shadows, paper grain. UI motifs: typed documents (evrak), rubber stamps (mühür), revenue stamps (pul), tea-glass loyalty meters, a receipt HUD, a textbook-style history book.
+## Visual language: "Kâğıt Kesik" (pop-up book)
+The country is a pop-up book made of coloured paper stock. Stacked paper island layers, wavy paper sea rings, cut-out buildings with real window holes over a glowing back layer, white cut edges, a paper backdrop with hills, a sun and clouds on sticks. Houses, trees and people are paper dolls that spring up.
 
-Fonts: Rubik Mono One (display), Courier Prime (typed documents), Archivo (UI).
+Animation: the book unfolds at game start; the city grows outward with the economy; funded buildings squash and stretch; each phase has its own camera framing; every turn moves from morning to evening (windows light up); coups bring stick-puppet tanks; diplomacy moves fly as paper birds, jets and coins.
+
+UI: deckled paper sheets on coloured underlays, washi tape, stickers, sticky-note toasts, tea-glass loyalty meters, a textbook-style history book. Fonts: Lilita One, Fredoka, Caveat Brush.
+
+`design/stil-katalogu.html` holds the 15 explored styles (#07 was chosen).
 
 ## Test
 ```bash
