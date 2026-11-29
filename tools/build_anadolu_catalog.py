@@ -228,6 +228,17 @@ VITRAY=svg(''.join(f"<path d='{d}' fill='{c}' stroke='#1d1b24' stroke-width='3'/
 MARBLE=svg("<rect width='220' height='220' fill='#f6f4f0'/><g filter='url(#m)'><path d='M-20 60C40 40 80 90 140 70S230 30 260 60' stroke='#b9b3ab' stroke-width='3' fill='none'/><path d='M-20 150C50 120 100 180 160 150S240 120 260 140' stroke='#cfc9c1' stroke-width='2' fill='none'/><path d='M60 -10C70 60 40 120 80 230' stroke='#d9d4cc' stroke-width='1.5' fill='none'/></g>",220,220,"<filter id='m'><feTurbulence baseFrequency='.02' numOctaves='3' seed='4'/><feDisplacementMap in='SourceGraphic' scale='26'/></filter>")
 TERR=svg("<rect width='160' height='160' fill='#f3eee6'/>"+''.join(f"<path d='M{x} {y}l{_r.randint(3,9)} {_r.randint(-4,4)} {_r.randint(-3,4)} {_r.randint(3,8)}z' fill='{_r.choice(['#e76f51','#2a9d8f','#e9c46a','#264653','#f4a261','#c9ada7'])}'/>" for x,y in [(_r.randint(0,155),_r.randint(0,155)) for _ in range(80)]),160,160)
 CHALK=svg("<rect width='200' height='200' fill='#26332c'/><rect width='200' height='200' filter='url(#k)' opacity='.25'/>",200,200,"<filter id='k'><feTurbulence baseFrequency='.6' numOctaves='2'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.6 .9'/></filter>")
+
+def hamamT(id_,n,d,logo,ink,acc,btn=None,ink2=None):
+    btn=btn or acc
+    v=dict(bg='#f6f4f0',card='rgba(255,255,255,.94)',ink=ink,muted='#4f5963',acc=acc,acc2='#5f9ea0',opt='#ffffff',btn=btn,btnInk='#fff',t1=acc,t2='#cfe3e3',t3='#e9c0a6',t4='#d6dce3',r='22px')
+    return (id_,n,d,'Playfair Display','Nunito',v,[f'.shot{{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 40%),url("{MARBLE}") 0 0/220px 220px}}',
+      f'.hud{{background:#fff;border:2px solid {acc};box-shadow:0 8px 20px rgba(43,54,64,.16)}}',f'.cn{{font-weight:900;color:{ink};font-size:16px}}',f'.cn small{{color:{acc};font-weight:800;font-size:12px}}',
+      f'.st span{{background:#f4efe9;border:1.5px solid {acc}55;color:#3d4650;font-weight:800;font-size:10px}}',f'.st b{{color:{ink};font-size:19px;font-weight:900}}',
+      f'.tabs span{{font-weight:900;font-size:13px;color:{ink};opacity:1!important;border:1.5px solid {acc}66}}',f'.tabs span:first-child{{color:#fff}}',
+      f'.logo{{color:{logo};font-weight:900;font-size:38px;letter-spacing:.01em;text-shadow:0 1px 0 #fff,0 3px 0 {acc}55,0 8px 16px rgba(43,54,64,.18)}}',
+      f'.card{{box-shadow:0 12px 30px rgba(43,54,64,.16);border:1.5px solid {acc}55}}',f'.ttl{{font-weight:900;font-size:26px;color:{ink}}}',f'.kind{{font-weight:800;color:{acc}}}',
+      f'.card p{{color:{ink};font-size:14px}}',f'.opt{{color:{ink};font-weight:800;border:1.5px solid {acc}44}}','.note{color:#4f5963}'])
 T+=[
  mozT('mozege','Ege Mozaiği','Mavi, beyaz ve su yeşili taşlardan Ege mozaiği; kartlar beyaz mermer levha. Serin ve aydınlık.',['#1f6f9e','#5aa9e6','#e8f4f8','#9fd8d6','#ffffff','#2a9d8f'],'#d9e6ea',21,
   dict(bg='#5aa9e6',card='#fbfdff',ink='#143a5c',muted='#55728c',acc='#1f6f9e',acc2='#2a9d8f',opt='#eef6fb',btn='#1f6f9e',btnInk='#fff',t1='#2a9d8f',t2='#1f6f9e',t3='#5aa9e6',t4='#143a5c',r='6px'),'#143a5c'),
@@ -247,9 +258,7 @@ T+=[
  ('vitray','Vitray','Kalın siyah kurşun çizgilerle ayrılmış renkli cam parçaları; kartlar ışığı süzen buzlu cam. Işıl ışıl.','Marcellus','Nunito',
   dict(bg='#1d1b24',card='rgba(255,252,240,.93)',ink='#1d1b24',muted='#5a5666',acc='#e63946',acc2='#2a9d8f',opt='#f6f1e3',btn='#457b9d',btnInk='#fff',t1='#e9c46a',t2='#2a9d8f',t3='#e63946',t4='#f4a261',r='12px'),
   [f'.shot{{background:url("{VITRAY}") 0 0/100px 100px}}','.card,.hud{border:4px solid #1d1b24;box-shadow:0 0 22px rgba(233,196,106,.45)}','.logo{color:#fffcf0;text-shadow:0 0 10px #e9c46a,2px 2px 0 #1d1b24;letter-spacing:.06em}']),
- ('hamam','Hamam Mermeri','Damarlı beyaz mermer, buharlı degrade ve bakır tas aksanları. Ferah, temiz ve dinlendirici.','Cormorant Garamond','Nunito',
-  dict(bg='#f6f4f0',card='rgba(255,255,255,.88)',ink='#2f3a44',muted='#6f7a84',acc='#b8642e',acc2='#5f9ea0',opt='rgba(246,244,240,.9)',btn='#b8642e',btnInk='#fff',t1='#e7d8c6',t2='#cfe3e3',t3='#e9c0a6',t4='#d6dce3',r='30px'),
-  [f'.shot{{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0) 40%),url("{MARBLE}") 0 0/220px 220px}}','.card{box-shadow:0 10px 30px rgba(47,58,68,.12);backdrop-filter:blur(4px)}','.ttl{font-style:italic;font-weight:700;font-size:28px}','.logo{color:#b8642e;font-style:italic;font-weight:700;font-size:34px}']),
+ hamamT('hamam','Hamam Mermeri','Damarlı beyaz mermer ve buhar; kalın bakır başlık, belirgin beyaz HUD kutuları, koyu ve net metinler. Ferah ama güçlü.','#8a3c17','#2b3640','#b8642e'),
  ('gazoz','Gazoz Etiketi','70\'lerin mahalle bakkalı: dalgalı kenarlı etiketler, kırmızı-mavi-sarı, yıldız patlamaları. Neşeli ve nostaljik.','Lilita One','Nunito',
   dict(bg='#ffd23f',card='#ffffff',ink='#173a8a',muted='#4a5f9c',acc='#e63946',acc2='#173a8a',opt='#fff4c4',btn='#e63946',btnInk='#fff',t1='#e63946',t2='#173a8a',t3='#2bb673',t4='#ffffff',r='999px'),
   ['.shot{background:repeating-conic-gradient(from 0deg at 50% 50%,#ffd23f 0 10deg,#ffe57a 10deg 20deg)}','.card{border-radius:24px;border:4px solid #173a8a;box-shadow:0 0 0 6px #fff,0 0 0 9px #e63946}','.opt{border-radius:999px;border:2px solid #173a8a}','.logo{color:#e63946;text-shadow:3px 3px 0 #fff,5px 5px 0 #173a8a;font-size:34px}','.tabs span{color:#fff}','.tabs span:nth-child(4){color:#173a8a}']),
@@ -262,6 +271,8 @@ T+=[
  ('kutahya','Kütahya Sırı','Kalın, parlak seramik sırrı: firuze ve kobalt akıntılar, beyaz sır kartlar. Fırından yeni çıkmış gibi.','Cinzel','Nunito',
   dict(bg='#1f6f8b',card='#fbfdfc',ink='#123a4f',muted='#4f7486',acc='#c8442f',acc2='#e0a526',opt='#edf6f7',btn='#123a4f',btnInk='#fff',t1='#4fc1c9',t2='#e0a526',t3='#c8442f',t4='#a5d6e0',r='26px 26px 34px 18px'),
   ['.shot{background:radial-gradient(ellipse 40px 120px at 15% 0,#4fc1c9 60%,transparent 61%),radial-gradient(ellipse 30px 90px at 45% 0,#a5d6e0 60%,transparent 61%),radial-gradient(ellipse 36px 140px at 78% 0,#2a9db0 60%,transparent 61%),linear-gradient(180deg,#1f6f8b,#123a4f)}','.card{box-shadow:inset 0 -10px 18px rgba(18,58,79,.08),0 14px 28px rgba(0,0,0,.25),inset 0 6px 0 rgba(255,255,255,.9)}','.btn{box-shadow:inset 0 4px 0 rgba(255,255,255,.25)}','.logo{color:#fbfdfc;text-shadow:0 3px 0 #123a4f;font-weight:700}','.tabs span:nth-child(3){color:#fff}']),
+ hamamT('hamambakir','Hamam Mermeri · Bakır Vurgulu','Aynı mermer, daha sıcak: bakır başlık ve bakır çerçeveli kutular, koyu kahve metin.','#7a2f12','#3a2418','#c0602a'),
+ hamamT('hamamlacivert','Hamam Mermeri · Lacivert','Mermerin serinliğiyle lacivert başlık ve kutular; bakır yalnızca butonda. En net okunan yorum.','#1d3557','#1d3557','#2f5d8a','#b8642e')
 ]
 css=[];tiles=[]
 for i,(id_,n,d,fd,fb,v,rules) in enumerate(T, start=1):
@@ -279,12 +290,12 @@ for i,(id_,n,d,fd,fb,v,rules) in enumerate(T, start=1):
  </div></div>
  <div class="meta"><div class="mh"><div><span class="num">{i:02d}</span><h2>{n}</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>{d}</p>
  <div class="row"><div class="sw">{sw}</div><div class="fn"><b>{fd}</b> başlık · <b>{fb}</b> metin</div></div></div></article>''')
-fams=['Lilita One','Caveat:wght@700','Gaegu:wght@400;700','Alfa Slab One','Baloo 2:wght@600;800','VT323','IBM Plex Sans:wght@400;600','Fredoka:wght@500;700','Marcellus','Amiri:ital,wght@0,400;0,700;1,700','Abril Fatface','Cinzel:wght@600;700','Anton','Oswald:wght@500;600','Courier Prime','Cormorant Garamond:ital,wght@0,600;1,700','Playfair Display:ital,wght@1,800','Lora:wght@400;600','Fraunces:ital,wght@1,700','Instrument Serif:ital@0;1','Inter:wght@400;600','Cinzel Decorative:wght@400;700','Nunito:wght@400;600;800','Josefin Sans:wght@400;700','Mulish:wght@400;700','Bitter:wght@400;600','DM Sans:wght@400;700']
+fams=['Lilita One','Caveat:wght@700','Gaegu:wght@400;700','Alfa Slab One','Baloo 2:wght@600;800','VT323','IBM Plex Sans:wght@400;600','Fredoka:wght@500;700','Marcellus','Amiri:ital,wght@0,400;0,700;1,700','Abril Fatface','Cinzel:wght@600;700','Anton','Oswald:wght@500;600','Courier Prime','Cormorant Garamond:ital,wght@0,600;1,700','Playfair Display:ital,wght@0,800;0,900;1,800','Lora:wght@400;600','Fraunces:ital,wght@1,700','Instrument Serif:ital@0;1','Inter:wght@400;600','Cinzel Decorative:wght@400;700','Nunito:wght@400;600;800','Josefin Sans:wght@400;700','Mulish:wght@400;700','Bitter:wght@400;600','DM Sans:wght@400;700']
 link='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'+'&'.join('family='+f.replace(' ','+') for f in fams)+'&display=swap">'
 chrome=re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">\n?','',chrome)
 chrome=chrome.replace('<link rel="preconnect" href="https://fonts.googleapis.com">','<link rel="preconnect" href="https://fonts.googleapis.com">\n'+link,1).replace('<title>Başkan Sensin Arayüz Kataloğu</title>','<title>Anadolu Tema Kataloğu</title>')
 body=f'''<div class="wrap">
- <header><div class="eb">Başkan Sensin · Anadolu teması</div><h1>Anadolu teması: 63 seçenek</h1>
+ <header><div class="eb">Başkan Sensin · Anadolu teması</div><h1>Anadolu teması: 65 seçenek</h1>
  <p>Hepsi aynı Anadolu ekranını gösteriyor: HUD, sekmeler, logo ve "Kırk Yıl Hatırı" kartı. Lale Bahçesi'nden çini mavisi, turkuaz ve altın tezhip; Kilim'den kök boya kırmızısı, safran ve zikzak dokuma geliyor. Oranlar her örnekte farklı; 11–20 açık ve ferah tonlarda; 21–30 gerçek kilim motifleri ve çay kültürüyle; 31–40 bambaşka sanat dallarından: ebru, hat, Karagöz, İznik, Yeşilçam ve dahası; 41–50 malzemeler ve zanaatlar: boya kalemi, linol, mozaik, etamin, bakır, kil, tüplü TV, kündekari, plaj havlusu, cam lamba; 51–56 Mozaik ve Bakır'ın renk yorumları; 57–63 yeni yönler. Beğendiğini seç, uygulayayım.</p></header>
  <section class="legend" aria-label="Kilim motifleri sözlüğü"><b>Kilim motifleri sözlüğü</b><div>{''.join(f'<span><i style="background-image:url(&quot;{u}&quot;)"></i><em>{n}</em><small>{d}</small></span>' for n,u,d in LEG)}</div><small class="lnote">Anlamlar, bu motiflere halk geleneğinde yaygın olarak yüklenen yorumlardır.</small></section>
  <div class="bar"><b>Seçimlerin:</b><span id="picks">Henüz seçim yok.</span><button class="primary" id="copy">Seçimleri kopyala</button></div>
