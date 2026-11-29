@@ -67,6 +67,8 @@ while (steps++ < 600) {
   const state = await page.evaluate(() => {
     const q = s => document.querySelector(s); const vis = e => e && !e.disabled && e.offsetParent !== null;
     if (q('#bNew') && !q('#overlay').hidden) return 'book';
+    if (vis(q('#iNext'))) { q('#iNext').click(); return 'intro'; }
+    if (vis(q('#cOk'))) { q('#cOk').click(); return 'coach'; }
     for (const s of ['#eOk', '#bNext', '#cont', '.outcome ~ .btn', '.opt']) { const e = q(s); if (vis(e)) { e.click(); return s; } }
     if (vis(q('#bOk'))) { const G = window.BS.Game.G; const left = G.tokens - Object.values(G.alloc).reduce((a, b) => a + b, 0); if (left > 0) { const ks = ['eko', 'sag', 'ist', 'dis', 'egi', 'sav']; const k = ks[(G.t + left) % 6]; q(`.mchip[data-k=${k}]`).click(); return 'alloc'; } q('#bOk').click(); return 'budget-ok'; }
     const mv = [...document.querySelectorAll('.mv')].find(vis); if (mv) { mv.click(); return 'move'; }

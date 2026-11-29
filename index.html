@@ -315,6 +315,34 @@ textarea.copy{width:100%;height:110px;margin-top:10px;border:0;border-radius:8px
 .nextp{margin-top:10px;font:500 12.5px var(--body);color:var(--plum2)}
 .nextp i{display:block;height:8px;border-radius:4px;background:var(--paper3);margin-top:4px;overflow:hidden}
 .nextp i b{display:block;height:100%;background:var(--mustard);border-radius:4px}
+/* v1.6: settings, large text, calm motion, share image */
+body.big .card p,body.big .opt,body.big .hint,body.big .notes,body.big .subs p,body.big .outcome p,body.big .pages,body.big .mv b,body.big .res{font-size:17.5px!important}
+body.big .mm,body.big .mv small,body.big .h,body.big .mrow,body.big .teaRow,body.big .npcn,body.big .evr{font-size:13.5px}
+body.big .card h2{font-size:26px}
+body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed rgba(59,47,74,.2);font:500 15px var(--body)}
+.srow input[type=range]{flex:1;max-width:170px;accent-color:var(--coral)}
+.seg{display:flex;background:var(--paper2);border-radius:999px;padding:3px;flex:none}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 12px;font:500 13px var(--body);color:var(--plum2)}
+.seg button.on{background:var(--coral);color:var(--cream)}
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--coral);cursor:pointer;text-decoration:underline dotted}
+.shareimg{display:block;width:100%;border-radius:8px;margin-top:12px;box-shadow:0 4px 0 rgba(59,47,74,.2);-webkit-touch-callout:default;user-select:auto}
+/* Story intro */
+#overlay.soft{background:rgba(59,47,74,.12)}
+.ov.intro{--uc:var(--mustard);cursor:pointer}
+.ov.intro h2{font:26px/1.1 var(--display);margin:4px 0 10px}
+.ov.intro p{font:400 15.5px/1.45 var(--body);margin:0 0 10px}
+.islide{animation:slideIn .45s var(--pop)}
+@keyframes slideIn{from{transform:translateX(30px) rotate(1.5deg);opacity:0}}
+.ihand{font:24px/1.15 var(--hand)!important;color:var(--coral)}
+.icab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.icab.one{grid-template-columns:1fr}
+.icab>div{display:flex;gap:8px;align-items:center;background:var(--paper2);border-radius:8px 12px 9px 11px;padding:6px 8px;min-width:0;animation:dealIn .5s var(--pop) backwards}
+.icab .pt,.icab img{flex:none}
+.icab span{min-width:0}.icab b{display:block;font:15px var(--display)}.icab small{font:400 11.5px/1.3 var(--body);color:var(--plum2)}
+.inav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.inav .btn{min-height:46px;padding:10px 18px;font-size:17px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--paper3)}.dots i.on{background:var(--coral);transform:scale(1.3)}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
 .shake{animation:hshake .5s}
 @keyframes hshake{20%{transform:translateX(-8px) rotate(-1.5deg)}40%{transform:translateX(7px) rotate(1.2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -333,7 +361,7 @@ textarea.copy{width:100%;height:110px;margin-top:10px;border:0;border-radius:8px
     <div class="hbtns">
       <button id="bIntel" aria-label="Gizli rapor" title="Gizli rapor">🔍</button>
       <button id="bCab" aria-label="Kabine" title="Kabine">👥</button>
-      <button id="bSnd" aria-label="Sesi kapat" title="Ses">🔊</button>
+      <button id="bSet" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
     </div>
   </div>
   <div class="stats">
@@ -391,7 +419,7 @@ const NPC = {
 // ---------- Util ----------
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function hashStr(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0; }
 function makeRng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
@@ -554,6 +582,20 @@ const Sim = (() => {
     return null;
   }
 
+  // Relationship thresholds turn diplomacy into lasting consequences.
+  function rivalCard(G) {
+    for (let i = 0; i < G.rivals.length; i++) {
+      const R = G.rivals[i];
+      if (!R.ally && !R.offered && R.rel >= 40) { R.offered = true; return { kind: 'rival', rival: i, art: '🤝', title: `${R.name} ittifak öneriyor`, text: `${R.leader} kapıda; elinde çiçek ve 40 sayfalık bir antlaşma var: "Birlikte daha güçlüyüz!"`, opts: [
+        { l: 'İmzala', fx: { rep: 4, soft: 2, econ: 3 }, run: () => { R.ally = true; return `${R.name} artık müttefikin. Düellolarda yanında duracak.`; } },
+        { l: 'Nazikçe reddet', fx: { rep: 1 }, run: () => { R.rel -= 10; return `${R.leader} çiçekleri geri aldı.`; } }] }; }
+      if (R.rel <= -40 && G.t - (R.crisisT ?? -99) >= 5) { R.crisisT = G.t; return { kind: 'rival', rival: i, art: '🚧', title: `${R.name} ile sınır krizi`, text: `${R.leader} sınıra dikenli tel ve çok sinirli bir bando gönderdi. Ticaret durdu.`, opts: [
+        { l: 'Askerleri sınıra gönder', fx: { rep: -3 }, ch: { p: G => clamp(.5 + (G.v.mil - R.mil) / 80, .1, .9), w: { fx: { appr: 4, hard: 1 }, m: 'Bando geri çekildi. Sınır sakin.', run: () => { R.rel += 20; return ''; } }, f: { fx: { appr: -6, mil: -4 }, m: 'Tanklarımız çamura saplandı. Rezalet.' } } },
+        { l: 'Arabulucu çağır', fx: { cash: -2, rep: 3 }, run: () => { R.rel += 25; return 'Arabulucu iki tarafa da baklava ikram etti. Gerginlik azaldı.'; } },
+        { l: 'Ambargoya katlan', fx: { econ: -6 }, run: () => { R.rel += 5; return 'Raflar boşaldı ama kimse ateş etmedi.'; } }] }; }
+    }
+    return null;
+  }
   function beginTurn(G) {
     G.t++; const cards = [], notes = [];
     const due = G.queue.filter(q => q.t === G.t); G.queue = G.queue.filter(q => q.t !== G.t);
@@ -567,6 +609,7 @@ const Sim = (() => {
     G.income = 4 + Math.floor(G.v.econ / 20) + (G.cash < 0 ? -1 : 0); G.tokens = G.income;
     for (const m of MIN) { const M = G.min[m.k]; M.demand = clamp(1 + ri(G.rng, 0, 1) + TRAITS[M.trait].d + (m.k === 'sav' && G.v.unrest > 60 ? 1 : 0), 1, 4); }
     if (G.t > 1) { const ag = agendaCard(G); if (ag) cards.push(ag); }
+    if (G.t > 2 && cards.length < 2) { const rc = rivalCard(G); if (rc) cards.push(rc); }
     let pool = EV.filter(e => !G.used.includes(e.id)); if (!pool.length) { G.used = []; pool = EV.slice(); }
     const e = pick(G.rng, pool); G.used.push(e.id);
     cards.push({ kind: 'event', ...e, text: typeof e.text === 'function' ? e.text(G) : e.text });
@@ -589,7 +632,7 @@ const Sim = (() => {
     if (o.d) G.queue.push({ t: G.t + o.d.in, fx: o.d.fx, msg: o.d.msg, p: o.d.p, art: o.d.art });
     if (o.run) { const m = o.run(G); if (m) msgs.push(m); }
     const msg = msgs.filter(Boolean).join(' ');
-    if (card.kind !== 'news') addLog(G, `${card.title}: "${o.l}"${msg ? ' — ' + msg : ''}`, card.kind, card.kind === 'coup' ? 6 : card.kind === 'agenda' ? 3 : 1);
+    if (card.kind !== 'news') addLog(G, `${card.title}: "${o.l}"${msg ? ' — ' + msg : ''}`, card.kind, card.kind === 'coup' ? 6 : card.kind === 'agenda' || card.kind === 'rival' ? 3 : 1);
     return { msg, good, delta: diff(b, snap(G)), pending: !!o.d };
   }
 
@@ -611,6 +654,7 @@ const Sim = (() => {
     if (mk === 'diplo') { if (v.rep > 65) { s += 1; fl = 'Uluslararası itibarın masada ağır bastı. '; } else if (v.rep < 30) { s -= 1; fl = 'Kimse sözüne güvenmedi. '; } }
     if (mk === 'ekonomi') { if (v.econ > 65) { s += 1; fl = 'Güçlü ekonomi pazarlık gücü verdi. '; } else if (v.econ < 30) { s -= 1; fl = 'Kasadaki örümcekleri herkes gördü. '; } }
     if (mk === 'casus' && G.rng() < (1 - v.intel / 100) * .6) { s = -2; v.rep -= 6; fl = 'Ajanımız takma bıyığı düşünce yakalandı! '; }
+    if (R.ally && s < 2) { s += 1; fl += 'Müttefikin yanındaydı. '; }
     s = clamp(s, -2, 2);
     applyFx(G, { 2: { rep: 4, appr: 4 }, 1: { rep: 2, appr: 2 }, 0: {}, '-1': { appr: -3, rep: -2 }, '-2': { appr: -6, rep: -4, unrest: 4 } }[s]);
     if (s === 2 && (card === 'teklif' || card === 'ambargo')) applyFx(G, { econ: 4 });
@@ -658,7 +702,7 @@ const Sim = (() => {
     v.intel += P('ist') * 6; v.health += P('sag') * 3.0; G.appr += P('sag') * .8 + P('egi') * .4;
     if (A.egi > 0) G.queue.push({ t: G.t + 3, fx: { tech: +(P('egi') * 3.6).toFixed(2), soft: +(P('egi') * .5).toFixed(2) }, quiet: true, msg: 'Okullara yapılan yatırım meyve verdi: Bilim ▲' });
     if (A.sav >= 4) { G.appr -= (A.sav - 3) * 1.5; notes.push('"Tank mı, ekmek mi?" tartışması büyüyor.'); }
-    if (v.rep > 60) G.soft += .5; if (v.mil > 60) G.hard += .5;
+    if (v.rep > 60) G.soft += .5; if (v.mil > 60) G.hard += .5; G.soft += G.rivals.filter(r => r.ally).length * .3;
     clampAll(G);
     if (!canAfford(G, mk)) mk = 'geri';
     const duel = resolveDuel(G, mk);
@@ -709,13 +753,13 @@ const Sim = (() => {
 // SOUND — WebAudio synth sfx + tiny procedural music loop
 // =====================================================================
 const Sound = (() => {
-  let ctx = null, master, sfxG, musG, noiseBuf, muted = false, step = 0, nextT = 0, mood = 'calm';
+  let ctx = null, master, sfxG, musG, noiseBuf, muted = false, step = 0, nextT = 0, mood = 'calm', volM = 1, volS = 1;
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ctx.destination);
-    sfxG = ctx.createGain(); sfxG.gain.value = .9; sfxG.connect(master); musG = ctx.createGain(); musG.gain.value = .16; musG.connect(master);
+    sfxG = ctx.createGain(); sfxG.gain.value = .9 * volS; sfxG.connect(master); musG = ctx.createGain(); musG.gain.value = .16 * volM; musG.connect(master);
     const len = ctx.sampleRate; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     nextT = ctx.currentTime + .15; setInterval(sched, 50);
     document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
@@ -769,6 +813,7 @@ const Sound = (() => {
   }
   return {
     init, setMood: m => { mood = m; },
+    vol: (m, x) => { volM = m; volS = x; if (ctx) { musG.gain.value = .16 * m; sfxG.gain.value = .9 * x; } },
     play: k => { if (!ctx || muted) return; try { sfx[k] && sfx[k](); } catch (e) { } },
     toggle: () => { muted = !muted; if (master) master.gain.value = muted ? 0 : .8; return muted; }
   };
@@ -1146,11 +1191,28 @@ const World = (() => {
 // =====================================================================
 const Game = (() => {
   const el = { hud: $('#hud'), panel: $('#panel'), ov: $('#overlay'), modal: $('#modal'), toast: $('#toast'), flash: $('#flash'), phase: $('#phase'), coach: $('#coach') };
-  const RUN_KEY = 'baskan-sensin-run-v1'; let REC = null, TURNS = [];
+  const RUN_KEY = 'baskan-sensin-run-v2'; let REC = null, TURNS = [];
   const loadRun = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && r.seed && Array.isArray(r.turns) ? r : null; } catch (e) { return null; } };
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
-  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
+  const buzz = p => { if (meta.settings && meta.settings.haptic === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
+  const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true }, meta.settings || {}));
+  function applySettings() { const st = SET(); document.body.classList.toggle('big', st.big); document.body.classList.toggle('calm', st.calm); REDUCED = st.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; Sound.vol(st.music / 100, st.sfx / 100); }
+  function showSettings() {
+    Sound.init(); applySettings(); const st = SET(); Sound.play('click');
+    modal(`<div class="mtop"><h3>Ayarlar</h3><button class="x" aria-label="Kapat">✕</button></div>
+      <label class="srow" for="sMus"><span>🎵 Müzik</span><input type="range" id="sMus" min="0" max="100" value="${st.music}"></label>
+      <label class="srow" for="sSfx"><span>🔔 Efektler</span><input type="range" id="sSfx" min="0" max="100" value="${st.sfx}"></label>
+      <div class="srow"><span>🔠 Metin</span><div class="seg" data-k="big"><button data-v="0">Normal</button><button data-v="1">Büyük</button></div></div>
+      <div class="srow"><span>🎞️ Hareket</span><div class="seg" data-k="calm"><button data-v="0">Tam</button><button data-v="1">Azaltılmış</button></div></div>
+      <div class="srow"><span>📳 Titreşim</span><div class="seg" data-k="haptic"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+      <p class="hint">Ayarlar bu cihazda saklanır.</p>`);
+    const sync = () => el.modal.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!st[sg.dataset.k])));
+    sync();
+    el.modal.querySelectorAll('.seg button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; st[k] = b.dataset.v === '1'; saveMeta(); applySettings(); sync(); Sound.play('click'); if (k === 'haptic') buzz(25); });
+    $('#sMus').oninput = e => { st.music = +e.target.value; applySettings(); saveMeta(); };
+    $('#sSfx').oninput = e => { st.sfx = +e.target.value; applySettings(); saveMeta(); }; $('#sSfx').onchange = () => Sound.play('coin');
+  }
   const ICON = { cash: '💰', appr: '❤️', soft: '🕊️', hard: '⚔️', econ: '📈', mil: '🪖', rep: '🌍', tech: '🔬', health: '🩺', intel: '🕵️', unrest: '😠', stab: '🏛️' };
   function hints(o) { const out = [], fx = o.fx || {}; for (const k in fx) { const v = fx[k]; if (!v || !ICON[k]) continue; const good = k === 'unrest' ? v < 0 : v > 0; out.push(`<span class="h ${good ? 'p' : 'n'}">${ICON[k]}${k === 'cash' ? (v > 0 ? '+' : '') + v : v > 0 ? '▲' : '▼'}</span>`); } if (o.loy || o.loyAll) out.push('<span class="h">🍵</span>'); if (o.ch) out.push('<span class="h">🎲</span>'); if (o.d) out.push('<span class="h">⏳</span>'); return out.join(''); }
   const COACH = { 0: 'Her tur 1–3 karar kartı gelir. Seçeneklerin yanındaki simgeler neyi etkileyeceğini gösterir: 🎲 şansa bağlı, ⏳ etkisi birkaç tur sonra gelir.', 1: 'Jetonları binalara sürükle ya da dosyalara dokun. Her bakanın bir isteği var; çay bardağı boşalan bakan sorun çıkarır.', 2: 'Rakibin kartlarından istihbaratın kadarını görürsün. Kartına göre hamle seç. Gözdağı itibar yakar.', 3: 'Gazete turun özetidir. Üstteki 🎯 hedefi dönem sonunda tutturursan halk +4. 🗳 anket, seçimde ne alacağının tahmini.' };
@@ -1195,7 +1257,7 @@ const Game = (() => {
 
   // ---- small UI helpers ----
   const UC = { card: 'var(--mustard)', budget: 'var(--leaf)', duel: 'var(--rose)', result: 'var(--sea)' };
-  const UCK = { event: 'var(--mustard)', news: 'var(--sea)', coup: 'var(--tomato)', agenda: 'var(--lilac)', proposal: 'var(--leaf)' };
+  const UCK = { rival: 'var(--rose)', event: 'var(--mustard)', news: 'var(--sea)', coup: 'var(--tomato)', agenda: 'var(--lilac)', proposal: 'var(--leaf)' };
   function sheet(html, cls = '', keep = false, uc) {
     const cur = el.panel.firstElementChild;
     if (keep && cur && cur.dataset.kind === cls) { const sh = cur.querySelector('.sheet'); sh.innerHTML = html; return sh; }
@@ -1228,7 +1290,7 @@ const Game = (() => {
   }
   function setStat(id, val, fmt) { const box = $('#' + id), b = box.querySelector('b'), old = b.dataset.v; b.textContent = fmt ? fmt(val) : val; if (old !== undefined && +old !== val) { box.classList.remove('up', 'down'); void box.offsetWidth; box.classList.add(val > +old ? 'up' : 'down'); } b.dataset.v = val; }
   function renderHUD() {
-    if (!G) return; const T = Sim.TERM_LEN, inTerm = ((G.t - 1) % T) + 1;
+    if (!G) return; const T = Sim.TERM_LEN, inTerm = Math.max(1, ((G.t - 1) % T) + 1);
     $('#hCountry').textContent = G.country.full; $('#hTurn').textContent = `${Math.min(G.term, Sim.MAX_TERMS)}. Dönem · Tur ${inTerm}/${T}`;
     setStat('sCash', Math.round(G.cash)); setStat('sAppr', Math.round(G.appr), v => v + '%'); setStat('sSoft', Math.floor(G.soft)); setStat('sHard', Math.floor(G.hard));
     const left = T - inTerm; setStat('sElec', left, v => v === 0 ? 'Şimdi' : v + ' tur');
@@ -1245,7 +1307,7 @@ const Game = (() => {
     el.ov.hidden = false; const run = loadRun();
     el.ov.innerHTML = `<div class="ov title">
       <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.5</span></div>
+      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.6 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
       <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>
@@ -1263,6 +1325,7 @@ const Game = (() => {
     el.ov.querySelectorAll('.perk').forEach(b => b.onclick = () => { selPerk = b.dataset.id; el.ov.querySelectorAll('.perk').forEach(x => x.classList.toggle('sel', x === b)); });
     $('#go').onclick = () => start(inp.value.trim() || randSeed());
     const rb = $('#resume'); if (rb) rb.onclick = () => start(null, run);
+    $('#tSet').onclick = showSettings;
     $('#daily').onclick = () => start(dailySeed());
   }
   function start(seed, saved) {
@@ -1272,8 +1335,9 @@ const Game = (() => {
     setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; }, 420);
     World.setCountry(G); World.frame('budget'); setTimeout(() => World.unfold(), 250); el.hud.classList.remove('off');
     ['sCash', 'sAppr', 'sSoft', 'sHard', 'sElec'].forEach(id => delete $('#' + id + ' b').dataset.v);
-    renderHUD(); setTimeout(() => { World.fx('confetti', 'palace'); toast(saved ? `Tekrar hoş geldin! ${G.country.core} seni bekliyordu.` : `Hoş geldin Sayın Başkan! ${G.country.core} seni bekliyor.`); }, 1500);
-    setTimeout(runTurn, 2100);
+    renderHUD();
+    if (saved) { setTimeout(() => { World.fx('confetti', 'palace'); toast(`Tekrar hoş geldin! ${G.country.core} seni bekliyordu.`); }, 1500); setTimeout(runTurn, 2100); }
+    else setTimeout(async () => { await intro(); World.fx('confetti', 'palace'); runTurn(); }, 700);
   }
 
   // ---- Turn loop ----
@@ -1293,10 +1357,10 @@ const Game = (() => {
   function showCard(c) {
     return new Promise(res => {
       Sound.play('card');
-      const kl = { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var' }[c.kind] || 'Gündem';
-      const cls = { event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif' }[c.kind] || 'Gizli';
+      const kl = { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
+      const cls = { event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;
-      const s = sheet(`<div class="card ${c.kind}">${EVENT_ART[c.id] ? `<div class="banner"><img src="${EVENT_ART[c.id]}" alt=""></div>` : ''}${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop">${c.npc && NPC[c.npc] ? `<div class="art who"><img class="npcimg" src="${NPC[c.npc].img}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.who && G.min[c.who] ? `<div class="art who">${portrait(G.min[c.who], c.who, 68, c.kind === 'coup' ? 5 : undefined)}<span class="emo">${c.art}</span></div>` : EVENT_ART[c.id] ? '' : `<div class="art">${c.art}</div>`}<div><h2>${esc(c.title)}</h2>${c.npc && NPC[c.npc] ? `<div class="npcn">${NPC[c.npc].n} · ${NPC[c.npc].r}</div>` : c.who && G.min[c.who] ? `<div class="npcn">${esc(G.min[c.who].name)} · ${Sim.MINN[c.who]} Bakanı</div>` : ''}</div></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span><span class="hs">${hints(o)}</span></button>`).join('')}</div></div>`, 'card', false, UCK[c.kind]);
+      const s = sheet(`<div class="card ${c.kind}">${EVENT_ART[c.id] ? `<div class="banner"><img src="${EVENT_ART[c.id]}" alt=""></div>` : ''}${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop">${c.rival != null && RIVAL_ART[G.rivals[c.rival].id] ? `<div class="art who"><img class="npcimg" src="${RIVAL_ART[G.rivals[c.rival].id]}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.npc && NPC[c.npc] ? `<div class="art who"><img class="npcimg" src="${NPC[c.npc].img}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.who && G.min[c.who] ? `<div class="art who">${portrait(G.min[c.who], c.who, 68, c.kind === 'coup' ? 5 : undefined)}<span class="emo">${c.art}</span></div>` : EVENT_ART[c.id] ? '' : `<div class="art">${c.art}</div>`}<div><h2>${esc(c.title)}</h2>${c.rival != null ? `<div class="npcn">${esc(G.rivals[c.rival].leader)} · ${esc(G.rivals[c.rival].name)}</div>` : c.npc && NPC[c.npc] ? `<div class="npcn">${NPC[c.npc].n} · ${NPC[c.npc].r}</div>` : c.who && G.min[c.who] ? `<div class="npcn">${esc(G.min[c.who].name)} · ${Sim.MINN[c.who]} Bakanı</div>` : ''}</div></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span><span class="hs">${hints(o)}</span></button>`).join('')}</div></div>`, 'card', false, UCK[c.kind]);
       if (c.kind === 'news' && c.delta) react(c.delta, 200);
       if (c.kind === 'coup') { buzz([80, 40, 80, 40, 140]); Sound.play('alarm'); flash('#ff2030', .5); hudShake(); World.coup(); Sound.setMood('tense'); }
       s.querySelectorAll('.opt').forEach(b => b.onclick = async () => {
@@ -1454,6 +1518,55 @@ const Game = (() => {
 
   // ---- End: history book ----
   function epithet() { const v = G.v; if (G.over === 'efsane') return 'Ebedi Başkan'; if (G.over === 'darbe') return 'Tankların Kurbanı'; if (G.over === 'iflas') return 'Kasayı Boşaltan'; if (G.over === 'devrim') return 'Meydan Korkusu'; if (v.mil > 70 && v.rep < 40) return 'Demir Yumruk'; if (v.tech > 70) return 'Bilge Başkan'; if (G.duelWins >= G.t * .6) return 'Diplomasi Ustası'; if (G.appr > 60) return 'Halkın Sevgilisi'; if (v.econ > 70) return 'Altın Eller'; if (v.unrest > 55) return 'Tencere Tava Başkanı'; return 'Sıradan Ama Sevimli'; }
+  // Short story intro: who you are, your cabinet, your neighbours (+ how-to on first run). Skippable, tap to advance.
+  const QUIP = { sadik: 'Sana sonuna kadar sadık. Şimdilik.', acgozlu: 'Bütçeyi sever. Çok sever.', hirsli: 'Gözü senin koltuğunda. Dikkat!', geveze: 'Sır tutamaz, hele kurabiye varsa.', tembel: 'Az çalışır, çok çay içer.' };
+  const RQUIP = { pel: 'Madalya biriktirir, tehdit savurur.', zum: 'Her şeyi satın alabileceğine inanır.', kar: 'Bıyığı kadar büyük konuşur.', buz: 'Soğukkanlı, kibar ve hesaplı.' };
+  function intro() {
+    return new Promise(res => {
+      const first = !meta.introSeen;
+      const slides = [
+        `<div class="kind">Bölüm 1 · Bir sabah</div><h2>Tebrikler, başkan oldun!</h2><p>Dün akşam <b>${esc(G.country.full)}</b> halkı seni başkan seçti. Oy pusulasında adın "Diğer" kutusunun hemen yanındaymış. Kimse tam olarak nasıl olduğunu bilmiyor.</p><p class="ihand">Şimdi koltuk senin. Sorunlar da.</p>`,
+        `<div class="kind">Bölüm 2 · Kabinen</div><h2>Bu altı kişiyle çalışacaksın</h2><div class="icab">${Sim.MIN.map((m, i) => { const M = G.min[m.k]; return `<div style="animation-delay:${i * .09}s">${portrait(M, m.k, 46)}<span><b>${esc(M.name)}</b><small>${m.icon} ${m.name} · ${QUIP[M.trait]}</small></span></div>`; }).join('')}</div><p class="hint">Her tur jeton isterler. Çay bardakları boşalırsa sorun çıkarırlar.</p>`,
+        `<div class="kind">Bölüm 3 · Komşular</div><h2>Komşular seni izliyor</h2><div class="icab one">${G.rivals.map((r, i) => `<div style="animation-delay:${i * .12}s">${RIVAL_ART[r.id] ? `<img src="${RIVAL_ART[r.id]}" alt="" width="54" height="54">` : r.face}<span><b>${esc(r.leader)}</b><small>${esc(r.name)} · ${RQUIP[r.id] || ''}</small></span></div>`).join('')}</div><p class="hint">Her tur içlerinden biriyle diplomasi düellosu yapacaksın.</p>`];
+      if (first) slides.push(`<div class="kind">Bölüm 4 · Görevin</div><h2>Üç dönem koltukta kal</h2><div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Gazeteyi oku, seçimi kazan</div></div><p class="hint">6 turda bir seçim var. Darbe, iflas ve devrimden uzak dur. İyi şanslar, Sayın Başkan.</p>`);
+      let i = 0; el.ov.hidden = false; el.ov.classList.add('soft');
+      const done = () => { meta.introSeen = true; saveMeta(); el.ov.classList.remove('soft'); const ov = el.ov.querySelector('.ov'); if (ov) ov.classList.add('out'); setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; res(); }, 380); };
+      const show = () => {
+        Sound.play('fwip');
+        el.ov.innerHTML = `<div class="ov intro"><div class="islide" key="${i}">${slides[i]}</div><div class="inav"><button class="lnk" id="iSkip">Atla</button><span class="dots">${slides.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span><button class="btn" id="iNext">${i === slides.length - 1 ? 'Başla!' : 'İleri →'}</button></div></div>`;
+        $('#iSkip').onclick = e => { e.stopPropagation(); done(); };
+        el.ov.querySelector('.ov').onclick = e => { if (e.target.closest('#iSkip')) return; Sound.play('click'); if (++i >= slides.length) done(); else show(); };
+      };
+      show();
+    });
+  }
+  // Shareable 1080×1350 history card rendered on canvas.
+  async function bookImage(ep, endT, sc) {
+    try { await document.fonts.ready; } catch (e) { }
+    const Wd = 1080, Ht = 1350, c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+    const load = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const deck = (x, y, w, h, col, rot) => { g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot); g.fillStyle = col; g.beginPath(); const n = 46; for (let i = 0; i <= n; i++) g.lineTo(-w / 2 + w * i / n, -h / 2 + (i % 2 ? 7 : 0)); for (let i = 0; i <= n; i++) g.lineTo(w / 2 - w * i / n, h / 2 - (i % 2 ? 7 : 0)); g.closePath(); g.fill(); g.restore(); };
+    const wrap = (t, x, y, mw, lh) => { const words = t.split(' '); let line = ''; for (const w of words) { const test = line ? line + ' ' + w : w; if (g.measureText(test).width > mw && line) { g.fillText(line, x, y); line = w; y += lh; } else line = test; } g.fillText(line, x, y); return y; };
+    g.fillStyle = '#d8c3a0'; g.fillRect(0, 0, Wd, Ht);
+    deck(86, 96, 920, 1170, '#4690b3', .022); deck(70, 70, 940, 1200, '#fff6e6', 0);
+    const hero = await load(TITLE_ART); if (hero) { g.save(); g.beginPath(); g.rect(70, 70, 940, 380); g.clip(); g.drawImage(hero, 70, 40, 940, 525); g.restore(); }
+    g.fillStyle = '#e2674f'; g.font = '44px "Caveat Brush", cursive'; g.fillText('Ortaöğretim · Tarih Ders Kitabı · Cilt I', 110, 510);
+    g.fillStyle = '#3b2f4a'; g.font = '64px "Lilita One", sans-serif'; let y = wrap(`${G.country.full} Tarihi`, 110, 585, 860, 70);
+    g.font = '500 32px Fredoka, sans-serif'; g.fillStyle = '#6a5a78'; g.fillText(`${endT} · ${G.t} tur · ${Math.min(G.term, Sim.MAX_TERMS)}. dönem`, 110, y + 52);
+    g.save(); g.translate(110, y + 80); g.rotate(-.04); g.font = '44px "Lilita One", sans-serif'; const ew = g.measureText(`"${ep}"`).width + 50; g.fillStyle = '#f0b43c'; rr(0, 0, ew, 70, 35); g.fill(); g.fillStyle = '#3b2f4a'; g.fillText(`"${ep}"`, 25, 50); g.restore();
+    const by = Math.min(y + 205, 790), stats = [['Skor', sc], ['Düello zaferi', G.duelWins], ['Halk desteği', '%' + Math.round(G.appr)]];
+    stats.forEach(([l, v], i) => { const x = 110 + i * 292; g.fillStyle = '#f3e2c4'; rr(x, by, 272, 130, 18); g.fill(); g.fillStyle = '#e2674f'; g.font = '56px "Lilita One", sans-serif'; g.fillText(String(v), x + 24, by + 70); g.fillStyle = '#6a5a78'; g.font = '500 26px Fredoka, sans-serif'; g.fillText(l, x + 24, by + 108); });
+    const sy = by + 172, hs = G.hist.map(h => h.appr), sh = Math.max(70, 975 - (sy + 20)); g.fillStyle = '#6a5a78'; g.font = '500 26px Fredoka, sans-serif'; g.fillText('Halk desteği', 110, sy);
+    const py = v => sy + 20 + sh - v / 100 * sh;
+    g.strokeStyle = '#d8c3a0'; g.setLineDash([10, 10]); g.lineWidth = 2; g.beginPath(); g.moveTo(110, py(50)); g.lineTo(970, py(50)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#4690b3'; g.fillStyle = '#4690b3'; g.lineWidth = 7; g.lineJoin = 'round'; g.beginPath(); hs.forEach((v, i) => { const x = 110 + i / Math.max(1, hs.length - 1) * 860; i ? g.lineTo(x, py(v)) : g.moveTo(x, py(v)); }); g.stroke();
+    const lv = hs[hs.length - 1]; g.beginPath(); g.arc(hs.length > 1 ? 970 : 110, py(lv), 11, 0, 7); g.fill();
+    const ry = 1000; for (let i = 0; i < G.rivals.length; i++) { const r = G.rivals[i], im = RIVAL_ART[r.id] ? await load(RIVAL_ART[r.id]) : null, x = 140 + i * 290; if (im) g.drawImage(im, x, ry, 120, 120); g.fillStyle = '#3b2f4a'; g.font = '500 22px Fredoka, sans-serif'; g.fillText(r.leader.length > 22 ? r.leader.slice(0, 21) + '…' : r.leader, x - 10, ry + 150); g.fillStyle = '#6a5a78'; g.fillText(r.ally ? 'müttefik' : r.rel > 20 ? 'dost' : r.rel < -20 ? 'küs' : 'mesafeli', x - 10, ry + 178); }
+    g.fillStyle = '#6a5a78'; g.font = '500 28px Fredoka, sans-serif'; g.fillText(`Tohum ${G.seedStr} · aynı ülkeyi sen de yönet`, 110, 1225);
+    g.fillStyle = '#e2674f'; g.font = '40px "Lilita One", sans-serif'; g.textAlign = 'right'; g.fillText('BAŞKAN SENSİN', 970, 1228); g.textAlign = 'left';
+    return c.toDataURL('image/png');
+  }
   function endGame() {
     hidePanel(); Sound.setMood('calm'); clearRun(); el.coach.hidden = true;
     const sc = Sim.score(G), lp = Math.max(1, Math.floor(sc / 60)); meta.legacy += lp; meta.runs++; const best = sc > meta.best; meta.best = Math.max(meta.best, sc); saveMeta();
@@ -1465,18 +1578,20 @@ const Game = (() => {
     el.ov.hidden = false;
     el.ov.innerHTML = `<div class="ov bookov"><div class="book"><div class="cover"><small>Ortaöğretim · Ders Kitabı · Cilt I</small><h2>${esc(G.country.full)} Tarihi</h2><div class="sub">Ünite: ${esc(END[0])} · ${G.t} tur</div><span class="ep">"${esc(ep)}"</span></div><p class="free">Bu kitap Başkanlık Makamınca parasız dağıtılmaktadır. Satılamaz. Karalanamaz.</p>
       <div class="pages">${chap.map(c => `<h4>${c.t}. Dönem</h4><ul>${c.items.map(i => `<li>${esc(i.text)}</li>`).join('')}</ul>`).join('')}
-      <h4>Rakip liderler</h4><div class="rlist">${G.rivals.map(r => `<div>${RIVAL_ART[r.id] ? `<img src="${RIVAL_ART[r.id]}" alt="">` : r.face}<small>${esc(r.leader)}<br>${r.rel > 20 ? 'dost kaldı' : r.rel < -20 ? 'küs kaldı' : 'mesafeli'}</small></div>`).join('')}</div>
+      <h4>Rakip liderler</h4><div class="rlist">${G.rivals.map(r => `<div>${RIVAL_ART[r.id] ? `<img src="${RIVAL_ART[r.id]}" alt="">` : r.face}<small>${esc(r.leader)}<br>${r.ally ? 'müttefik oldu' : r.rel > 20 ? 'dost kaldı' : r.rel < -20 ? 'küs kaldı' : 'mesafeli'}</small></div>`).join('')}</div>
       <h4>Halk desteği</h4><svg class="spark" viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="none" aria-label="Halk desteği grafiği"><line x1="0" x2="${w}" y1="${hgt - 4 - .5 * (hgt - 8)}" y2="${hgt - 4 - .5 * (hgt - 8)}" stroke="#b8bcd6" stroke-dasharray="4 4" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#1d3a80" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
       <p class="end">${esc(END[1])} Tarih seni "${esc(ep)}" olarak anacak.</p>
       ${G.over === 'secim' && G.lastVote > 44 ? `<p class="nm">Kıl payı! %${G.lastVote} aldın; ${(50 - G.lastVote).toFixed(1)} puan daha yetecekti.</p>` : ''}
       <div class="bstats"><div><b>${sc}</b><small>Skor${best ? ' · rekor!' : ''}</small></div><div><b>${G.duelWins}</b><small>Düello zaferi</small></div><div><b>+${lp}</b><small>Miras puanı</small></div></div>
       ${(() => { const nx = Sim.PERKS.find(p => p.need > meta.legacy); return nx ? `<div class="nextp">Sonraki yetenek: <b>${nx.n}</b> · ${nx.need - meta.legacy} puan kaldı<i><b style="width:${Math.round(meta.legacy / nx.need * 100)}%"></b></i></div>` : '<div class="nextp">Tüm yetenekler açıldı. Efsanesin.</div>'; })()}
       <div class="nextp">🎯 Tamamlanan dönem hedefi: ${G.missionsDone || 0}</div></div></div>
+      <img class="shareimg" id="shareimg" alt="Paylaşılabilir tarih kartı" hidden><p class="hint" id="sharehint" style="text-align:center" hidden>Görseli kaydetmek için üzerine basılı tut.</p>
       <textarea class="copy" id="ctext" readonly aria-label="Paylaşım metni">${esc(txt)}</textarea>
       <button class="btn wide" id="bRetry">Aynı ülkeyi tekrar dene</button>
       <div class="row"><button class="btn ghost" id="bCopy">Özeti Kopyala</button><button class="btn ghost" id="bNew">Yeni Görev</button></div>
       <p class="foot">Tohum <b>${esc(G.seedStr)}</b> ile aynı ülkeyi bir arkadaşın da oynayabilir.</p></div>`;
     if (G.over === 'efsane') { World.fireworks(10); Sound.play('fanfare'); } else Sound.play('page');
+    bookImage(ep, END[0], sc).then(u => { const im = $('#shareimg'); if (im && u) { im.src = u; im.hidden = false; $('#sharehint').hidden = false; } }).catch(() => { });
     $('#bCopy').onclick = () => { const ta = $('#ctext'); const ok = () => toast('Özet kopyalandı. Paylaş bakalım!'); try { navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); }); } catch (e) { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); } };
     $('#bNew').onclick = () => { Sound.play('click'); title(); };
     const seedAgain = G.seedStr; $('#bRetry').onclick = () => { Sound.play('click'); start(seedAgain); };
@@ -1485,7 +1600,7 @@ const Game = (() => {
   function init() {
     World.init($('#c'));
     $('#bIntel').onclick = showIntel; $('#bCab').onclick = showCabinet;
-    $('#bSnd').onclick = () => { Sound.init(); const m = Sound.toggle(); $('#bSnd').textContent = m ? '🔇' : '🔊'; $('#bSnd').setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat'); };
+    $('#bSet').onclick = showSettings; applySettings();
     title();
   }
   return { init, get G() { return G; } };
