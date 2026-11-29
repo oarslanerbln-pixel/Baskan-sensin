@@ -1,0 +1,254 @@
+<title>Başkan Sensin Stil Kataloğu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Courier+Prime:wght@400;700&family=Big+Shoulders+Display:wght@700;900&family=Cormorant+Garamond:wght@500;700&family=Lilita+One&family=Pixelify+Sans:wght@400;700&family=VT323&family=Caveat+Brush&family=Bangers&family=Patrick+Hand&family=Cinzel:wght@600;800&family=Baloo+2:wght@500;800&family=IBM+Plex+Sans+Condensed:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Black&family=Saira+Stencil+One&family=Abril+Fatface&family=Outfit:wght@400;700&display=swap">
+<style>
+/* Layout: gallery wall. Sticky selection bar, then a responsive grid of 15 specimen tiles (1 col phone, 2–3 desktop). Page chrome stays neutral so each specimen carries its own look. */
+:root{
+  --bg:#ecebe7; --surface:#fbfaf7; --fg:#1d1d22; --muted:#6a6a72; --line:rgba(29,29,34,.14); --accent:#5b3fa6; --pick:#ffb511;
+  --ui:'Archivo',system-ui,-apple-system,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171b;--surface:#212127;--fg:#efeef2;--muted:#9c9ca8;--line:rgba(255,255,255,.12);--accent:#a48cf0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17171b;--surface:#212127;--fg:#efeef2;--muted:#9c9ca8;--line:rgba(255,255,255,.12);--accent:#a48cf0;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header h1{font:900 clamp(26px,6vw,44px)/1 var(--ui);font-stretch:75%;letter-spacing:-.01em;text-transform:uppercase;margin:6px 0 8px;text-wrap:balance}
+header p{max-width:65ch;color:var(--muted);line-height:1.5;margin:0 0 14px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar b{font:600 12px var(--mono)} .bar span{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.bar button,.fav{font:700 13px var(--ui);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
+.bar button.primary{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.tile.on{outline:3px solid var(--pick);outline-offset:-1px}
+.stage{position:relative;overflow:hidden}
+.stage canvas{display:block;width:100%}
+.num{position:absolute;top:8px;left:8px;font:600 11px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;border-radius:999px}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.head h2{margin:0;font:800 19px/1.15 var(--ui);font-stretch:85%;text-wrap:balance}
+.head p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.fav{flex:none;padding:7px 10px}
+.tile.on .fav{background:var(--pick);border-color:var(--pick);color:#2b1d00}
+.mockwrap{display:flex;gap:10px;align-items:stretch;min-width:0}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:64px;flex:none;align-content:start}
+.sw i{aspect-ratio:1;border-radius:3px;border:1px solid var(--line)}
+.mock{flex:1;min-width:0;padding:10px 11px;position:relative}
+.mk-k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.mk-t{font-size:17px;line-height:1.1;margin:3px 0 4px}
+.mk-p{font-size:12.5px;line-height:1.35;margin:0 0 8px}
+.mk-o{display:flex;gap:6px;flex-wrap:wrap}
+.mk-o span{font-size:12px;padding:5px 9px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12.5px;line-height:1.4}
+dt{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:2px}
+dd{margin:0;min-width:0}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{font:600 10px var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+.m i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;position:relative;overflow:hidden}
+.m i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--fg);border-radius:3px}
+.tone i{background:linear-gradient(90deg,var(--line),var(--line))}
+.tone i::after{width:8px;left:calc(var(--v) - 4px);background:var(--accent)}
+.foot{color:var(--muted);font-size:12.5px;margin-top:24px;line-height:1.5;max-width:70ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Başkan Sensin · Görsel dil araştırması</div>
+    <h1>15 stil, aynı ülke</h1>
+    <p>Her karede aynı ada, aynı altı bakanlık binası ve aynı olay kartı ("Dev Patates Heykeli") o stilin tekniğiyle çiziliyor. Sahneler kanvasta canlı üretiliyor; oyundaki 3D karşılığı her kartın altında yazıyor. Beğendiklerini ★ ile işaretle, sonra listeyi kopyalayıp bana yapıştır. İstersen iki stili birleştirebiliriz.</p>
+  </header>
+  <div class="bar" role="region" aria-label="Seçimlerin">
+    <b>Seçimlerin:</b><span id="picks">Henüz seçim yok.</span>
+    <button id="copy" class="primary">Seçimleri kopyala</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Maliyet çubuğu, telefonda kaç ek render geçişi ve doku gerektiğini kabaca gösterir. Ton çubuğu soldan sağa "ciddi → komik" ekseni. Tüm stiller ücretsiz araçlarla (Three.js shader'ları, Blender, CC0 asset) yapılabilir.</p>
+</div>
+
+<script>
+'use strict';
+const STYLES = [
+ { id:'riso', n:'Resmî Riso', d:'Kurgusal devletin evrakı, beş riso mürekkebiyle ucuz kâğıda basılmış.', fd:'Rubik Mono One', fb:'Courier Prime',
+   p:{bg:'#f3ecdf',sea:'#4f86cf',land:'#63b86d',side:'#f2d48a',wall:'#fbf8f1',roof:'#e8402f',acc:'#ffb511',ink:'#23213f'}, ol:[1.4,'#23213f'], halftone:1, misreg:1, grain:.07,
+   tech:'Mevcut F0: baskı post-process shader (kayık kırmızı tambur, mürekkep konturu, gölgede yarım ton, kâğıt çarpımı).', ui:'Evrak, mor mühür, damga pulu, çay bardağı sadakati, durum fişi.', cost:35, tone:55, uniq:80,
+   card:'background:#fbf8f1;color:#23213f;border:1.5px solid #23213f;box-shadow:4px 4px 0 #23213f', opt:'background:#f3ecdf;border:1.5px solid #23213f', t:'color:#23213f', k:'color:#5b3fa6;font-family:Courier Prime' },
+ { id:'insa', n:'İnşa Afişi', d:'Konstrüktivist propaganda: diyagonaller, güneş ışınları, kırmızı-siyah-krem, bağıran başlıklar.', fd:'Big Shoulders Display', fb:'Archivo',
+   p:{bg:'#efe4cf',sea:'#1c1c1c',land:'#d7261e',side:'#1c1c1c',wall:'#efe4cf',roof:'#1c1c1c',acc:'#f2c12e',ink:'#111111',ray:'#d7261e'}, ol:[2.6,'#111'], flat:1, rays:1, slogan:'İLERİ!',
+   tech:'İki tonlu toon materyal (krem/siyah) + kırmızı vurgu, ekran uzayı diyagonal maske ve ışın arka planı.', ui:'Eğik başlık bantları, büyük rakamlar, megafon ikonları, "Yaşasın Bütçe!" sloganları.', cost:25, tone:60, uniq:70,
+   card:'background:#efe4cf;color:#111;border-left:10px solid #d7261e;transform:rotate(-1.5deg)', opt:'background:#111;color:#efe4cf;font-weight:700;text-transform:uppercase', t:'font-size:24px;text-transform:uppercase;font-weight:900;color:#d7261e', k:'color:#111;font-weight:800' },
+ { id:'pul', n:'Pul & Gravür', d:'Her şey bir posta pulu ya da banknot gibi: çelik gravür tarama, tırtıklı kenar, filigran.', fd:'Cormorant Garamond', fb:'Cormorant Garamond',
+   p:{bg:'#f1e9d6',sea:'#2b4c7e',land:'#6d8f5b',side:'#c9b48a',wall:'#efe6d2',roof:'#8c2f39',acc:'#b08d57',ink:'#1f2a44'}, ol:[.9,'#1f2a44'], hatch:1, frame:'perf',
+   tech:'Shader ile ekran uzayı çizgi taraması (ışık yoğunluğuna göre çizgi sıklığı) + tek renk mürekkep; kenarlarda gilloş deseni.', ui:'Kartlar pul, bütçe banknot, seçim sonucu tatbik damgası, tarih kitabı hatıra pul albümü.', cost:45, tone:30, uniq:85,
+   card:'background:#f7f0de;color:#1f2a44;border:6px dotted #f1e9d6;outline:1.5px solid #1f2a44;outline-offset:-7px', opt:'border:1px solid #1f2a44;font-style:italic', t:'font-size:21px;font-weight:700', k:'color:#8c2f39;letter-spacing:.2em' },
+ { id:'masa', n:'Masa Oyunu', d:'Ülke bir kutu oyunu: ahşap piyonlar, karton jetonlar, keçe masa, altıgen harita.', fd:'Lilita One', fb:'Baloo 2',
+   p:{bg:'#1f5c50',sea:'#2f7d6d',land:'#e0b878',side:'#a8743f',wall:'#f4e3c3',roof:'#d64933',acc:'#3d7be0',ink:'#3a2516'}, ol:[2.2,'#3a2516'], hex:1, drop:1,
+   tech:'Ahşap ve karton doku atlası, ambient occlusion, oyuncak kamera (dar FOV, yukarıdan); binalar masaya "takılır".', ui:'Kartlar oyun kartı, jetonlar karton disk, olay zarı, bakanlar piyon figürü.', cost:40, tone:70, uniq:60,
+   card:'background:#f4e3c3;color:#3a2516;border-radius:14px;border:3px solid #3a2516;box-shadow:0 5px 0 #a8743f', opt:'background:#d64933;color:#fff;border-radius:999px;font-weight:800', t:'font-size:20px', k:'color:#3d7be0;font-weight:800' },
+ { id:'piksel', n:'Piksel Darbe', d:'16-bit strateji oyunu nostaljisi: düşük çözünürlükte render, sınırlı palet, titrek bayraklar.', fd:'Pixelify Sans', fb:'Pixelify Sans',
+   p:{bg:'#101028',sea:'#3060c0',land:'#58b848',side:'#a06830',wall:'#f8f0d8',roof:'#d83838',acc:'#f8d030',ink:'#181828'}, pixel:5,
+   tech:'Sahneyi 1/4 çözünürlüğe render edip en yakın komşu büyütme + 32 renk palet kuantizasyonu ve dithering.', ui:'Piksel çerçeveli diyalog kutuları, 8-bit SFX (jsfxr ile birebir uyumlu), kalp/coin ikonları.', cost:15, tone:75, uniq:45,
+   card:'background:#181828;color:#f8f0d8;border:4px solid #f8f0d8;box-shadow:inset 0 0 0 3px #3060c0;image-rendering:pixelated', opt:'background:#3060c0;color:#fff', t:'font-size:19px;color:#f8d030', k:'color:#58b848' },
+ { id:'radar', n:'Kriz Masası Radarı', d:'Soğuk Savaş komuta odası: yeşil vektör çizgiler, CRT parlaması, dönen radar taraması.', fd:'VT323', fb:'VT323',
+   p:{bg:'#020d09',sea:'#031a12',land:'#0b3d26',side:'#062a1a',wall:'#0b3d26',roof:'#0b3d26',acc:'#ffcc33',ink:'#33ff99'}, wire:'#33ff99', glow:1, grid:'rgba(51,255,153,.12)', scan:1, sweep:1,
+   tech:'Wireframe + kenar çizgi shader, bloom, ekran eğriliği ve tarama çizgileri; olaylar radarda "blip" olarak çıkar.', ui:'Teletype yazısı, onay için kırmızı telefon, düello kartları radar ekranında.', cost:40, tone:25, uniq:65,
+   card:'background:#031a12;color:#33ff99;border:1px solid #33ff99;box-shadow:0 0 14px rgba(51,255,153,.35);text-shadow:0 0 6px rgba(51,255,153,.7)', opt:'border:1px solid #33ff99;color:#33ff99', t:'font-size:24px;letter-spacing:.04em', k:'color:#ffcc33' },
+ { id:'kagit', n:'Kâğıt Kesik', d:'Pop-up kitap gibi katmanlı kâğıt: kraft, kesik kenarlar, her katman gölge düşürür.', fd:'Caveat Brush', fb:'Outfit',
+   p:{bg:'#d9ccb4',sea:'#7fb7c9',land:'#8fc27a',side:'#e8d5a8',wall:'#fff8ec',roof:'#e0735a',acc:'#f2b134',ink:'#3b3350'}, papercut:1,
+   tech:'Binalar düz kartonlar (billboard + kalınlık), kâğıt lif dokusu, katman başına yumuşak gölge; olaylar sayfa çevirme animasyonu.', ui:'Yırtık kâğıt kartlar, ataş, bant, el yazısı notlar; seçimler kâğıt katlanarak açılır.', cost:30, tone:65, uniq:70,
+   card:'background:#fff8ec;color:#3b3350;box-shadow:2px 3px 0 #c9b893,4px 7px 10px rgba(59,51,80,.25);clip-path:polygon(0 3%,8% 0,30% 2%,55% 0,80% 3%,100% 1%,99% 97%,70% 100%,40% 98%,12% 100%,1% 97%)', opt:'background:#e0735a;color:#fff;border-radius:3px;transform:rotate(-1deg)', t:'font-size:24px;color:#e0735a', k:'color:#3b3350' },
+ { id:'mizah', n:'Mizah Dergisi', d:'Haftalık mizah dergisi kapağı: kalın mürekkep, abartılı karikatür, patlama balonları.', fd:'Bangers', fb:'Patrick Hand',
+   p:{bg:'#fff3a0',sea:'#29a3e0',land:'#8bd14a',side:'#ffd84d',wall:'#ffffff',roof:'#ff3b3b',acc:'#ffe000',ink:'#000000'}, ol:[2.6,'#000'], wobble:1.4, dotsBg:1, burst:1,
+   tech:'Kalın inverted-hull kontur, titreyen (boil) çizgi animasyonu, düz renkler; karakterler 2D sprite karikatür.', ui:'Konuşma balonları, "POF!" efektleri, bakanlar büyük kafalı karikatür, manşetler çizgi roman paneli.', cost:30, tone:92, uniq:75,
+   card:'background:#fff;color:#000;border:3px solid #000;border-radius:18px 18px 18px 4px;box-shadow:5px 5px 0 #000', opt:'background:#ffe000;border:2.5px solid #000;font-weight:700;transform:rotate(1deg)', t:'font-size:26px;letter-spacing:.03em;color:#ff3b3b;-webkit-text-stroke:1px #000', k:'color:#29a3e0;font-family:Bangers;letter-spacing:.08em;font-size:12px' },
+ { id:'minyatur', n:'Minyatür & Tezhip', d:'Perspektifsiz minyatür resmi ve tezhipli sayfa: lacivert, turkuaz, mercan, varak altın.', fd:'Cinzel', fb:'Cormorant Garamond',
+   p:{bg:'#f3e6c8',sea:'#1f5aa6',land:'#3aa08f',side:'#e9d3a0',wall:'#f6ecd6',roof:'#c8442f',acc:'#c9a13b',ink:'#3a2a1a'}, ol:[1.1,'#c9a13b'], flat:1, waves:1, frame:'gold',
+   tech:'Ortografik kamera, düz (unlit) materyaller, altın kontur; deniz ve tarla prosedürel desenle dolu. Gölge yok.', ui:'Tezhip çerçeveli kartlar, rumi kıvrımlı ayraçlar, ferman gibi açılan olay kâğıtları.', cost:30, tone:35, uniq:90,
+   card:'background:#f6ecd6;color:#3a2a1a;border:3px double #c9a13b;outline:1px solid #1f5aa6;outline-offset:3px', opt:'background:#1f5aa6;color:#f6ecd6;border:1px solid #c9a13b', t:'font-size:17px;font-weight:800;color:#1f5aa6', k:'color:#c8442f;letter-spacing:.2em' },
+ { id:'plastilin', n:'Plastilin', d:'Stop-motion hamur dünyası: yumuşak hatlar, parmak izi dokusu, sıcak renkler.', fd:'Baloo 2', fb:'Baloo 2',
+   p:{bg:'#ffe8cc',sea:'#5ab0e6',land:'#79c95b',side:'#e0a45c',wall:'#fff0d6',roof:'#f26b5b',acc:'#ffd23f',ink:'#6b3f2a'}, wobble:2, clay:1, ol:[1.6,'rgba(107,63,42,.55)'],
+   tech:'Yuvarlatılmış Blender modelleri, normal map ile parmak izi, 12 fps "stop-motion" animasyon adımı, yumuşak gölge.', ui:'Şişkin butonlar, hamur harfler, olaylar küçük hamur figürlerle canlanır.', cost:55, tone:85, uniq:65,
+   card:'background:#fff0d6;color:#6b3f2a;border-radius:22px;box-shadow:inset -4px -5px 0 rgba(107,63,42,.15),0 6px 0 #e0a45c', opt:'background:#f26b5b;color:#fff;border-radius:999px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);font-weight:800', t:'font-size:21px;font-weight:800', k:'color:#f26b5b;font-weight:800' },
+ { id:'yillik', n:'İstatistik Yıllığı', d:'Resmî istatistik yıllığı ve izometrik infografik: piktogramlar, ızgara, numaralı çağrılar.', fd:'IBM Plex Sans Condensed', fb:'IBM Plex Sans Condensed',
+   p:{bg:'#eef2f6',sea:'#cfe0ef',land:'#f7f7f7',side:'#c9d3dd',wall:'#ffffff',roof:'#0057b8',acc:'#ff5a1f',ink:'#0f1b2d'}, callouts:1,
+   tech:'Ortografik izometrik kamera, beyaz kil materyal + tek vurgu rengi, binaların üstünde canlı veri çubukları.', ui:'Her karar bir grafik değişimi, bakanlar piktogram, gazete yerine "Bülten No: 12" raporu.', cost:20, tone:20, uniq:55,
+   card:'background:#fff;color:#0f1b2d;border-top:4px solid #0057b8', opt:'border:1px solid #0f1b2d;font-weight:700', t:'font-size:19px;font-weight:700', k:'color:#ff5a1f;font-weight:700' },
+ { id:'bulten', n:'Ana Haber Bülteni', d:'90\'lar akşam haberleri: alt bantlar, "SON DAKİKA" kayan yazısı, VHS bozulması.', fd:'Archivo Black', fb:'Archivo',
+   p:{bg:'#0b1b3f',sea:'#2667c9',land:'#4caf50',side:'#c8a165',wall:'#f5f5f5',roof:'#d32f2f',acc:'#ffcc00',ink:'#0b1b3f'}, scan:1, chroma:1, ticker:1,
+   tech:'Normal 3D + VHS post-process (renk kayması, tarama çizgisi, gürültü), olaylar "canlı yayın" kamerası ile sunulur.', ui:'Alt bant kartlar, spiker çerçevesi, hava durumu haritası gibi düello ekranı, reyting = halk desteği.', cost:35, tone:70, uniq:70,
+   card:'background:linear-gradient(#0b1b3f,#12306e);color:#fff;border-left:8px solid #d32f2f', opt:'background:#ffcc00;color:#0b1b3f;font-weight:800;text-transform:uppercase', t:'font-size:18px;text-transform:uppercase', k:'background:#d32f2f;color:#fff;display:inline-block;padding:1px 6px' },
+ { id:'kurmay', n:'Kurmay Planı', d:'Mavi kopya ve harekât haritası: şablon harfler, oklar, birlik sembolleri, ızgara.', fd:'Saira Stencil One', fb:'IBM Plex Mono',
+   p:{bg:'#123f7a',sea:'#123f7a',land:'#123f7a',side:'#123f7a',wall:'#123f7a',roof:'#123f7a',acc:'#ff5a3c',ink:'#d9ecff'}, wire:'#d9ecff', grid:'rgba(217,236,255,.14)', arrows:1,
+   tech:'Çizgi (edges) geometri + düz mavi zemin, ölçü çizgileri; seçilen bakanlık turuncu kalem ile işaretlenir.', ui:'Kartlar dosya planı, düello bir harekât oku, bütçe ölçü cetveli.', cost:20, tone:30, uniq:60,
+   card:'background:#0e3266;color:#d9ecff;border:1px dashed #d9ecff', opt:'border:1px solid #d9ecff;color:#d9ecff', t:'font-size:20px;letter-spacing:.04em', k:'color:#ff5a3c' },
+ { id:'turizm', n:'Turizm Afişi', d:'60\'lar seyahat afişi: guaj düzlükler, gün batımı, büyük güneş, iyimser vaatler.', fd:'Abril Fatface', fb:'Outfit',
+   p:{bg:'#f6d6a8',sea:'#1f8a9e',land:'#9cbf5a',side:'#f2c078',wall:'#fff5e1',roof:'#e4572e',acc:'#f3a712',ink:'#29335c',sky1:'#f8e3b8',sky2:'#f08a4b'}, flat:1, sun:1,
+   tech:'Düz renkli unlit materyaller, gradyan gökyüzü, atmosferik sis; kamera her turda kartpostal açısına kayar.', ui:'Kartlar kartpostal, olaylar "Ziyaret edin!" sloganlı, tarih kitabı hatıra albümü.', cost:15, tone:60, uniq:55,
+   card:'background:#fff5e1;color:#29335c;border-radius:4px;box-shadow:0 0 0 6px #fff5e1,0 0 0 7px #29335c', opt:'background:#e4572e;color:#fff5e1;border-radius:2px', t:'font-size:23px;color:#e4572e', k:'color:#1f8a9e;letter-spacing:.18em' },
+ { id:'maket', n:'Tilt-Shift Maket', d:'Model tren maketi gibi gerçekçi minyatür: alan derinliği bulanıklığı, köpük ve toz dokusu.', fd:'Outfit', fb:'Outfit',
+   p:{bg:'#9fc7d6',sea:'#3f8fb0',land:'#6fae4b',side:'#b48a5a',wall:'#f2efe8',roof:'#c2553b',acc:'#e8c547',ink:'#222222'}, tilt:1, soft:1,
+   tech:'PBR materyaller, HDRI ışık, bokeh/tilt-shift DOF, ambient occlusion; en "gerçek" ama en pahalı.', ui:'Sade, cam efektli arayüz; kontrast için tüm komedi metin ve karakterlerde.', cost:80, tone:45, uniq:50,
+   card:'background:rgba(255,255,255,.85);color:#222;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)', opt:'background:#222;color:#fff;border-radius:8px', t:'font-size:19px;font-weight:700', k:'color:#c2553b;font-weight:700' },
+];
+
+// ---------- scene renderer (shared island, per-style technique) ----------
+function rng(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shade(hex,f){if(f===1)return hex;const n=parseInt(hex.slice(1),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return`rgb(${r*f|0},${g*f|0},${b*f|0})`;}
+function render(cv,st){
+  const DPR=Math.min(devicePixelRatio||1,2), W=cv.clientWidth||360, H=Math.round(W*.62), px=st.pixel||1;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  const off=document.createElement('canvas'); off.width=Math.ceil(cv.width/px); off.height=Math.ceil(cv.height/px);
+  const c=off.getContext('2d'); c.scale(DPR/px,DPR/px); scene(c,st,W,H);
+  const g=cv.getContext('2d'); g.imageSmoothingEnabled=px===1;
+  if(st.tilt) g.filter='saturate(1.45) contrast(1.06)';
+  g.drawImage(off,0,0,cv.width,cv.height); g.filter='none';
+  post(g,st,cv.width,cv.height,DPR,cv);
+}
+function scene(c,st,W,H){
+  const P=st.p, R=rng(7), s=W/25, cx=W/2, cy=H*.5;
+  const iso=(x,y,z)=>[cx+(x-y)*.866*s, cy+(x+y)*.5*s-z*s];
+  const poly=(pts,col,f=1)=>{
+    if(st.wobble) pts=pts.map(([x,y])=>[x+(R()-.5)*st.wobble,y+(R()-.5)*st.wobble]);
+    c.beginPath(); pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y)); c.closePath();
+    if(st.wire){ c.save(); if(st.glow){c.shadowColor=st.wire;c.shadowBlur=7;} c.fillStyle=P.land; c.globalAlpha=.55; c.fill(); c.globalAlpha=1; c.strokeStyle=st.wire; c.lineWidth=1.1; c.stroke(); c.restore(); return; }
+    const fill=shade(col, st.flat?1:f);
+    c.save(); if(st.papercut){c.shadowColor='rgba(50,35,20,.4)';c.shadowOffsetX=1.5;c.shadowOffsetY=2.5;c.shadowBlur=3;} if(st.soft){c.shadowColor='rgba(0,0,0,.22)';c.shadowOffsetY=2;c.shadowBlur=5;}
+    c.fillStyle=fill; c.fill(); c.restore();
+    if(st.hatch && f<.95){ c.save(); c.clip(); const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); const x0=Math.min(...xs)-20,x1=Math.max(...xs)+20,y0=Math.min(...ys)-20,y1=Math.max(...ys)+20; c.strokeStyle=P.ink; c.globalAlpha=.4; c.lineWidth=.5; const gap=2.6+f*5; c.beginPath(); for(let x=x0-(y1-y0);x<x1;x+=gap){c.moveTo(x,y0);c.lineTo(x+(y1-y0),y1);} c.stroke(); c.restore(); }
+    if(st.clay){ c.save(); c.clip(); const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); const gx=Math.min(...xs), gy=Math.min(...ys); const gr=c.createRadialGradient(gx+6,gy+4,1,gx+6,gy+4,30); gr.addColorStop(0,'rgba(255,255,255,.45)'); gr.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=gr; c.fillRect(gx-5,gy-5,80,80); c.restore(); }
+    if(st.ol){ c.strokeStyle=st.ol[1]; c.lineWidth=st.ol[0]; c.lineJoin='round'; c.stroke(); }
+  };
+  bg(c,st,W,H,cx,cy);
+  // island
+  const N=16, pts=[...Array(N)].map((_,i)=>{const a=i/N*Math.PI*2, r=8*(1+Math.sin(a*3)*.06+Math.cos(a*5)*.04);return[Math.cos(a)*r,Math.sin(a)*r];});
+  const dz=-1.4;
+  poly(pts.map(([x,y])=>iso(x,y,dz)), P.side, .7);
+  for(let i=0;i<N;i++){const a=pts[i], b=pts[(i+1)%N]; if((a[0]+b[0]+a[1]+b[1])/2>-3) poly([iso(a[0],a[1],0),iso(b[0],b[1],0),iso(b[0],b[1],dz),iso(a[0],a[1],dz)], P.side, (a[0]-a[1]+b[0]-b[1])>0?.62:.8);}
+  poly(pts.map(([x,y])=>iso(x,y,0)), P.land, 1);
+  if(st.hex){ c.save(); c.beginPath(); pts.forEach(([x,y],i)=>{const q=iso(x,y,0); i?c.lineTo(...q):c.moveTo(...q);}); c.clip(); c.strokeStyle='rgba(58,37,22,.35)'; c.lineWidth=1; for(let gx=-9;gx<9;gx+=1.6) for(let gy=-9;gy<9;gy+=1.4){const ox=gx+((Math.round(gy/1.4))%2?.8:0); const h=[...Array(6)].map((_,k)=>{const a=k/6*Math.PI*2; return iso(ox+Math.cos(a)*.8, gy+Math.sin(a)*.8, 0);}); c.beginPath(); h.forEach((q,k)=>k?c.lineTo(...q):c.moveTo(...q)); c.closePath(); c.stroke();} c.restore(); }
+  if(st.waves){ c.save(); c.strokeStyle=shade(P.land,.75); c.lineWidth=.8; for(let k=0;k<30;k++){const x=(R()-.5)*12, y=(R()-.5)*12; if(Math.hypot(x,y)>6.5) continue; const q=iso(x,y,0); c.beginPath(); c.arc(q[0],q[1],2,0,Math.PI); c.stroke();} c.restore(); }
+  // road ring
+  c.save(); c.beginPath(); for(let i=0;i<=40;i++){const a=i/40*Math.PI*2, q=iso(Math.cos(a)*3.6,Math.sin(a)*3.6,0); i?c.lineTo(...q):c.moveTo(...q);} c.strokeStyle=st.wire?st.wire:shade(P.side,.5); c.globalAlpha=st.wire?.5:.55; c.lineWidth=s*.45; c.stroke(); c.restore();
+  // items, painter-sorted
+  const items=[];
+  const B=[['eko',P.wall,P.acc,1.7,1.3,1.1],['sav',shade(P.land,.7),P.ink,1.8,1.7,.9],['dis',P.wall,P.sea,1.6,1.2,1.0],['egi',P.roof,shade(P.roof,.6),1.7,1.1,.9],['sag',P.wall,P.roof,1.4,1.4,1.5],['ist',shade(P.ink,1),P.acc,.8,.8,2.6]];
+  B.forEach((b,i)=>{const a=i*Math.PI/3+Math.PI/6; items.push({x:Math.cos(a)*5.6,y:Math.sin(a)*5.6,k:'b',b});});
+  items.push({x:0,y:0,k:'p'});
+  const tr=rng(3); for(let i=0;i<26;i++){const a=tr()*Math.PI*2, r=6.6+tr()*1.1; items.push({x:Math.cos(a)*r,y:Math.sin(a)*r,k:'t'});}
+  for(let i=0;i<18;i++){const a=tr()*Math.PI*2, r=2.4+tr()*.7; if(r<3.1) items.push({x:Math.cos(a)*r*1.0,y:Math.sin(a)*r,k:'h'});}
+  items.sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+  const box=(x,y,w,d,h,wall,roof,rh)=>{const a=w/2,b=d/2;
+    if(st.drop){ c.save(); c.fillStyle='rgba(0,0,0,.25)'; c.beginPath(); [iso(x-a+.25,y-b+.25,0),iso(x+a+.25,y-b+.25,0),iso(x+a+.25,y+b+.25,0),iso(x-a+.25,y+b+.25,0)].forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q)); c.fill(); c.restore(); }
+    poly([iso(x-a,y+b,0),iso(x+a,y+b,0),iso(x+a,y+b,h),iso(x-a,y+b,h)],wall,.84);
+    poly([iso(x+a,y-b,0),iso(x+a,y+b,0),iso(x+a,y+b,h),iso(x+a,y-b,h)],wall,.66);
+    if(rh){const ap=iso(x,y,h+rh); poly([iso(x-a,y+b,h),iso(x+a,y+b,h),ap],roof,.88); poly([iso(x+a,y+b,h),iso(x+a,y-b,h),ap],roof,.7);} else poly([iso(x-a,y-b,h),iso(x+a,y-b,h),iso(x+a,y+b,h),iso(x-a,y+b,h)],roof,1);
+  };
+  for(const it of items){
+    if(it.k==='t'){const q=iso(it.x,it.y,0), top=iso(it.x,it.y,1.5); poly([[q[0]-s*.38,q[1]],[q[0]+s*.38,q[1]],top], st.flat&&!st.wire?shade(P.land,.72):shade(P.land,.78), .8);}
+    else if(it.k==='h') box(it.x,it.y,.55,.55,.5,P.wall,P.roof,.4);
+    else if(it.k==='b'){const [,w,r,bw,bd,bh]=it.b; box(it.x,it.y,bw,bd,bh,w,r,bh>2?0:.6); if(bh>2){const q=iso(it.x,it.y,bh+.6); c.fillStyle=st.wire||'#e8402f'; c.beginPath(); c.arc(q[0],q[1],2,0,7); c.fill();}}
+    else { box(0,0,2.4,2.4,1.2,P.wall,P.wall,0); const q=iso(0,0,1.2); c.save(); c.beginPath(); c.ellipse(q[0],q[1]-s*.2,s*1.05,s*1.05,0,Math.PI,0); c.closePath(); if(st.wire){c.strokeStyle=st.wire;c.stroke();} else {c.fillStyle=P.acc; c.fill(); if(st.ol){c.strokeStyle=st.ol[1];c.lineWidth=st.ol[0];c.stroke();}} c.restore();
+      const f=iso(0,0,2.4); c.strokeStyle=st.wire||P.ink; c.lineWidth=1; c.beginPath(); c.moveTo(f[0],f[1]-s*.4); c.lineTo(f[0],f[1]-s*1.6); c.stroke(); c.fillStyle=st.wire?st.p.acc:P.roof; c.fillRect(f[0],f[1]-s*1.6,s*.9,s*.5); }
+  }
+  // overlays drawn in scene space
+  if(st.callouts){ const pts2=[[5.6*Math.cos(Math.PI/6),5.6*Math.sin(Math.PI/6),'1'],[0,0,'2'],[5.6*Math.cos(Math.PI*1.5),5.6*Math.sin(Math.PI*1.5),'3']]; c.font='700 11px "IBM Plex Sans Condensed"'; pts2.forEach(([x,y,n])=>{const q=iso(x,y,2.6); c.strokeStyle=P.ink; c.lineWidth=1; c.beginPath(); c.moveTo(q[0],q[1]); c.lineTo(q[0]+18,q[1]-18); c.stroke(); c.fillStyle=P.acc; c.beginPath(); c.arc(q[0]+22,q[1]-22,8,0,7); c.fill(); c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(n,q[0]+22,q[1]-21);}); [40,62,28,75].forEach((v,i)=>{c.fillStyle=i===3?P.acc:P.roof; c.fillRect(W-70+i*14,H-14-v*.5,10,v*.5);}); c.fillStyle=P.ink; c.font='600 9px "IBM Plex Sans Condensed"'; c.textAlign='left'; c.fillText('HALK DESTEĞİ %',W-72,H-56); }
+  if(st.arrows){ c.save(); c.strokeStyle=P.acc; c.fillStyle=P.acc; c.lineWidth=2.5; c.setLineDash([7,5]); c.beginPath(); const a=iso(2,-2,1), b=[W-30,26]; c.moveTo(...a); c.quadraticCurveTo(W*.75,H*.2,b[0],b[1]); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(b[0],b[1]); c.lineTo(b[0]-12,b[1]+2); c.lineTo(b[0]-4,b[1]+11); c.fill(); [[34,H-40],[60,H-26]].forEach(([x,y])=>{c.strokeStyle=st.wire; c.lineWidth=1.3; c.strokeRect(x,y,22,14); c.beginPath(); c.moveTo(x,y); c.lineTo(x+22,y+14); c.moveTo(x+22,y); c.lineTo(x,y+14); c.stroke();}); c.restore(); }
+  if(st.burst){ const q=iso(5.6*Math.cos(Math.PI*1.5),5.6*Math.sin(Math.PI*1.5),2.2); c.save(); c.translate(q[0]+30,q[1]-34); c.beginPath(); for(let i=0;i<22;i++){const r=i%2?13:25, a=i/22*Math.PI*2; c.lineTo(Math.cos(a)*r*1.3,Math.sin(a)*r);} c.closePath(); c.fillStyle='#ffe000'; c.fill(); c.lineWidth=2.5; c.strokeStyle='#000'; c.stroke(); c.font='22px Bangers'; c.fillStyle='#ff3b3b'; c.textAlign='center'; c.textBaseline='middle'; c.rotate(-.15); c.fillText('POF!',0,1); c.restore(); }
+  if(st.slogan){ c.save(); c.translate(W*.7,H*.17); c.rotate(-.2); c.fillStyle='#d7261e'; c.fillRect(-70,-20,150,40); c.font='900 30px "Big Shoulders Display"'; c.fillStyle='#efe4cf'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(st.slogan,5,2); c.restore(); }
+}
+function bg(c,st,W,H,cx,cy){
+  const P=st.p; c.fillStyle=P.sea; c.fillRect(0,0,W,H);
+  if(st.sun){ const g=c.createLinearGradient(0,0,0,H*.42); g.addColorStop(0,P.sky1); g.addColorStop(1,P.sky2); c.fillStyle=g; c.fillRect(0,0,W,H*.42); c.fillStyle='#fff1c9'; c.beginPath(); c.arc(W*.78,H*.3,H*.16,0,7); c.fill(); c.fillStyle=P.sea; c.fillRect(0,H*.36,W,H); c.strokeStyle='rgba(255,255,255,.35)'; for(let y=H*.4;y<H;y+=9){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();} }
+  if(st.rays){ c.fillStyle=P.bg; c.fillRect(0,0,W,H); c.fillStyle=P.ray; for(let i=0;i<18;i+=2){const a0=i/18*Math.PI*2, a1=(i+1)/18*Math.PI*2; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(a0)*W, cy+Math.sin(a0)*W); c.lineTo(cx+Math.cos(a1)*W, cy+Math.sin(a1)*W); c.fill();} c.fillStyle=P.sea; c.beginPath(); c.ellipse(cx,cy+12,W*.42,H*.34,0,0,7); c.fill(); }
+  if(st.grid){ c.strokeStyle=st.grid; c.lineWidth=1; for(let x=0;x<W;x+=16){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();} for(let y=0;y<H;y+=16){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();} }
+  if(st.dotsBg){ c.fillStyle=P.bg; c.fillRect(0,0,W,H); c.fillStyle='#ffb800'; for(let y=0;y<H;y+=8) for(let x=(y/8)%2*4;x<W;x+=8){c.beginPath();c.arc(x,y,1.6,0,7);c.fill();} c.fillStyle=P.sea; c.beginPath(); c.ellipse(cx,cy+10,W*.44,H*.36,0,0,7); c.fill(); c.lineWidth=2.5; c.strokeStyle='#000'; c.stroke(); }
+  if(st.papercut){ c.save(); c.fillStyle=shade(P.sea,.9); c.shadowColor='rgba(50,35,20,.3)'; c.shadowOffsetY=3; c.shadowBlur=4; for(let k=0;k<3;k++){c.beginPath(); c.moveTo(0,H*(.25+k*.25)); for(let x=0;x<=W;x+=20) c.lineTo(x,H*(.25+k*.25)+Math.sin(x*.05+k)*6); c.lineTo(W,H); c.lineTo(0,H); c.fill();} c.restore(); }
+  if(st.waves){ c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=1; for(let y=8;y<H;y+=12) for(let x=(y/12%2)*10;x<W;x+=20){c.beginPath(); c.arc(x,y,4,Math.PI,0); c.stroke();} }
+  if(st.hex) { c.fillStyle='rgba(0,0,0,.08)'; for(let y=0;y<H;y+=3) c.fillRect(0,y,W,1); }
+  if(!st.sun && !st.rays && !st.wire && !st.dotsBg && !st.grid){ c.strokeStyle='rgba(255,255,255,.28)'; c.lineWidth=1.2; const r=rng(9); for(let i=0;i<26;i++){const x=r()*W, y=r()*H; c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+6,y-4,x+12,y); c.stroke();} }
+}
+function post(g,st,W,H,DPR,cv){
+  if(st.misreg){ g.save(); g.globalCompositeOperation='multiply'; g.globalAlpha=.22; g.drawImage(cv,2.5*DPR,-1.5*DPR); g.restore(); }
+  if(st.halftone){ g.save(); g.globalCompositeOperation='multiply'; g.fillStyle='rgba(35,33,63,.18)'; const st2=4*DPR; for(let y=0;y<H;y+=st2) for(let x=(y/st2)%2*st2/2;x<W;x+=st2){g.beginPath();g.arc(x,y,.9*DPR,0,7);g.fill();} g.restore(); }
+  if(st.grain){ const n=document.createElement('canvas'); n.width=n.height=96; const nc=n.getContext('2d'), id=nc.createImageData(96,96); for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255; id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=st.grain*255;} nc.putImageData(id,0,0); g.save(); g.globalCompositeOperation='multiply'; g.fillStyle=g.createPattern(n,'repeat'); g.fillRect(0,0,W,H); g.restore(); g.save(); g.globalCompositeOperation='multiply'; g.fillStyle=st.p.bg; g.fillRect(0,0,W,H); g.restore(); }
+  if(st.chroma){ g.save(); g.globalCompositeOperation='screen'; g.globalAlpha=.25; g.filter='hue-rotate(-40deg)'; g.drawImage(cv,3*DPR,0); g.restore(); }
+  if(st.scan){ g.save(); g.fillStyle='rgba(0,0,0,.22)'; for(let y=0;y<H;y+=3*DPR) g.fillRect(0,y,W,DPR); g.restore(); }
+  if(st.sweep){ g.save(); const cx=W/2, cy=H/2; const gr=g.createConicGradient?g.createConicGradient(-1,cx,cy):null; if(gr){gr.addColorStop(0,'rgba(51,255,153,.35)'); gr.addColorStop(.12,'rgba(51,255,153,0)'); gr.addColorStop(1,'rgba(51,255,153,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H);} g.strokeStyle='rgba(51,255,153,.35)'; g.lineWidth=DPR; [.2,.35,.5].forEach(r=>{g.beginPath(); g.arc(cx,cy,W*r,0,7); g.stroke();}); g.restore(); }
+  if(st.tilt){ g.save(); g.filter=`blur(${3*DPR}px)`; g.beginPath(); g.rect(0,0,W,H*.26); g.rect(0,H*.8,W,H*.2); g.clip(); g.drawImage(cv,0,0); g.restore(); }
+  if(st.ticker){ g.save(); g.fillStyle='#d32f2f'; g.fillRect(0,H-26*DPR,W,26*DPR); g.fillStyle='#ffcc00'; g.fillRect(0,H-26*DPR,96*DPR,26*DPR); g.font=`${12*DPR}px "Archivo Black"`; g.fillStyle='#0b1b3f'; g.textBaseline='middle'; g.fillText('SON DAKİKA',8*DPR,H-13*DPR); g.fillStyle='#fff'; g.font=`700 ${12*DPR}px Archivo`; g.fillText('Başkan patates heykelini açtı · Borsa +%3 · Komşu ülke kızgın',104*DPR,H-13*DPR); g.fillStyle='#fff'; g.fillRect(W-64*DPR,10*DPR,54*DPR,20*DPR); g.fillStyle='#d32f2f'; g.font=`${11*DPR}px "Archivo Black"`; g.fillText('● CANLI',W-60*DPR,20*DPR); g.restore(); }
+  if(st.frame==='perf'){ g.save(); g.fillStyle=st.p.bg; g.strokeStyle=st.p.ink; g.lineWidth=DPR; g.strokeRect(10*DPR,10*DPR,W-20*DPR,H-20*DPR); const r=4*DPR, gap=12*DPR; for(let x=gap/2;x<W;x+=gap){g.beginPath();g.arc(x,0,r,0,7);g.arc(x,H,r,0,7);g.fill();} for(let y=gap/2;y<H;y+=gap){g.beginPath();g.arc(0,y,r,0,7);g.arc(W,y,r,0,7);g.fill();} g.font=`700 ${15*DPR}px "Cormorant Garamond"`; g.fillStyle=st.p.ink; g.fillText('25 KURUŞ',16*DPR,H-18*DPR); g.restore(); }
+  if(st.frame==='gold'){ g.save(); g.strokeStyle=st.p.acc; g.lineWidth=5*DPR; g.strokeRect(5*DPR,5*DPR,W-10*DPR,H-10*DPR); g.lineWidth=1.2*DPR; g.strokeStyle=st.p.sea; g.strokeRect(11*DPR,11*DPR,W-22*DPR,H-22*DPR); g.fillStyle=st.p.acc; for(let x=20*DPR;x<W-12*DPR;x+=18*DPR){g.save();g.translate(x,7.5*DPR);g.rotate(Math.PI/4);g.fillRect(-2*DPR,-2*DPR,4*DPR,4*DPR);g.restore();} g.restore(); }
+  // vignette (subtle, all)
+  const v=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.75); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.18)'); g.fillStyle=v; g.fillRect(0,0,W,H);
+}
+
+// ---------- page ----------
+const KEY='bs-style-picks'; let picks=[];
+try{ picks=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
+const save=()=>{ try{localStorage.setItem(KEY,JSON.stringify(picks));}catch(e){} };
+const grid=document.getElementById('grid');
+const css=document.createElement('style'); document.head.appendChild(css);
+css.textContent=STYLES.map(st=>`.s-${st.id} .mock{${st.card};font-family:'${st.fb}',sans-serif}.s-${st.id} .mk-t{font-family:'${st.fd}',serif;${st.t}}.s-${st.id} .mk-k{${st.k}}.s-${st.id} .mk-o span{${st.opt}}`).join('\n');
+grid.innerHTML=STYLES.map((st,i)=>`<article class="tile s-${st.id}" data-id="${st.id}">
+  <div class="stage"><canvas aria-label="${st.n} stilinde ada sahnesi"></canvas><span class="num">${String(i+1).padStart(2,'0')}</span></div>
+  <div class="body">
+    <div class="head"><div><h2>${st.n}</h2><p>${st.d}</p></div><button class="fav" aria-pressed="false">☆ Favori</button></div>
+    <div class="mockwrap"><div class="sw">${Object.values(st.p).slice(0,8).map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div>
+      <div class="mock"><div class="mk-k">Gündem · Evrak 03</div><div class="mk-t">Dev Patates Heykeli</div><p class="mk-p">Köylüler meydana 40 metrelik patates heykeli istiyor.</p><div class="mk-o"><span>Dikilsin!</span><span>Bütçe yok</span></div></div></div>
+    <dl><dt>3D</dt><dd>${st.tech}</dd><dt>Arayüz</dt><dd>${st.ui}</dd><dt>Yazı</dt><dd>${st.fd}${st.fb!==st.fd?' + '+st.fb:''}</dd></dl>
+    <div class="meters"><div class="m">Mobil maliyet<i style="--v:${st.cost}%"></i></div><div class="m tone">Ciddi ↔ Komik<i style="--v:${st.tone}%"></i></div><div class="m">Özgünlük<i style="--v:${st.uniq}%"></i></div></div>
+  </div></article>`).join('');
+function syncPicks(){
+  document.querySelectorAll('.tile').forEach(t=>{const on=picks.includes(t.dataset.id); t.classList.toggle('on',on); const b=t.querySelector('.fav'); b.textContent=on?'★ Seçildi':'☆ Favori'; b.setAttribute('aria-pressed',on);});
+  document.getElementById('picks').textContent=picks.length?picks.map(id=>{const i=STYLES.findIndex(s=>s.id===id);return`${i+1}. ${STYLES[i].n}`;}).join(' · '):'Henüz seçim yok. Beğendiklerini ★ ile işaretle.';
+}
+grid.addEventListener('click',e=>{const b=e.target.closest('.fav'); if(!b) return; const id=b.closest('.tile').dataset.id; picks=picks.includes(id)?picks.filter(x=>x!==id):[...picks,id]; save(); syncPicks();});
+document.getElementById('copy').onclick=()=>{const txt='Seçtiğim stiller: '+(document.getElementById('picks').textContent); const done=()=>{const b=document.getElementById('copy'); b.textContent='Kopyalandı'; setTimeout(()=>b.textContent='Seçimleri kopyala',1600);}; try{navigator.clipboard.writeText(txt).then(done,()=>{});}catch(e){}};
+syncPicks();
+const drawAll=()=>document.querySelectorAll('.tile').forEach(t=>render(t.querySelector('canvas'),STYLES.find(s=>s.id===t.dataset.id)));
+drawAll(); (document.fonts?document.fonts.ready:Promise.resolve()).then(drawAll);
+let rt; addEventListener('resize',()=>{clearTimeout(rt); rt=setTimeout(drawAll,150);});
+</script>

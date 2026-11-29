@@ -9,6 +9,18 @@
 - Paylaşılabilir "tarih kitabı" (metin olarak kopyalama)
 - "Resmî Riso" görsel dili + baskı post-process shader'ı
 
+## F0.5 — Görsel dil seçimi + animasyon cilası (sıradaki adım)
+- `design/stil-katalogu.html`: 15 stil önerisi. Bir ya da iki stil seçilip oyuna uygulanacak (shader + UI motifleri)
+- Animasyon geçişi, stil seçildikten sonra o stile göre yapılacak (iki kez emek harcamamak için):
+  - **Sahne koreografisi:** her faz için kamera hareketi (olay → bakanlığa yakın plan, düello → iki ada arası "split" çekim, sonuç → kuş bakışı)
+  - **Binalar canlı:** yatırımda inşaat iskelesi + vinç ve "pop" büyüme; ihmalde çatlak, söndürülmüş ışıklar
+  - **Halk:** kalabalık yolu dolduran küçük figürler (yürüyen, bayrak sallayan, pankart taşıyan), arabaların ekonomiye göre trafiği
+  - **Bakan karakterleri:** 2D/3D büst, konuşma balonu, istifa/darbe sahnesinde kısa sinematik (tanklar, kapı kırılması)
+  - **Squash & stretch, anticipation, overshoot** easing kütüphanesi; kart çevirme, mühür vurma ve pul fırlatma için fizikli yay (spring) tween
+  - **Seçim gecesi:** sandık açılışı, il il dolan harita, havai fişek / domates yağmuru
+  - **Gün döngüsü:** sonuç fazında akşama geçiş, pencere ışıkları, sokak lambaları
+- Önerilen araç: animasyon tween'leri için **GSAP** (ücretsiz, timeline + easing; Three.js nesneleriyle doğrudan çalışır). Karakter animasyonu için Blender'da rig + glTF animasyon klipleri, Three.js `AnimationMixer`
+
 ## F1 — İçerik ve denge
 - Olay destesini koddan veriye taşı (JSON/YAML; tablo → derleme betiği). Hedef: 80+ kart, ülke tipine göre alt desteler
 - **Denge botu:** Sim'i başsız (Node) koşturup binlerce tohumda politika karşılaştırması; CSV → grafik. (Smoke testteki naive/smart tablosunun büyümüş hâli)
