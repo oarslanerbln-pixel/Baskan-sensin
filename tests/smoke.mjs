@@ -1,0 +1,81 @@
+// Smoke test: loads the game headless, checks determinism and auto-plays a full run.
+// Usage: node tests/smoke.mjs [--three /path/to/three.min.js] [--shots dir]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { readFileSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const threePath = arg('--three'), shots = arg('--shots');
+if (shots) mkdirSync(shots, { recursive: true });
+const html = readFileSync(resolve('index.html'), 'utf8');
+
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const errors = [];
+page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+await page.route('**/*', r => {
+  const u = r.request().url();
+  if (u.startsWith('http://game.local/')) return r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>' });
+  if (threePath && u.includes('three.min.js')) return r.fulfill({ contentType: 'application/javascript', body: readFileSync(threePath) });
+  if (u.includes('fonts.g')) return r.abort();
+  return r.continue();
+});
+await page.goto('http://game.local/');
+await page.waitForSelector('#go');
+
+// 1) Determinism: same seed + same policy => identical state; different seed => different.
+const det = await page.evaluate(() => {
+  const { Sim } = window.BS;
+  const run = (seed, smart) => {
+    const G = Sim.create(seed, 'yok'); const ks = ['eko', 'sag', 'ist', 'dis', 'egi', 'sav'];
+    while (!G.over && G.t < 18) {
+      const { cards } = Sim.beginTurn(G);
+      for (const c of cards) {
+        // "sensible" policy: cheapest option by cash; falls back to option 0
+        let best = 0; c.opts.forEach((o, i) => { if (((o.fx && o.fx.cash) || 0) > ((c.opts[best].fx && c.opts[best].fx.cash) || 0)) best = i; });
+        Sim.choose(G, c, smart ? best : 0); if (G.over) break;
+      }
+      if (G.over) break;
+      const spend = smart && G.cash < 2 ? G.tokens - 1 : G.tokens;
+      for (let i = 0; i < spend; i++) G.alloc[ks[i % 6]]++;
+      const mv = ['diplo', 'ekonomi', 'gozdagi', 'casus', 'geri'].find(k => Sim.canAfford(G, k));
+      Sim.resolve(G, mv);
+    }
+    return JSON.stringify({ t: G.t, over: G.over, v: G.v, appr: G.appr, cash: G.cash, log: G.log.length, score: Sim.score(G) });
+  };
+  const seeds = ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'GUN-2026-11-29'];
+  const res = seeds.flatMap(s => [[s + ' naive', run(s, false)], [s + ' smart', run(s, true)]]);
+  return { same: run('ALPHA') === run('ALPHA'), diff: run('ALPHA') !== run('BETA'), res };
+});
+console.log('determinism same:', det.same, 'different seeds differ:', det.diff);
+det.res.forEach(([s, r]) => { const o = JSON.parse(r); console.log(`  ${s.padEnd(22)} turns=${o.t} end=${o.over} appr=${o.appr.toFixed(0)} score=${o.score}`); });
+
+// 2) UI autoplay through a whole run.
+if (shots) await page.screenshot({ path: shots + '/0-title.png' });
+await page.fill('#seed', 'SMOKE1');
+await page.click('#go');
+let steps = 0, shot = 1; const seen = new Set();
+while (steps++ < 600) {
+  await page.waitForTimeout(120);
+  const state = await page.evaluate(() => {
+    const q = s => document.querySelector(s); const vis = e => e && !e.disabled && e.offsetParent !== null;
+    if (q('#bNew') && !q('#overlay').hidden) return 'book';
+    for (const s of ['#eOk', '#bNext', '#cont', '.outcome ~ .btn', '.opt']) { const e = q(s); if (vis(e)) { e.click(); return s; } }
+    if (vis(q('#bOk'))) { const G = window.BS.Game.G; const left = G.tokens - Object.values(G.alloc).reduce((a, b) => a + b, 0); if (left > 0) { const ks = ['eko', 'sag', 'ist', 'dis', 'egi', 'sav']; const k = ks[(G.t + left) % 6]; q(`.mchip[data-k=${k}]`).click(); return 'alloc'; } q('#bOk').click(); return 'budget-ok'; }
+    const mv = [...document.querySelectorAll('.mv')].find(vis); if (mv) { mv.click(); return 'move'; }
+    return 'wait';
+  });
+  if (shots && !seen.has(state) && ['.opt', 'alloc', 'move', '#bNext', '#eOk'].includes(state)) {
+    seen.add(state); await page.waitForTimeout(state === 'move' ? 2600 : 500); await page.screenshot({ path: `${shots}/${shot++}-${state.replace(/[^a-z]/gi, '')}.png` });
+  }
+  if (state === 'move') await page.waitForTimeout(2500);
+  if (state === 'book') break;
+}
+const end = await page.evaluate(() => ({ t: window.BS.Game.G?.t, over: window.BS.Game.G?.over, book: !!document.querySelector('.book') }));
+if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: shots + '/9-book.png' }); }
+console.log('autoplay steps:', steps, 'end:', end);
+console.log('errors:', errors.length ? errors : 'none');
+await browser.close();
+process.exit(det.same && det.diff && end.book && !errors.length ? 0 : 1);
