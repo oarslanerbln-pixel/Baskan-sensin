@@ -30,6 +30,7 @@
 - Arka planı kaldır → vektörleştir (Adobe `image_remove_background` + `image_vectorize`, ya da Inkscape Trace Bitmap) → SVG
 - Oyunda: SVG katmanları `SVGLoader` + `ExtrudeGeometry` ile gerçek kâğıt kartlara dönüşür (beyaz kesik kenar otomatik); 2D kartlarda doğrudan `<img>`/SVG
 - Palet kilidi: vektörleştirmede renkleri oyun paletine (kraft, krem, mercan, hardal, deniz, yaprak, mürdüm) indir
+- Komutlara `true paper cutout, NOT painted, NOT realistic` ekle: gerçek kâğıt kesik çıktılar düzleştirme gerektirmez (bkz. `assets/npc`)
 - Lisans: Flow çıktılarının ticari kullanım şartlarını mağaza sürümünden önce kontrol et
 
 ## F1 — İçerik ve denge
