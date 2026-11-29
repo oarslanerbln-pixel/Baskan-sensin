@@ -77,6 +77,57 @@ T+=[
   dict(bg='#fff7d9',card='#ffffff',ink='#3c3466',muted='#76709a',acc='#e2735f',acc2='#3aa7a0',opt='#fffbea',btn='#e2735f',btnInk='#fff',t1='#f3c95b',t2='#8fd3c4',t3='#f2a9b8',t4='#a9c6f0',r='14px'),
   ['.shot{background:url("'+tulips(['#e2735f','#3aa7a0','#a07ad6','#f0a73a'])+'") 0 0/44px 44px,#fff7d9}','.card{border-top:10px solid transparent;border-image:'+KILP+';box-shadow:0 10px 24px rgba(60,52,102,.1)}','.logo{color:#e2735f;text-shadow:2px 2px 0 #f3c95b}']),
 ]
+
+# ---- Authentic kilim motifs (geometric SVG) + tea culture ----
+def U(svg,w=24,h=24): return "data:image/svg+xml,"+urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}' viewBox='0 0 {w} {h}' shape-rendering='crispEdges'>{svg}</svg>")
+def m_goz(a,b,c,x=0,y=0): return f"<g transform='translate({x} {y})'><path d='M12 1L23 12 12 23 1 12z' fill='{a}'/><path d='M12 5L19 12 12 19 5 12z' fill='{b}'/><path d='M12 9L15 12 12 15 9 12z' fill='{c}'/></g>"
+def m_yildiz(a,b,x=0,y=0): return f"<g transform='translate({x} {y})'><path d='M6 6h12v12H6z' fill='{a}'/><path d='M12 1L23 12 12 23 1 12z' fill='{a}'/><path d='M12 7L17 12 12 17 7 12z' fill='{b}'/></g>"
+def m_eli(a,b,x=0,y=0): return f"<g transform='translate({x} {y})'><path d='M12 1L15 4 12 7 9 4z' fill='{b}'/><path d='M12 7L20 11 17 14 20 17 12 20 4 17 7 14 4 11z' fill='{a}'/><path d='M12 17L19 28 5 28z' fill='{b}'/></g>"
+def m_koc(a,x=0,y=0): return f"<g transform='translate({x} {y})' fill='none' stroke='{a}' stroke-width='3' stroke-linecap='square'><path d='M3 21V7h8v8H7v-4'/><path d='M21 21V7h-8v8h4v-4'/></g>"
+def m_pitrak(a,b,x=0,y=0): return f"<g transform='translate({x} {y})'><path d='M10 2h4v20h-4zM2 10h20v4H2z' fill='{a}'/><path d='M6 2h4v4H6zM14 18h4v4h-4zM18 6h4v4h-4zM2 14h4v4H2z' fill='{b}'/><path d='M12 9L15 12 12 15 9 12z' fill='{b}'/></g>"
+def s_suyolu(a): return U(f"<path d='M0 9L6 3 12 9 18 3 24 9' fill='none' stroke='{a}' stroke-width='2.4'/>",24,12)
+def s_kurt(a,b): return U(f"<path d='M0 12L6 2 12 12z' fill='{a}'/><path d='M12 12L18 2 24 12z' fill='{b}'/>",24,12)
+def s_gozband(a,b,c): return U(m_goz(a,b,c).replace("translate(0 0)","translate(0 0) scale(.5)"),12,12)
+def m_cay(x=0,y=0,s=1): return f"<g transform='translate({x} {y}) scale({s})'><path d='M8 3h8l-1.6 7.5L16 18H8l1.6-7.5z' fill='#b8431a' opacity='.92'/><path d='M8 3h8l-1.6 7.5L16 18H8l1.6-7.5z' fill='none' stroke='#5a3420' stroke-width='.8'/><path d='M7.6 3h8.8' stroke='#fff' stroke-width='1'/><ellipse cx='12' cy='19.5' rx='6.5' ry='1.6' fill='#d9e6ef' stroke='#5a3420' stroke-width='.6'/></g>"
+def m_simit(x=0,y=0): return f"<g transform='translate({x} {y})'><circle cx='12' cy='12' r='7' fill='none' stroke='#c9883a' stroke-width='4'/><g fill='#fff6e0'><circle cx='9' cy='6.5' r='.7'/><circle cx='15' cy='7' r='.7'/><circle cx='18' cy='12' r='.7'/><circle cx='6' cy='13' r='.7'/><circle cx='12' cy='18' r='.7'/></g></g>"
+def m_demlik(x=0,y=0): return f"<g transform='translate({x} {y})'><path d='M7 12h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z' fill='#2a9d8f'/><path d='M9 6h6v6H9z' fill='#e0a526'/><path d='M17 14l4-3' stroke='#2a9d8f' stroke-width='1.6'/><path d='M11 4h2v2h-2z' fill='#5a3420'/></g>"
+TEA=U(m_cay(),24,24)
+def tile(*parts,w=48,h=48,op=.22): return U(f"<g opacity='{op}'>{''.join(parts)}</g>",w,h)
+LEG=[('Elibelinde',U(m_eli('#c8442f','#1f4e8c'),24,30),'Bereket ve annelik'),('Koçboynuzu',U(m_koc('#1f4e8c')),'Güç ve kahramanlık'),('Göz',U(m_goz('#1f4e8c','#fff','#c8442f')),'Nazardan korunma'),('Yıldız',U(m_yildiz('#e0a526','#c8442f')),'Mutluluk ve talih'),('Pıtrak',U(m_pitrak('#2a9d8f','#c8442f')),'Kötülükten korunma'),('Su yolu',s_suyolu('#2a9d8f'),'Hayatın sürekliliği'),('Kurt ağzı',s_kurt('#c8442f','#e0a526'),'Koruma ve cesaret'),('Çay',TEA,'Misafire ilk ikram')]
+STRIP=lambda url,h=14: f".card{{background-image:url(\"{url}\");background-repeat:repeat-x;background-size:auto {h}px;background-position:0 0;padding-top:{h+10}px}}"
+TEACORNER=[".card{position:relative}",".card::after{content:'';position:absolute;right:12px;top:118px;width:28px;height:30px;background:url(\""+TEA+"\") center/contain no-repeat}"]
+T+=[
+ ('elibelinde','Elibelinde Sabahı','Krem zeminde tekrar eden elibelinde figürleri, kartın üstünde kurt ağzı şeridi ve çay bardağı. Bereketli ve sıcak.','Cinzel Decorative','Nunito',
+  dict(bg='#fbf3e4',card='#fffdf8',ink='#2a2f5c',muted='#6b6a88',acc='#c8442f',acc2='#e0a526',opt='#f8f0e1',btn='#c8442f',btnInk='#fff',t1='#f0cf86',t2='#a8d8cf',t3='#efb0a1',t4='#b4ccec',r='8px'),
+  [f'.shot{{background:url("{tile(m_eli("#c8442f","#1f4e8c",0,0),m_eli("#2a9d8f","#e0a526",24,0).replace("translate(24 0)","translate(24 30)"),w=48,h=60)}") 0 0/48px 60px,#fbf3e4}}',STRIP(s_kurt('#c8442f','#e0a526')),*TEACORNER,'.logo{color:#c8442f;text-shadow:2px 2px 0 #f0cf86}']),
+ ('kocboynuzu','Koçboynuzu Ege','Su yeşili zeminde koçboynuzu desenleri, kartın tepesinde su yolu şeridi. Güçlü ama ferah.','Josefin Sans','DM Sans',
+  dict(bg='#e5f4f3',card='#ffffff',ink='#173f66',muted='#5e7f99',acc='#d9705c',acc2='#2a9d8f',opt='#f0f8f8',btn='#1f6f9e',btnInk='#fff',t1='#f0dca0',t2='#9fd8d6',t3='#f2b5a7',t4='#a9cbe6',r='12px'),
+  [f'.shot{{background:url("{tile(m_koc("#1f6f9e"),m_koc("#d9705c",24,24))}") 0 0/48px 48px,#e5f4f3}}',STRIP(s_suyolu('#1f6f9e'),12),'.ttl{font-weight:700}','.logo{color:#1f6f9e;font-weight:700;letter-spacing:.14em}']),
+ ('nazar','Nazar Gözü','Beyaz zeminde lacivert-beyaz göz motifleri, göz zinciri şeridi, köşede çay bardağı. Koruyucu ve temiz.','Cinzel Decorative','Mulish',
+  dict(bg='#f4f8fd',card='#ffffff',ink='#14326b',muted='#5b6f99',acc='#1f4e8c',acc2='#c8442f',opt='#eef4fb',btn='#1f4e8c',btnInk='#fff',t1='#9cc3e6',t2='#c8dcf2',t3='#f2b5a7',t4='#e9d18f',r='10px'),
+  [f'.shot{{background:url("{tile(m_goz("#1f4e8c","#fff","#5aa9e6"),m_goz("#5aa9e6","#fff","#1f4e8c",24,24),op=.2)}") 0 0/48px 48px,#f4f8fd}}',STRIP(U(m_goz('#1f4e8c','#ffffff','#5aa9e6'),24,24),16),*TEACORNER,'.logo{color:#1f4e8c}']),
+ ('yildiz','Yıldız Kilim','Kayısı zeminde sekiz köşeli kilim yıldızları ve göz motifleri, kurt ağzı kenar. Sıcak ve canlı.','Josefin Sans','Nunito',
+  dict(bg='#fde6cc',card='#fffaf3',ink='#4a2a1c',muted='#86604c',acc='#c8442f',acc2='#2a9d8f',opt='#fdf0e2',btn='#2a9d8f',btnInk='#fff',t1='#f6c38f',t2='#a8dcd4',t3='#f3a98c',t4='#c8d7f0',r='10px'),
+  [f'.shot{{background:url("{tile(m_yildiz("#c8442f","#e0a526"),m_goz("#2a9d8f","#fde6cc","#c8442f",24,24))}") 0 0/48px 48px,#fde6cc}}',STRIP(s_kurt('#c8442f','#2a9d8f')),'.ttl{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:20px}','.logo{color:#c8442f;font-weight:700;letter-spacing:.14em}']),
+ ('caybahcesi','Çay Bahçesi','Nane yeşili zeminde ince belli çay bardakları, simitler ve demlikler; kartta su yolu şeridi. Bir çay bahçesi kadar rahat.','Josefin Sans','Nunito',
+  dict(bg='#e2f2e9',card='#fffdf7',ink='#25453a',muted='#5f7f72',acc='#b8431a',acc2='#e0a526',opt='#f3f9f5',btn='#b8431a',btnInk='#fff',t1='#f3d48b',t2='#a8dcc6',t3='#f2b5a7',t4='#bcd8ef',r='14px'),
+  [f'.shot{{background:url("{tile(m_cay(0,0),m_simit(24,24),m_demlik(24,0),m_cay(0,24),op=.32)}") 0 0/48px 48px,#e2f2e9}}',STRIP(s_suyolu('#2a9d8f'),12),*TEACORNER,'.kind::before{content:"☕ "}','.ttl{font-weight:700}','.logo{color:#b8431a;font-weight:700;letter-spacing:.12em}']),
+ ('ceyiz','Çeyiz Sandığı','Gül kurusu zemin, elibelinde ve pıtrak birlikte, altın ince çerçeve. Bir çeyiz sandığından çıkmış gibi.','Cinzel Decorative','Nunito',
+  dict(bg='#f8e6e1',card='#fffaf7',ink='#4f2a35',muted='#8a6470',acc='#b8475d',acc2='#c9a13b',opt='#fbefeb',btn='#b8475d',btnInk='#fff',t1='#e9cf93',t2='#c7e1d5',t3='#f0b6c0',t4='#cdc5ec',r='12px'),
+  [f'.shot{{background:url("{tile(m_eli("#b8475d","#c9a13b"),m_pitrak("#2a9d8f","#b8475d",24,30),w=48,h=60)}") 0 0/48px 60px,#f8e6e1}}','.card{box-shadow:0 0 0 1px #c9a13b,0 10px 24px rgba(79,42,53,.1)}',STRIP(s_kurt('#b8475d','#c9a13b'),12),'.logo{color:#b8475d;text-shadow:1px 2px 0 #e9cf93}']),
+ ('pitrak','Pıtrak & Lale','Lavanta zeminde pıtrak motifleri ve laleler, kartta göz zinciri. Koruyucu ve zarif.','Cinzel Decorative','Mulish',
+  dict(bg='#eeeaf8',card='#ffffff',ink='#2e2c6b',muted='#6a689c',acc='#c96a8a',acc2='#2a9d8f',opt='#f5f3fc',btn='#4a4fa3',btnInk='#fff',t1='#e9d18f',t2='#bfe0d8',t3='#efbfd0',t4='#c7c6f0',r='10px'),
+  [f'.shot{{background:url("{tile(m_pitrak("#4a4fa3","#c96a8a"),m_pitrak("#2a9d8f","#e0a526",24,24))}") 0 0/48px 48px,#eeeaf8}}',STRIP(U(m_goz('#4a4fa3','#ffffff','#c96a8a'),24,24),14),'.logo{color:#4a4fa3}']),
+ ('serit','Kilim Şeridi','Sade kırık beyaz zemin; HUD ve kartın tepesinde kalın, gerçek bir kilim kuşağı (göz, yıldız, kurt ağzı). En okunaklı gerçek kilim.','Josefin Sans','DM Sans',
+  dict(bg='#f4f2ec',card='#ffffff',ink='#1f2b4f',muted='#5c6578',acc='#c8442f',acc2='#e0a526',opt='#f5f3ee',btn='#1f2b4f',btnInk='#fff',t1='#e0a526',t2='#2a9d8f',t3='#c8442f',t4='#1f2b4f',r='12px'),
+  [f'.card{{background-image:url("{U(m_goz("#c8442f","#fff","#1f2b4f")+m_yildiz("#e0a526","#c8442f",24,0)+m_goz("#2a9d8f","#fff","#e0a526",48,0),72,24)}"),url("{s_kurt("#1f2b4f","#c8442f")}");background-repeat:repeat-x,repeat-x;background-size:auto 22px,auto 8px;background-position:0 0,0 22px;padding-top:40px}}',f'.hud{{background-image:url("{s_kurt("#c8442f","#e0a526")}");background-repeat:repeat-x;background-position:bottom;background-size:auto 8px;padding-bottom:14px}}','.ttl{font-weight:700}','.logo{color:#1f2b4f;font-weight:700;letter-spacing:.16em}','.tabs span:nth-child(3),.tabs span:nth-child(4){color:#fff}']),
+ ('bereket','Bereket Sofrası','Tereyağı sarısı zemin, yıldız kuşakları, çay ve simit köşesi. Bol ikramlı, bayram sabahı gibi.','Cinzel Decorative','Nunito',
+  dict(bg='#fff5d6',card='#ffffff',ink='#3c3466',muted='#76709a',acc='#d9584f',acc2='#2a9d8f',opt='#fffaea',btn='#d9584f',btnInk='#fff',t1='#f3c95b',t2='#8fd3c4',t3='#f2a9b8',t4='#a9c6f0',r='14px'),
+  [f'.shot{{background:url("{U("<g opacity=\'.28\'>"+m_yildiz("#d9584f","#f3c95b")+m_yildiz("#2a9d8f","#fff5d6",24,0)+"</g>",48,24)}") 0 0/48px 24px repeat,#fff5d6}}',STRIP(U(m_yildiz('#d9584f','#f3c95b')+m_yildiz('#2a9d8f','#ffffff',24,0),48,24),16),*TEACORNER,'.logo{color:#d9584f;text-shadow:2px 2px 0 #f3c95b}']),
+ ('dukkan','Halı Dükkânı','Açık zeminde üst üste kilim kuşakları: su yolu, göz zinciri, kurt ağzı. Kapalıçarşı vitrini gibi zengin ama aydınlık.','Josefin Sans','Nunito',
+  dict(bg='#fbf1e2',card='#fffdf8',ink='#2b2550',muted='#6c6687',acc='#c8442f',acc2='#e0a526',opt='#fbf6ec',btn='#2f5aa8',btnInk='#fff',t1='#f0cf86',t2='#a8d8cf',t3='#efb0a1',t4='#b4ccec',r='6px'),
+  [f'.shot{{background:url("{U("<g opacity=\'.35\'>"+"<path d=\'M0 9L6 3 12 9 18 3 24 9 30 3 36 9 42 3 48 9\' fill=\'none\' stroke=\'#2a9d8f\' stroke-width=\'2\'/>"+m_goz("#c8442f","#fbf1e2","#2f5aa8",0,16).replace("translate(0 16)","translate(0 16) scale(.6)")+m_goz("#2f5aa8","#fbf1e2","#e0a526",24,16).replace("translate(24 16)","translate(24 16) scale(.6)")+"<path d=\'M0 40L6 32 12 40zM12 40L18 32 24 40zM24 40L30 32 36 40zM36 40L42 32 48 40z\' fill=\'#e0a526\'/></g>",48,44)}") 0 0/48px 44px,#fbf1e2}}',STRIP(s_kurt('#c8442f','#2f5aa8'),12),'.ttl{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:20px}','.logo{color:#2b2550;font-weight:700;letter-spacing:.14em;background:#fffdf8;padding:2px 10px}']),
+]
 css=[];tiles=[]
 for i,(id_,n,d,fd,fb,v,rules) in enumerate(T, start=1):
     css.append(f".th-{id_}{{{';'.join(f'--{k}:{x}' for k,x in v.items())};--fd:'{fd}';--fb:'{fb}';--fh:'{fd}'}}")
@@ -98,11 +149,13 @@ link='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'+'&'.join(
 chrome=re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">\n?','',chrome)
 chrome=chrome.replace('<link rel="preconnect" href="https://fonts.googleapis.com">','<link rel="preconnect" href="https://fonts.googleapis.com">\n'+link,1).replace('<title>Başkan Sensin Arayüz Kataloğu</title>','<title>Anadolu Tema Kataloğu</title>')
 body=f'''<div class="wrap">
- <header><div class="eb">Başkan Sensin · Anadolu teması</div><h1>Lale Bahçesi × Kilim: 20 karışım</h1>
- <p>Hepsi aynı Anadolu ekranını gösteriyor: HUD, sekmeler, logo ve "Kırk Yıl Hatırı" kartı. Lale Bahçesi'nden çini mavisi, turkuaz ve altın tezhip; Kilim'den kök boya kırmızısı, safran ve zikzak dokuma geliyor. Oranlar her örnekte farklı; 11–20 açık ve ferah tonlarda. Beğendiğini seç, uygulayayım.</p></header>
+ <header><div class="eb">Başkan Sensin · Anadolu teması</div><h1>Lale Bahçesi × Kilim: 30 karışım</h1>
+ <p>Hepsi aynı Anadolu ekranını gösteriyor: HUD, sekmeler, logo ve "Kırk Yıl Hatırı" kartı. Lale Bahçesi'nden çini mavisi, turkuaz ve altın tezhip; Kilim'den kök boya kırmızısı, safran ve zikzak dokuma geliyor. Oranlar her örnekte farklı; 11–20 açık ve ferah tonlarda; 21–30 gerçek kilim motifleri ve çay kültürüyle. Beğendiğini seç, uygulayayım.</p></header>
+ <section class="legend" aria-label="Kilim motifleri sözlüğü"><b>Kilim motifleri sözlüğü</b><div>{''.join(f'<span><i style="background-image:url(&quot;{u}&quot;)"></i><em>{n}</em><small>{d}</small></span>' for n,u,d in LEG)}</div><small class="lnote">Anlamlar, bu motiflere halk geleneğinde yaygın olarak yüklenen yorumlardır.</small></section>
  <div class="bar"><b>Seçimlerin:</b><span id="picks">Henüz seçim yok.</span><button class="primary" id="copy">Seçimleri kopyala</button></div>
  <div class="grid">{''.join(tiles)}</div>
 </div>
 '''
+css.append('.legend{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.legend>b{display:block;font:800 15px DM Sans,sans-serif;margin-bottom:8px}.legend div{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.legend span{display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:center}.legend i{grid-row:span 2;width:34px;height:34px;border-radius:8px;background:#fbf6ea center/24px auto no-repeat;border:1px solid var(--line)}.legend em{font:700 13px DM Sans,sans-serif;font-style:normal}.legend small{font-size:11.5px;color:var(--pmuted)}.legend .lnote{display:block;margin-top:8px}')
 out=chrome+'\n'.join(css)+'\n'+tail_css[:tail_css.index('</style>')+8]+'\n'+body+script.replace('bs-ui-picks','bs-anadolu-picks').replace('Seçtiğim arayüzler','Seçtiğim Anadolu teması')
 open('design/anadolu-tema.html','w',encoding='utf-8').write(out); print(len(out), out.count('class="tile"'))
