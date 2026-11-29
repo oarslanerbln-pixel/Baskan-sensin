@@ -1,11 +1,17 @@
 # Flow komutları: olay kartı illüstrasyonları
 
-Her komutun sonuna **ortak stil bloğunu** ekle. Format: **16:9 yatay**. Bir sahne için 2–4 varyasyon üretmen yeterli; en uygununu ben seçerim.
+Format: **16:9 yatay**. Bir sahne için 2–4 varyasyon üretmen yeterli; en uygununu ben seçerim.
 
-## Ortak stil bloğu
+## Komut yapısı (önemli)
+Stil **başta** olmalı, sahne ortada, yasaklar sonda. Stil sona eklendiğinde Flow fotoğraf üretiyor.
+
 ```text
-True paper cutout diorama made of layered coloured cardstock, NOT painted, NOT realistic, NOT 3D render. Thin white cut edges and soft shadows between paper layers, simple bold shapes, gentle satirical humour. Warm paper palette: kraft brown, cream, coral, mustard, sea blue, leaf green, deep plum. Fictional country, no real flags, no real people, no text, no letters, no logos. Wide 16:9 scene, main subject centred, uncluttered kraft paper background.
+Handmade paper cutout diorama, layered coloured cardstock with thin white cut edges and soft shadows between paper layers, flat simple shapes, NOT a photo, NOT photorealistic, NOT 3D render, NOT painted.
+SCENE: <buraya tablodaki sahne>
+Characters are simple paper-doll figures with dot eyes, no realistic faces. Warm paper palette: kraft brown, cream, coral, mustard, sea blue, leaf green, deep plum. Fictional country only: no real flags, no stars-and-stripes, no red-white-blue bunting, no real politicians or celebrities, no sports club kits, no text, no letters, no logos. Wide 16:9.
 ```
+
+İlk denemede sonuç hâlâ fotoğraf gibiyse komutun başına bir kez daha `paper cutout illustration,` eklemek genelde yetiyor.
 
 ## Sahneler
 
