@@ -40,6 +40,43 @@ T=[
   dict(bg='#f3f1ec',card='#ffffff',ink='#1a2b4c',muted='#5c6578',acc='#c8442f',acc2='#e0a526',opt='#f4f2ee',btn='#1a2b4c',btnInk='#fff',t1='#e0a526',t2='#2a9d8f',t3='#c8442f',t4='#1a2b4c',r='14px'),
   ['.card{box-shadow:0 10px 28px rgba(26,43,76,.1);border-top:4px solid transparent;border-image:'+KIL+'}','.ttl{font-weight:700}','.logo{color:#1a2b4c;font-weight:700;letter-spacing:.16em}','.tabs span:nth-child(3),.tabs span:nth-child(4){color:#fff}']),
 ]
+
+KILP='repeating-linear-gradient(135deg,#e8a598 0 8px,#f3d48b 8px 16px,#9cc3e6 16px 24px) 12'
+def tulips(cols):
+    g=''.join(f"<g fill='{c}' opacity='.28' transform='translate({x} {y})'><path d='M11 4c-2 2-4 4-4 7 0 3 2 4 4 4s4-1 4-4c0-3-2-5-4-7z'/><path d='M10.5 15h1v7h-1z'/></g>" for c,(x,y) in zip(cols,[(0,0),(22,22),(22,0),(0,22)]))
+    return "data:image/svg+xml,"+urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'>{g}</svg>")
+T+=[
+ ('sabah','Sabah Çinisi','Gök mavisi sabah, beyaz kartlar, kobalt yazı ve pastel kilim zikzağı. Ferah ve dinç.','Cinzel Decorative','Nunito',
+  dict(bg='#e6f0fa',card='#ffffff',ink='#1d3c6e',muted='#5f7ba3',acc='#d9705c',acc2='#3aa7a0',opt='#f1f6fc',btn='#3a6fb8',btnInk='#fff',t1='#f3d48b',t2='#9fd8cf',t3='#f2b5a7',t4='#b9d3f0',r='12px'),
+  ['.card{border-top:10px solid transparent;border-image:'+KILP+';box-shadow:0 8px 22px rgba(29,60,110,.1)}','.logo{color:#3a6fb8;text-shadow:2px 2px 0 #f3d48b}']),
+ ('gul','Gül Bahçesi','Pudra pembesi zemin, lale damgaları, ince altın çizgiler ve mercan vurgu. Romantik ve yumuşak.','Cinzel Decorative','Nunito',
+  dict(bg='#fbeae6',card='#fffaf8',ink='#5a2d3c',muted='#946676',acc='#d9586e',acc2='#c9a13b',opt='#fcefeb',btn='#d9586e',btnInk='#fff',t1='#f3c8a8',t2='#c8e3d4',t3='#f4b6c2',t4='#d9cdf0',r='16px'),
+  ['.shot{background:url("'+tulip('#d9586e')+'") 0 0/44px 44px,#fbeae6}','.card{box-shadow:0 0 0 1px #e6c37a,0 10px 24px rgba(90,45,60,.1)}','.logo{color:#d9586e}']),
+ ('pastelkilim','Pastel Kilim','Krem zeminde pastel kilim baklavaları, beyaz panolar ve gök mavisi buton. Kilimin en açık hâli.','Josefin Sans','Nunito',
+  dict(bg='#fbf4e6',card='#ffffff',ink='#3b3552',muted='#7a7290',acc='#d97a63',acc2='#e7b94f',opt='#fbf7ef',btn='#5b8fc9',btnInk='#fff',t1='#f3d48b',t2='#a7d3c4',t3='#efb0a1',t4='#b4ccec',r='6px'),
+  ['.shot{background:linear-gradient(45deg,#f3d48b 12%,transparent 12.5% 87%,#f3d48b 87.5%) 0 0/34px 34px,linear-gradient(-45deg,#efb0a1 12%,transparent 12.5% 87%,#efb0a1 87.5%) 0 0/34px 34px,#fbf4e6}','.card,.hud{border:2px solid #b4ccec}','.ttl{font-weight:700;letter-spacing:.03em}','.logo{color:#3b3552;font-weight:700;letter-spacing:.14em;background:#fffdf8;padding:2px 10px}']),
+ ('nane','Nane & Lale','Nane yeşili zemin, krem kartlar, mercan butonlar ve pastel kilim. Taze ve sakin.','Josefin Sans','Mulish',
+  dict(bg='#e4f3ec',card='#fffdf8',ink='#24453c',muted='#5e7f74',acc='#e2735f',acc2='#e7b94f',opt='#f2f9f5',btn='#e2735f',btnInk='#fff',t1='#f3d48b',t2='#a8dcc6',t3='#f2b5a7',t4='#bcd8ef',r='14px'),
+  ['.card{border-bottom:10px solid transparent;border-image:'+KILP+'}','.ttl{font-weight:700}','.logo{color:#24453c;font-weight:700;letter-spacing:.12em}']),
+ ('kayisi','Kayısı Sofrası','Kayısı ve şeftali tonları, turkuaz vurgu, beyaz porselen kartlar. Sıcak ama hafif.','Cinzel Decorative','Mulish',
+  dict(bg='#fde7cf',card='#fffaf3',ink='#5a3420',muted='#8f6650',acc='#2a9d8f',acc2='#e38b4f',opt='#fdf1e4',btn='#2a9d8f',btnInk='#fff',t1='#f6c38f',t2='#a8dcd4',t3='#f3a98c',t4='#c8d7f0',r='12px'),
+  ['.card{border-top:8px solid transparent;border-image:repeating-linear-gradient(135deg,#f3a98c 0 8px,#f6c38f 8px 16px,#a8dcd4 16px 24px) 8;box-shadow:0 8px 20px rgba(90,52,32,.1)}','.logo{color:#e38b4f;text-shadow:1px 2px 0 #5a3420}']),
+ ('lavanta','Lavanta Çini','Lavanta zemin, kobalt yazı, ince altın tezhip ve pastel çini noktaları. Zarif ve dingin.','Cinzel Decorative','Nunito',
+  dict(bg='#eee9f7',card='#ffffff',ink='#2f2e6b',muted='#6c6a9c',acc='#c96a8a',acc2='#c9a13b',opt='#f5f2fb',btn='#4a4fa3',btnInk='#fff',t1='#e9d18f',t2='#bfe0d8',t3='#efbfd0',t4='#c7c6f0',r='10px'),
+  ['.shot{background:radial-gradient(circle,rgba(74,79,163,.13) 16%,transparent 17%) 0 0/26px 26px,#eee9f7}','.card{border:1px solid #c9a13b;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px rgba(201,161,59,.5)}','.logo{color:#4a4fa3}']),
+ ('fildisi','Fildişi Tezhip','Fildişi zemin, altın çift çerçeve, kobalt başlıklar, çok ince kilim çizgisi. Klasik ama aydınlık.','Cinzel Decorative','Mulish',
+  dict(bg='#fbf6ea',card='#fffdf7',ink='#1f3a6b',muted='#6a7a95',acc='#c8442f',acc2='#c9a13b',opt='#f8f2e3',btn='#1f3a6b',btnInk='#fff',t1='#e8cf8c',t2='#b6d8d2',t3='#efc0b2',t4='#bccfe9',r='4px'),
+  ['.card{border:3px double #c9a13b}','.hud{border-bottom:4px solid transparent;border-image:'+KILP+'}','.logo{color:#1f3a6b;text-shadow:1px 1px 0 #e8cf8c}']),
+ ('ege','Ege Kıyısı','Beyaz ve su yeşili çini karolar, kum rengi, kobalt deniz. Yazlık bir kasabanın aydınlığı.','Josefin Sans','DM Sans',
+  dict(bg='#e8f6f6',card='#ffffff',ink='#174a6e',muted='#5e8099',acc='#e2735f',acc2='#e9c46a',opt='#f2fafa',btn='#1f7fa8',btnInk='#fff',t1='#f0dca0',t2='#9fd8d6',t3='#f2b5a7',t4='#a9cbe6',r='14px'),
+  ['.shot{background:linear-gradient(#d2ecec 1px,transparent 1px) 0 0/30px 30px,linear-gradient(90deg,#d2ecec 1px,transparent 1px) 0 0/30px 30px,radial-gradient(circle,rgba(31,127,168,.14) 20%,transparent 21%) 15px 15px/30px 30px,#e8f6f6}','.card{border-top:6px solid transparent;border-image:'+KILP+';box-shadow:0 8px 22px rgba(23,74,110,.1)}','.ttl{font-weight:700}','.logo{color:#1f7fa8;font-weight:700;letter-spacing:.14em}']),
+ ('sutlac','Sütlaç','Süt beyazı zemin, tarçın ve fıstık yeşili vurgu, soluk lale baskısı. Ev tatlısı kadar sıcak.','Josefin Sans','Nunito',
+  dict(bg='#f8f1e4',card='#fffdf9',ink='#4a3424',muted='#86705e',acc='#b8693b',acc2='#8fb36b',opt='#f9f3e9',btn='#b8693b',btnInk='#fff',t1='#ecd29a',t2='#c4ddb0',t3='#eec0a5',t4='#cfd8e8',r='18px'),
+  ['.shot{background:url("'+tulip('#b8693b')+'") 0 0/44px 44px,#f8f1e4}','.card{box-shadow:0 8px 20px rgba(74,52,36,.1);border-bottom:6px solid transparent;border-image:repeating-linear-gradient(135deg,#eec0a5 0 8px,#ecd29a 8px 16px,#c4ddb0 16px 24px) 6}','.ttl{font-weight:700}','.logo{color:#b8693b;font-weight:700;letter-spacing:.12em}']),
+ ('bahar','Bahar Şenliği','Tereyağı sarısı zemin, rengârenk lale desenleri, pastel kilim ve neşeli butonlar. En açık ve en bayramlık.','Cinzel Decorative','Nunito',
+  dict(bg='#fff7d9',card='#ffffff',ink='#3c3466',muted='#76709a',acc='#e2735f',acc2='#3aa7a0',opt='#fffbea',btn='#e2735f',btnInk='#fff',t1='#f3c95b',t2='#8fd3c4',t3='#f2a9b8',t4='#a9c6f0',r='14px'),
+  ['.shot{background:url("'+tulips(['#e2735f','#3aa7a0','#a07ad6','#f0a73a'])+'") 0 0/44px 44px,#fff7d9}','.card{border-top:10px solid transparent;border-image:'+KILP+';box-shadow:0 10px 24px rgba(60,52,102,.1)}','.logo{color:#e2735f;text-shadow:2px 2px 0 #f3c95b}']),
+]
 css=[];tiles=[]
 for i,(id_,n,d,fd,fb,v,rules) in enumerate(T, start=1):
     css.append(f".th-{id_}{{{';'.join(f'--{k}:{x}' for k,x in v.items())};--fd:'{fd}';--fb:'{fb}';--fh:'{fd}'}}")
@@ -61,8 +98,8 @@ link='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'+'&'.join(
 chrome=re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">\n?','',chrome)
 chrome=chrome.replace('<link rel="preconnect" href="https://fonts.googleapis.com">','<link rel="preconnect" href="https://fonts.googleapis.com">\n'+link,1).replace('<title>Başkan Sensin Arayüz Kataloğu</title>','<title>Anadolu Tema Kataloğu</title>')
 body=f'''<div class="wrap">
- <header><div class="eb">Başkan Sensin · Anadolu teması</div><h1>Lale Bahçesi × Kilim: 10 karışım</h1>
- <p>Hepsi aynı Anadolu ekranını gösteriyor: HUD, sekmeler, logo ve "Kırk Yıl Hatırı" kartı. Lale Bahçesi'nden çini mavisi, turkuaz ve altın tezhip; Kilim'den kök boya kırmızısı, safran ve zikzak dokuma geliyor. Oranlar her örnekte farklı. Beğendiğini seç, uygulayayım.</p></header>
+ <header><div class="eb">Başkan Sensin · Anadolu teması</div><h1>Lale Bahçesi × Kilim: 20 karışım</h1>
+ <p>Hepsi aynı Anadolu ekranını gösteriyor: HUD, sekmeler, logo ve "Kırk Yıl Hatırı" kartı. Lale Bahçesi'nden çini mavisi, turkuaz ve altın tezhip; Kilim'den kök boya kırmızısı, safran ve zikzak dokuma geliyor. Oranlar her örnekte farklı; 11–20 açık ve ferah tonlarda. Beğendiğini seç, uygulayayım.</p></header>
  <div class="bar"><b>Seçimlerin:</b><span id="picks">Henüz seçim yok.</span><button class="primary" id="copy">Seçimleri kopyala</button></div>
  <div class="grid">{''.join(tiles)}</div>
 </div>
