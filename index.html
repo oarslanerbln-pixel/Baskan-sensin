@@ -93,6 +93,27 @@ h2,h3{margin:0;text-wrap:balance}
 @keyframes wob{50%{transform:rotate(-8deg) scale(1.06);border-radius:55% 45% 52% 48%/45% 56% 44% 55%}}
 .card p{margin:0 0 12px;font:400 15.5px/1.45 var(--body);color:var(--plum)}
 .card.coup h2{color:var(--tomato)}
+.art.who{background:none;box-shadow:none;width:68px;height:68px;animation:puppet .9s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes puppet{50%{transform:rotate(4deg) translateY(-2px)}}
+.art .emo{position:absolute;right:-8px;bottom:-4px;font-size:22px;filter:drop-shadow(0 2px 0 rgba(59,47,74,.25))}
+.pt{display:block;overflow:visible}
+.pt .mo{transform-box:fill-box;transform-origin:50% 0;animation:talk .2s steps(2) 10}
+@keyframes talk{50%{transform:scaleY(2.4)}}
+.mm .pt{display:inline-block;vertical-align:-5px;margin-right:2px}
+.card.coup .art.who{animation:siren .5s steps(2) infinite,puppet .3s ease-in-out infinite}
+.emap{display:block;width:100%;height:auto;margin:2px 0 6px;filter:drop-shadow(0 3px 0 rgba(59,47,74,.18))}
+.pv path{fill:var(--paper3);stroke:var(--cream);stroke-width:1.4;transition:fill .35s}
+.pv.me path{fill:var(--leaf)} .pv.me.alt path{fill:#74b467} .pv.me.alt2 path{fill:#55904e} .pv.op.alt path{fill:#ec8068} .pv.op.alt2 path{fill:#cf5a43} .pv.me.big path{fill:#3f7a3a} .pv.op path{fill:var(--coral)} .pv.op.big path{fill:#b9452f}
+.pv.pop{animation:hexPop .55s var(--pop)}
+.pv{transform-box:fill-box;transform-origin:center}
+@keyframes hexPop{0%{transform:scale(1)}40%{transform:scale(1.18) translateY(-4px)}}
+.pvl text{font:7.5px var(--body);font-weight:600;fill:var(--cream);text-anchor:middle;opacity:0;transition:opacity .3s;paint-order:stroke;stroke:rgba(59,47,74,.55);stroke-width:2px}
+.pvl text.on{opacity:1}
+.eline{font:19px/1.2 var(--hand);color:var(--plum);min-height:24px;margin-bottom:6px}
+.vrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.vrow span:last-child{font:16px var(--display);color:var(--plum2)}
+.legend{display:flex;justify-content:center;gap:14px;font:500 12px var(--body);color:var(--plum2);margin-bottom:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
 .card.coup .art{animation:siren .5s steps(2) infinite}
 @keyframes siren{50%{background:var(--mustard)}}
 .opts{display:flex;flex-direction:column;gap:9px;margin-top:4px}
@@ -218,11 +239,11 @@ h2,h3{margin:0;text-wrap:balance}
 .row{display:flex;gap:8px;margin-top:16px}.row .btn{flex:1}
 .foot{font:400 12.5px/1.45 var(--body);color:var(--plum2);margin:12px 0 0}
 .elec{text-align:center;--uc:var(--sea)}
-.elec h2{font:clamp(34px,10vw,48px) var(--display);color:var(--cream);text-shadow:3px 3px 0 var(--sea),6px 6px 0 var(--plum);margin:4px 0 16px}
+.elec h2{font:clamp(30px,9vw,44px) var(--display);color:var(--cream);text-shadow:3px 3px 0 var(--sea),6px 6px 0 var(--plum);margin:2px 0 8px}
 .vbar{position:relative;height:34px;border-radius:8px;background:var(--paper3);overflow:hidden;margin:0 0 8px;box-shadow:inset 0 3px 0 rgba(59,47,74,.12)}
 .vbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(-45deg,var(--sea) 0 9px,#62abc6 9px 18px);clip-path:polygon(0 0,100% 0,calc(100% - 5px) 50%,100% 100%,0 100%)}
 .vbar .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--coral);border-radius:2px}
-.vnum{font:44px var(--display);font-variant-numeric:tabular-nums}
+.vnum{font:38px var(--display);font-variant-numeric:tabular-nums}
 .elec .stamp.big{font-size:32px;margin:10px 0 8px;padding:8px 20px}
 .elec p{font:400 15px/1.45 var(--body);color:var(--plum2)}
 .iv{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:8px;align-items:center;font:500 12.5px var(--body);margin:7px 0}
@@ -231,7 +252,7 @@ h2,h3{margin:0;text-wrap:balance}
 .ibar i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--sea);opacity:.85}
 .ibar.inv i{background:var(--coral)}
 .cab{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(59,47,74,.2)}
-.cab .f{font-size:28px;width:42px;height:42px;border-radius:50%;background:var(--paper2);display:grid;place-items:center}
+.cab .f{width:52px;height:52px;flex:none}
 .cab div{flex:1;min-width:0}.cab b{display:block;font:16px var(--display)}.cab small{font:400 12px var(--body);color:var(--plum2)}
 .mtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .mtop h3{font:22px var(--display)}
@@ -385,13 +406,13 @@ const Sim = (() => {
     { id: 'turizm', art: '🏖️', title: 'Turizm Kampanyası', text: G => `Ajans slogan önerdi: "${G.country.core}: Burası Gerçekten Var!"`, opts: [{ l: 'Kampanyayı başlat', fx: { cash: -2, soft: 2 }, d: { in: 2, fx: { econ: 5, rep: 2 }, msg: 'Turistler akın etti! Plajlarda havlu koyacak yer kalmadı.', art: '🏖️' } }, { l: 'Gerek yok', fx: {} }] },
     { id: 'enerji', art: '⚡', title: 'Enerji Krizi', text: G => `${G.rivals[2].name} doğalgaz fiyatını üçe katladı. Kaloriferler buz gibi.`, opts: [{ l: 'Öde gitsin', fx: { cash: -3 }, run: G => { G.rivals[2].rel += 4; return 'Kaloriferler ısındı, hazine soğudu.'; } }, { l: 'Yerli kömüre dön', fx: { econ: 2, health: -5, unrest: 3 } }, { l: 'Rüzgar santrali kur', fx: { cash: -4 }, d: { in: 4, fx: { econ: 7, rep: 3, soft: 1 }, msg: 'Rüzgar türbinleri dönüyor! Elektrik ucuz, kuşlar biraz şaşkın.', art: '🌬️' } }] },
     { id: 'futbol', art: '⚽', title: 'Futbol Finali', text: 'Milli takım 47 yıl sonra finalde! Halk sokaklarda.', opts: [{ l: 'Resmi tatil ilan et', fx: { econ: -2, appr: 6 } }, { l: 'Mesai devam', fx: { econ: 1, appr: -3 } }] },
-    { id: 'yegen', art: '👔', title: 'Bakanın Yeğeni', text: G => `${G.min.eko.name}'in yeğeni, tek teklifle dev ihaleyi kazandı. Tesadüf mü?`, opts: [{ l: 'Soruşturma aç', fx: { appr: 3, rep: 2 }, loy: { eko: -15 } }, { l: 'Tesadüftür', fx: {}, loy: { eko: 10 }, d: { in: 3, p: .6, fx: { appr: -6, rep: -3 }, msg: 'Yeğen skandalı manşetlerde: "İhale ailede kaldı!"', art: '🗞️' } }] },
+    { id: 'yegen', who: 'eko', art: '👔', title: 'Bakanın Yeğeni', text: G => `${G.min.eko.name}'in yeğeni, tek teklifle dev ihaleyi kazandı. Tesadüf mü?`, opts: [{ l: 'Soruşturma aç', fx: { appr: 3, rep: 2 }, loy: { eko: -15 } }, { l: 'Tesadüftür', fx: {}, loy: { eko: 10 }, d: { in: 3, p: .6, fx: { appr: -6, rep: -3 }, msg: 'Yeğen skandalı manşetlerde: "İhale ailede kaldı!"', art: '🗞️' } }] },
     { id: 'uzay', art: '🚀', title: 'Uzay Programı', text: 'Bilim insanları ilk ulusal roketi fırlatmak istiyor. Adı: "Umut-1 (Lütfen Patlama)".', opts: [{ l: 'Fırlat!', fx: { cash: -3 }, ch: { p: G => clamp(G.v.tech / 90, .15, .9), w: { fx: { soft: 3, rep: 5, appr: 5, tech: 3 }, m: 'Umut-1 yörüngede! Halk balkonlardan uzaya el sallıyor.' }, f: { fx: { appr: -5, rep: -2 }, m: 'Roket 200 metre gitti ve bir ineğin yanına düştü. İnek iyi.' } } }, { l: 'Önce okullar', fx: { tech: 1 } }] },
     { id: 'gocmen', art: '🧳', title: 'Göç Dalgası', text: 'Komşu bölgedeki kriz yüzünden binlerce kişi sınırda bekliyor.', opts: [{ l: 'Kapıları aç', fx: { cash: -2, rep: 5, soft: 2, unrest: 2 }, d: { in: 3, fx: { econ: 4 }, msg: 'Yeni gelenler dükkanlar açtı. Şehrin en iyi börekçisi artık onlardan.', art: '🥐' } }, { l: 'Sınırı kapat', fx: { rep: -4, appr: 2, hard: 1 } }] },
     { id: 'heykel', art: '🗿', title: 'Altın Heykel', text: 'Bakanlar sana 30 metrelik altın heykel dikmek istiyor. "Hak ettiniz efendim!"', opts: [{ l: 'Dikin, hak ettim', fx: { cash: -3, appr: -4, rep: -2 }, loyAll: 6 }, { l: 'Mütevazı kal', fx: { appr: 3 }, loyAll: -3 }] },
     { id: 'siber', art: '💻', title: 'Siber Saldırı', text: 'Merkez Bankası\'nın sistemleri çöktü. Ekranda dans eden bir penguen var.', opts: [{ l: 'Hackerları yakala', ch: { p: G => clamp(G.v.intel / 85, .1, .9), w: { fx: { intel: 4, rep: 2 }, m: 'Yakalandılar! Penguen gözaltında.' }, f: { fx: { econ: -6, appr: -2 }, m: 'Hackerlar kaçtı, penguen hâlâ dans ediyor.' } } }, { l: 'Fidyeyi öde', fx: { cash: -3 } }] },
     { id: 'festival', art: '🎭', title: 'Kültür Festivali', text: 'Sanatçılar dünyaca ünlü bir festival düzenlemek istiyor. Teması: "Absürt Ama Bizim".', opts: [{ l: 'Destekle', fx: { cash: -2, soft: 2.5, rep: 3, appr: 2 } }, { l: 'Lüks sayılır', fx: { appr: -1 } }] },
-    { id: 'general', art: '🎖️', title: 'Generallerin İsteği', text: 'Generaller yeni üniforma istiyor. Bu kez daha çok madalya cebi olsun.', opts: [{ l: 'Üniformaları al', fx: { cash: -2, mil: 4 }, loy: { sav: 12 } }, { l: 'Eskiler gayet iyi', fx: {}, loy: { sav: -10 } }] },
+    { id: 'general', who: 'sav', art: '🎖️', title: 'Generallerin İsteği', text: 'Generaller yeni üniforma istiyor. Bu kez daha çok madalya cebi olsun.', opts: [{ l: 'Üniformaları al', fx: { cash: -2, mil: 4 }, loy: { sav: 12 } }, { l: 'Eskiler gayet iyi', fx: {}, loy: { sav: -10 } }] },
     { id: 'deprem', art: '🌋', title: 'Deprem!', text: 'Orta şiddette bir deprem oldu. Hasar var ama can kaybı yok.', opts: [{ l: 'Hemen yeniden inşa et', fx: { cash: -3, appr: 5, stab: 3 } }, { l: 'Uluslararası yardım iste', fx: { appr: 1 }, ch: { p: G => clamp(G.v.rep / 90, .2, .85), w: { fx: { cash: 2, rep: 3 }, m: 'Dünyadan yardım yağdı!' }, f: { fx: { appr: -5, unrest: 5 }, m: 'Kimse yardım etmedi. Halk kırgın.' } } }] },
   ];
   // Loyal minister proposals (positive agenda)
@@ -446,22 +467,22 @@ const Sim = (() => {
     const list = MIN.map(m => ({ k: m.k, M: G.min[m.k] })).sort((a, b) => a.M.loy - b.M.loy);
     const { k, M } = list[0];
     if ((k === 'sav' || k === 'ist') && M.loy < 25 && (M.trait === 'hirsli' || M.loy < 14) && (G.v.mil > 48 || G.v.intel > 48 || M.loy < 10)) {
-      if (G.coupShield) { G.coupShield = false; const msg = replaceMin(G, k); addLog(G, `${M.name} darbe hazırlığındayken Darbe Sigortası devreye girdi.`, 'coup', 5); return { kind: 'news', art: '🧯', title: 'Darbe Sigortası Devrede', text: `${M.name} tankları ısıtıyordu ama sigortan erken davrandı. ${msg}`, opts: [{ l: 'Oh be' }] }; }
+      if (G.coupShield) { G.coupShield = false; const msg = replaceMin(G, k); addLog(G, `${M.name} darbe hazırlığındayken Darbe Sigortası devreye girdi.`, 'coup', 5); return { kind: 'news', who: k, art: '🧯', title: 'Darbe Sigortası Devrede', text: `${M.name} tankları ısıtıyordu ama sigortan erken davrandı. ${msg}`, opts: [{ l: 'Oh be' }] }; }
       return {
-        kind: 'coup', art: '🚨', title: 'DARBE GİRİŞİMİ!', text: `${M.face} ${M.name} (${MINN[k]}) tankları saray bahçesine soktu. Laleler ezildi. Ne yapacaksın?`, opts: [
+        kind: 'coup', who: k, art: '🚨', title: 'DARBE GİRİŞİMİ!', text: `${M.face} ${M.name} (${MINN[k]}) tankları saray bahçesine soktu. Laleler ezildi. Ne yapacaksın?`, opts: [
           { l: 'Sadık birlikleri çağır', ch: { p: G => clamp(.35 + G.v.intel / 250 + G.v.stab / 250, 0, .92), w: { fx: { appr: 6, stab: 5 }, m: 'Darbe püskürtüldü! Halk balkonlarda tencere çalıyor (bu sefer senin için).', run: G => replaceMin(G, k) }, f: { over: 'darbe', m: 'Saray düştü. Artık tropikal bir adada mango satıyorsun.' } } },
           { l: 'Pazarlık et', fx: { cash: -4, appr: -5, rep: -3 }, run: G => { G.min[k].loy = 55; return 'Bakan ikna oldu: yeni makam aracı ve altın kaplı zımba makinesi.'; } },
           { l: 'Halkı meydanlara çağır', ch: { p: G => clamp(G.appr / 100, .05, .95), w: { fx: { appr: 8, unrest: -5 }, m: 'Milyonlar meydanda! Darbeciler kalabalığı görünce kahve molasına çıktı.', run: G => replaceMin(G, k) }, f: { over: 'darbe', m: 'Meydanlar boş kaldı. Darbeciler kazandı.' } } }]
       };
     }
-    if (M.loy < 18) return { kind: 'agenda', art: '✉️', title: 'İstifa Mektubu', text: `${M.face} ${M.name} istifasını masaya fırlattı: "Bu bütçeyle ${MINN[k]} yönetilmez!"`, opts: [{ l: 'Kabul et, yenisini ata', run: G => replaceMin(G, k) }, { l: 'Gönlünü al', fx: { cash: -2 }, run: G => { G.min[k].loy = 50; return `${M.name} kalmaya ikna oldu. Şimdilik.`; } }] };
+    if (M.loy < 18) return { kind: 'agenda', who: k, art: '✉️', title: 'İstifa Mektubu', text: `${M.face} ${M.name} istifasını masaya fırlattı: "Bu bütçeyle ${MINN[k]} yönetilmez!"`, opts: [{ l: 'Kabul et, yenisini ata', run: G => replaceMin(G, k) }, { l: 'Gönlünü al', fx: { cash: -2 }, run: G => { G.min[k].loy = 50; return `${M.name} kalmaya ikna oldu. Şimdilik.`; } }] };
     if (M.loy < 38 && G.rng() < .55) return {
-      kind: 'agenda', art: '🕳️', title: 'Kabineden Sızıntı', text: `${M.face} ${M.name} gizli kabine toplantısını gazetelere sızdırdı! Manşet: "Başkan toplantıda 14 kurabiye yedi."`, opts: [
+      kind: 'agenda', who: k, art: '🕳️', title: 'Kabineden Sızıntı', text: `${M.face} ${M.name} gizli kabine toplantısını gazetelere sızdırdı! Manşet: "Başkan toplantıda 14 kurabiye yedi."`, opts: [
         { l: 'Kovdum gitti!', fx: { unrest: 3 }, run: G => replaceMin(G, k) }, { l: 'Görmezden gel', fx: { appr: -5, rep: -2 } },
         { l: 'Yalanla', ch: { p: .5, w: { fx: { appr: -1 }, m: 'Kimse inanmadı ama kimse de umursamadı.' }, f: { fx: { appr: -8 }, m: 'Kurabiye fotoğrafları ortaya çıktı!' } } }]
     };
     const top = list[list.length - 1];
-    if (top.M.loy > 74 && G.rng() < .35) { const P = PROP[top.k]; return { kind: 'proposal', art: P.art, title: P.t, text: `${top.M.face} ${top.M.name}: "${P.x}"`, opts: [P.a, { l: 'Reddet', loy: { [top.k]: -8 } }] }; }
+    if (top.M.loy > 74 && G.rng() < .35) { const P = PROP[top.k]; return { kind: 'proposal', who: top.k, art: P.art, title: P.t, text: `${top.M.face} ${top.M.name}: "${P.x}"`, opts: [P.a, { l: 'Reddet', loy: { [top.k]: -8 } }] }; }
     return null;
   }
 
@@ -1051,6 +1072,34 @@ const Game = (() => {
   const KB = { econ: 'eko', cash: 'eko', mil: 'sav', hard: 'sav', rep: 'dis', soft: 'dis', tech: 'egi', health: 'sag', intel: 'ist', appr: 'palace', stab: 'palace', unrest: 'palace' };
   const MC = { eko: 'var(--sun)', sav: 'var(--orange)', dis: 'var(--blue)', egi: 'var(--violet)', sag: 'var(--red)', ist: 'var(--ink)' };
   const tea = v => { const y = 17.5 - clamp(v, 0, 100) / 100 * 13.5; return `<svg class="tea" viewBox="0 0 16 20" aria-hidden="true"><path d="M5.2 ${y.toFixed(1)}H10.8L10.3 11.2 11.2 17.6H4.8L5.7 11.2Z" fill="var(--tea)" opacity=".9"/><path d="M3.6 2.5H12.4L10.9 10.8 12 18.2H4L5.1 10.8Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2.5 18.8H13.5" stroke="currentColor" stroke-width="1.3"/></svg>`; };
+  // Paper-puppet minister portrait: deterministic from name, expression from loyalty.
+  function portrait(M, k, size = 60, mood) {
+    const r = makeRng(hashStr(M.name)), L = mood ?? M.loy;
+    const skin = pick(r, ['#f6d2b3', '#e8b48e', '#c98e66', '#a96f4a', '#f1c7a0']), hair = pick(r, ['#3b2f4a', '#6b4a2e', '#2b2420', '#a3683a', '#d8d0c4', '#c9a24a']);
+    const bg = { eko: '#f0b43c', sav: '#8a9a5b', dis: '#4690b3', egi: '#e2674f', sag: '#e98aa0', ist: '#6a5a78' }[k];
+    const suit = { eko: '#3b2f4a', sav: '#55663a', dis: '#2a3f5a', egi: '#8f3b25', sag: '#fff6e6', ist: '#2b2420' }[k];
+    const hs = Math.floor(r() * 4), stache = r() < .45, glasses = k === 'egi' || (k === 'eko' && r() < .6), f = L > 70 ? 'happy' : L > 42 ? 'ok' : L > 22 ? 'sad' : 'angry';
+    const sh = 'filter="url(#ppS)"', ink = '#3b2f4a';
+    const hairP = [`<path d="M19 28 Q19 13 33 13 Q46 13 45 27 Q40 18 28 20 Q23 22 19 28Z" fill="${hair}"/>`,
+      `<path d="M19 30 Q18 22 22 21 L22 30Z M45 30 Q46 22 42 21 L42 30Z" fill="${hair}"/>`,
+      `<path d="M20 27 Q20 15 32 15 Q44 15 44 27 Q38 19 26 21Z" fill="${hair}"/><circle cx="32" cy="12" r="5" fill="${hair}"/>`,
+      `<g fill="${hair}">${[[22, 20], [27, 15], [33, 14], [39, 16], [43, 22], [20, 26], [44, 27]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>`][hs];
+    const brow = { happy: 'M25 25 Q28 23 30 25 M34 25 Q37 23 40 25', ok: 'M25 25 L30 25 M34 25 L40 25', sad: 'M25 24 L30 26 M34 26 L40 24', angry: 'M25 23 L30 26.5 M34 26.5 L40 23' }[f];
+    const mouth = { happy: 'M27 37 Q32 42 37 37', ok: 'M28 38.5 L36 38.5', sad: 'M27 40 Q32 36 37 40', angry: 'M27 40 Q32 35.5 37 40' }[f];
+    const hat = { sav: `<g ${sh}><path d="M17 20 Q32 8 47 20 L47 23 L17 23Z" fill="#55663a"/><path d="M15 23 L49 23 L44 27 L20 27Z" fill="#3f4a2b"/><circle cx="32" cy="17" r="2.6" fill="#f0b43c"/></g>`,
+      dis: `<g ${sh}><rect x="23" y="2" width="18" height="15" rx="1" fill="#2b2420"/><rect x="17" y="15.5" width="30" height="4" rx="2" fill="#2b2420"/><rect x="23" y="12" width="18" height="2.5" fill="#e2674f"/></g>`,
+      ist: `<g ${sh}><path d="M20 19 Q32 9 44 19 L44 21 L20 21Z" fill="#4a4060"/><path d="M14 21 Q32 17 50 21 Q32 25 14 21Z" fill="#3b2f4a"/></g>`,
+      sag: `<g ${sh}><circle cx="32" cy="19.5" r="4.2" fill="#d8dde6" stroke="#9aa3b5" stroke-width="1"/><path d="M19 21 Q32 16 45 21" stroke="#9aa3b5" stroke-width="1.5" fill="none"/></g>` }[k] || '';
+    const eyes = k === 'ist' ? `<rect x="23.5" y="26.5" width="8" height="5" rx="2" fill="${ink}"/><rect x="33" y="26.5" width="8" height="5" rx="2" fill="${ink}"/><path d="M31.5 28 L33 28" stroke="${ink}" stroke-width="1.2"/>`
+      : `<circle cx="27.5" cy="29" r="1.7" fill="${ink}"/><circle cx="37" cy="29" r="1.7" fill="${ink}"/>` + (glasses ? `<g fill="none" stroke="${ink}" stroke-width="1.2"><circle cx="27.5" cy="29" r="4"/><circle cx="37" cy="29" r="4"/><path d="M31.5 29 L33 29"/></g>` : '');
+    const extra = k === 'sav' ? `<rect x="22" y="51" width="3" height="5" fill="#f0b43c"/><rect x="26" y="51" width="3" height="5" fill="#e2674f"/>` : k === 'eko' ? `<path d="M30.5 47 L33.5 47 L34.5 58 L32 61 L29.5 58Z" fill="#f0b43c"/>` : k === 'sag' ? `<path d="M26 47 Q22 56 28 58" stroke="#6a5a78" stroke-width="1.5" fill="none"/><circle cx="28" cy="58" r="1.8" fill="#6a5a78"/>` : k === 'dis' ? `<path d="M28 47 L32 50 L36 47 L32 52Z" fill="#e2674f"/>` : '';
+    return `<svg class="pt" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><filter id="ppS" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.3" stdDeviation=".5" flood-color="#3b2f4a" flood-opacity=".35"/></filter></defs>
+      <circle cx="32" cy="32" r="31" fill="${bg}"/><g ${sh}><path d="M7 66 Q9 46 32 44 Q55 46 57 66Z" fill="${suit}"/>${extra}</g>
+      <rect x="28" y="40" width="8" height="7" fill="${skin}"/><g ${sh}><circle cx="19.5" cy="31" r="3" fill="${skin}"/><circle cx="44.5" cy="31" r="3" fill="${skin}"/><ellipse cx="32" cy="30" rx="12.5" ry="14" fill="${skin}"/></g>
+      ${hairP}${hat}<path d="${brow}" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" fill="none"/>${eyes}
+      <path d="M32 31 Q30.5 34 32.5 34.5" stroke="${ink}" stroke-width="1" fill="none" opacity=".6"/>${f === 'angry' || f === 'sad' ? `<circle cx="24" cy="35" r="2.2" fill="#e2674f" opacity=".45"/><circle cx="40" cy="35" r="2.2" fill="#e2674f" opacity=".45"/>` : ''}
+      ${stache ? `<path d="M26 35.5 Q29 33 32 35 Q35 33 38 35.5 Q35 37 32 35.8 Q29 37 26 35.5Z" fill="${hair === '#d8d0c4' ? '#bdb5aa' : hair}"/>` : ''}<path class="mo" d="${mouth}" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`;
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---- small UI helpers ----
@@ -1149,7 +1198,7 @@ const Game = (() => {
       const kl = { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var' }[c.kind] || 'Gündem';
       const cls = { event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif' }[c.kind] || 'Gizli';
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;
-      const s = sheet(`<div class="card ${c.kind}">${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop"><div class="art">${c.art}</div><h2>${esc(c.title)}</h2></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => { const cost = o.fx && o.fx.cash < 0 ? `<small>${o.fx.cash} hazine</small>` : ''; return `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span>${cost}</button>`; }).join('')}</div></div>`, 'card', false, UCK[c.kind]);
+      const s = sheet(`<div class="card ${c.kind}">${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop">${c.who && G.min[c.who] ? `<div class="art who">${portrait(G.min[c.who], c.who, 68, c.kind === 'coup' ? 5 : undefined)}<span class="emo">${c.art}</span></div>` : `<div class="art">${c.art}</div>`}<h2>${esc(c.title)}</h2></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => { const cost = o.fx && o.fx.cash < 0 ? `<small>${o.fx.cash} hazine</small>` : ''; return `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span>${cost}</button>`; }).join('')}</div></div>`, 'card', false, UCK[c.kind]);
       if (c.kind === 'news' && c.delta) react(c.delta, 200);
       if (c.kind === 'coup') { Sound.play('alarm'); flash('#ff2030', .5); hudShake(); World.coup(); Sound.setMood('tense'); }
       s.querySelectorAll('.opt').forEach(b => b.onclick = async () => {
@@ -1180,7 +1229,7 @@ const Game = (() => {
     const s = sheet(`<div class="bhead"><div><div class="kind">Bütçe masası</div><h3>${left} jeton <small>kaldı / ${G.tokens}</small></h3></div>
       <div class="pile ${left && G.t === 1 && !used ? 'pulse' : ''}" id="pile" role="button" aria-label="Jeton sürükle">${Array.from({ length: Math.min(left, 6) }, (_, i) => `<span class="tk" style="transform:translate(${(i % 3) * 11 - 11}px,${-Math.floor(i / 3) * 6 + 3}px) rotate(${(i * 37 % 15) - 7}deg)"></span>`).join('')}${left ? '' : '<em>bitti</em>'}</div></div>
       <p class="hint">Jetonu binaya sürükle ya da dosyaya dokun. Bakanın çay bardağı boşalırsa küser: sızdırır, istifa eder… ya da darbe yapar.</p>
-      <div class="mgrid">${Sim.MIN.map(m => { const M = G.min[m.k], a = G.alloc[m.k], ok = a >= M.demand; return `<button class="mchip ${ok ? 'ok' : ''}" data-k="${m.k}" style="--mc:${MC[m.k]}" aria-label="${m.name} bakanlığına pul ver"><span class="mi">${m.icon}</span><span class="mn">${m.name}</span><span class="mm">${M.face} ${esc(M.name.split(' ').slice(-1)[0])} · ${ok ? 'memnun' : 'istek ' + M.demand}</span><span class="teaRow">${tea(M.loy)}sadakat ${Math.round(M.loy)}</span><span class="mc ${a ? '' : 'z'}">${a}</span>${a ? `<span class="minus" data-k="${m.k}" aria-label="Azalt">−</span>` : ''}</button>`; }).join('')}</div>
+      <div class="mgrid">${Sim.MIN.map(m => { const M = G.min[m.k], a = G.alloc[m.k], ok = a >= M.demand; return `<button class="mchip ${ok ? 'ok' : ''}" data-k="${m.k}" style="--mc:${MC[m.k]}" aria-label="${m.name} bakanlığına pul ver"><span class="mi">${m.icon}</span><span class="mn">${m.name}</span><span class="mm">${portrait(M, m.k, 20)}${esc(M.name.split(' ').slice(-1)[0])} · ${ok ? 'memnun' : 'istek ' + M.demand}</span><span class="teaRow">${tea(M.loy)}sadakat ${Math.round(M.loy)}</span><span class="mc ${a ? '' : 'z'}">${a}</span>${a ? `<span class="minus" data-k="${m.k}" aria-label="Azalt">−</span>` : ''}</button>`; }).join('')}</div>
       <button class="btn wide" id="bOk">Bütçeyi Onayla${left ? ` <small>· ${left} jeton hazineye</small>` : ''}</button>`, 'budget', keep);
     s.querySelectorAll('.mchip').forEach(b => b.onclick = e => { const m = e.target.closest('.minus'); if (m) alloc(m.dataset.k, -1); else alloc(b.dataset.k, 1); });
     $('#bOk', s).onclick = () => { Sound.play('stamp'); World.onTap = null; World.highlight(null); const r = budgetDone; budgetDone = null; r && r(); };
@@ -1245,12 +1294,45 @@ const Game = (() => {
     if (rep.election) await electionNight(rep.election);
   }
 
+  // ---- Election night: hex province map, provinces reveal one by one ----
+  let MAP = null;
+  function buildMap() {
+    const r = makeRng(hashStr(G.seedStr + '#map')), s0 = r() * 6, R0 = 8.6, cells = [], cx = 160, cy = 104, dx = Math.sqrt(3) * R0, dy = 1.5 * R0;
+    const inside = (x, y) => { const ux = (x - cx) / 140, uy = (y - cy) / 92, a = Math.atan2(uy, ux); return Math.hypot(ux, uy) < .92 * (1 + .1 * Math.sin(3 * a + s0) + .06 * Math.sin(5 * a + 2 * s0)); };
+    for (let row = 0; row * dy < 210; row++) for (let col = 0; col * dx < 320; col++) { const x = col * dx + (row % 2 ? dx / 2 : 0) + 6, y = row * dy + 8; if (inside(x, y)) cells.push({ x, y }); }
+    const names = shuffle(r, ['Fıstıkova', 'Patatesli', 'Kuzeybaşı', 'Çaydağı', 'Simitköy', 'Bıyıklı', 'Tavukderesi', 'Pamukyurt', 'Ayranlı', 'Gölgeova', 'Köftecik', 'Lahanabat', 'Karpuzkale', 'Sütlüce', 'Boncukbey', 'Pekmezli']);
+    const seeds = []; for (let t = 0; t < 3000 && seeds.length < 13; t++) { const c = cells[Math.floor(r() * cells.length)]; if (seeds.every(q => Math.hypot(q.x - c.x, q.y - c.y) > 40 - t / 150)) seeds.push({ x: c.x, y: c.y, cells: [] }); }
+    cells.forEach(c => { let b = 0, bd = 1e9; seeds.forEach((q, i) => { const d = Math.hypot(q.x - c.x, q.y - c.y); if (d < bd) { bd = d; b = i; } }); seeds[b].cells.push(c); });
+    const provs = seeds.filter(q => q.cells.length).map((q, i) => ({ name: names[i], cells: q.cells, off: (r() - .5) * 26, cx: q.cells.reduce((a, c) => a + c.x, 0) / q.cells.length, cy: q.cells.reduce((a, c) => a + c.y, 0) / q.cells.length }));
+    return { seed: G.seedStr, provs, R0, tot: cells.length };
+  }
+  const hexPath = (x, y, r) => { let d = ''; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; d += (i ? 'L' : 'M') + (x + Math.cos(a) * r).toFixed(1) + ' ' + (y + Math.sin(a) * r).toFixed(1); } return d + 'Z'; };
   function electionNight(e) {
     return new Promise(async res => {
       hidePanel(); Sound.setMood('tense'); el.ov.hidden = false;
-      el.ov.innerHTML = `<div class="ov elec"><div class="ovtop"><span>oy pusulası</span><span>${e.term}. Dönem</span></div><div class="kind" style="margin-top:8px">Sandıklar açılıyor</div><h2>SEÇİM GECESİ</h2><div class="vbar"><i id="vfill"></i><span class="mid"></span></div><div class="vnum" id="vnum">%0.0</div><div id="vres"></div></div>`;
-      Sound.play('drum'); let last = 0;
-      await Tw.add(2.4, t => { const v = e.vote * t; $('#vfill').style.width = v + '%'; $('#vnum').textContent = '%' + v.toFixed(1); if (t - last > .06) { last = t; Sound.play('tick'); } }, ease.out);
+      if (!MAP || MAP.seed !== G.seedStr) MAP = buildMap();
+      const { provs, R0, tot } = MAP, tr = makeRng(hashStr(G.seedStr + '#e' + e.term));
+      provs.forEach(p => p.v = p.off + (tr() - .5) * 10); const mean = provs.reduce((a, p) => a + p.v * p.cells.length, 0) / tot;
+      provs.forEach(p => p.v = +clamp(e.vote + p.v - mean, 4, 96).toFixed(1));
+      const order = provs.map((p, i) => i).sort((a, b) => provs[a].cx - provs[b].cx);
+      el.ov.innerHTML = `<div class="ov elec"><div class="ovtop"><span>oy pusulası</span><span>${e.term}. dönem</span></div><h2>SEÇİM GECESİ</h2>
+        <svg class="emap" viewBox="0 0 320 210" role="img" aria-label="İl il seçim haritası"><rect x="2" y="2" width="316" height="206" rx="14" fill="#9cc7dc"/>${[30, 70, 110, 150, 190].map(y => `<path d="M10 ${y} q10 -5 20 0 t20 0 t20 0" stroke="#fff6e6" stroke-width="1.2" fill="none" opacity=".5"/>`).join('')}
+        ${provs.map((p, i) => `<g class="pv${i % 3 === 1 ? ' alt' : i % 3 === 2 ? ' alt2' : ''}" data-i="${i}">${p.cells.map(c => `<path d="${hexPath(c.x, c.y, R0 - .3)}"/>`).join('')}</g>`).join('')}
+        <g class="pvl">${provs.map((p, i) => `<text x="${p.cx.toFixed(1)}" y="${(p.cy + 2.5).toFixed(1)}" data-i="${i}">${p.name}</text>`).join('')}</g></svg>
+        <div class="legend"><span><i style="background:var(--leaf)"></i>Sen</span><span><i style="background:var(--coral)"></i>Muhalefet</span></div>
+        <div class="eline" id="eline">Sandıklar açılıyor…</div>
+        <div class="vbar"><i id="vfill"></i><span class="mid"></span></div><div class="vrow"><span class="vnum" id="vnum">%0.0</span><span id="vprov">0 il</span></div><div id="vres"></div></div>`;
+      Sound.play('drum'); await wait(700);
+      let won = 0, cum = 0, cells = 0; const step = Math.max(140, 2600 / order.length);
+      for (const i of order) {
+        const p = provs[i], g = el.ov.querySelector(`.pv[data-i="${i}"]`), me = p.v >= 50;
+        g.classList.add(me ? 'me' : 'op', 'pop'); if (Math.abs(p.v - 50) > 10) g.classList.add('big'); el.ov.querySelector(`.pvl text[data-i="${i}"]`).classList.add('on');
+        if (me) won++; cum += p.v * p.cells.length; cells += p.cells.length; const avg = cum / cells;
+        $('#eline').textContent = `${p.name}: %${p.v} ${me ? 'senin! 🎉' : 'muhalefetin…'}`; $('#vfill').style.width = avg + '%'; $('#vnum').textContent = '%' + avg.toFixed(1); $('#vprov').textContent = `${won}/${provs.length} il senin`;
+        Sound.play(me ? 'pop' : 'tick'); await wait(step);
+      }
+      $('#vfill').style.width = e.vote + '%'; $('#vnum').textContent = '%' + e.vote.toFixed(1);
+      $('#eline').textContent = e.won ? `Ülke genelinde %${e.vote}. ${won} il seni seçti.` : `Ülke genelinde %${e.vote}. Muhalefet kazandı.`;
       $('#vres').innerHTML = `<span class="stamp big ${e.won ? 'good' : 'bad'}">${e.won ? 'KAZANDIN!' : 'KAYBETTİN'}</span><p>${e.won ? (e.final ? 'Üç dönem! Tarih kitapları senin için yeni bir cilt açıyor.' : 'Halk sana bir dönem daha verdi. Balayı başladı: Halk +5.') : 'Halk değişim istedi. Valizler kapıda, kedi de geliyor.'}</p><button class="btn wide" id="eOk">${e.won && !e.final ? `${e.term + 1}. Döneme Başla` : 'Tarih Kitabını Aç'}</button>`;
       if (e.won) { Sound.play('fanfare'); World.fireworks(7); World.fx('confetti', 'palace'); } else { Sound.play('boo'); World.shake(.7); World.fx('tomato', 'palace'); flash('#ff3b3b', .35); }
       $('#eOk').onclick = () => { Sound.play('click'); el.ov.hidden = true; Sound.setMood('calm'); renderHUD(); res(); };
@@ -1268,7 +1350,7 @@ const Game = (() => {
   function showCabinet() {
     if (!G) return; Sound.play('click');
     modal(`<div class="mtop"><h3>Kabine</h3><button class="x" aria-label="Kapat">✕</button></div>
-      ${Sim.MIN.map(m => { const M = G.min[m.k]; const st = M.loy < 25 ? '⚠️ tehlikeli' : M.loy < 45 ? 'küskün' : M.loy > 75 ? 'sadık' : 'idare eder'; return `<div class="cab"><span class="f">${M.face}</span><div><b>${esc(M.name)}</b><small>${m.icon} ${m.name} · ${Sim.TRAITS[M.trait].n} · ${st}</small><span class="teaRow">${tea(M.loy)}çay bardağı: sadakat ${Math.round(M.loy)}</span></div></div>`; }).join('')}
+      ${Sim.MIN.map(m => { const M = G.min[m.k]; const st = M.loy < 25 ? '⚠️ tehlikeli' : M.loy < 45 ? 'küskün' : M.loy > 75 ? 'sadık' : 'idare eder'; return `<div class="cab"><span class="f">${portrait(M, m.k, 52)}</span><div><b>${esc(M.name)}</b><small>${m.icon} ${m.name} · ${Sim.TRAITS[M.trait].n} · ${st}</small><span class="teaRow">${tea(M.loy)}çay bardağı: sadakat ${Math.round(M.loy)}</span></div></div>`; }).join('')}
       <p class="hint">Çay bardağı boşalan bakan tehlikelidir. Hırslı Savunma ya da İstihbarat bakanı küserse darbe riski doğar. Sadık bakanlar bazen kendi projelerini getirir.</p>`);
   }
 

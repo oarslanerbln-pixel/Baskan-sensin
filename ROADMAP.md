@@ -21,6 +21,17 @@
   - **Gün döngüsü:** sonuç fazında akşama geçiş, pencere ışıkları, sokak lambaları
 - Önerilen araç: animasyon tween'leri için **GSAP** (ücretsiz, timeline + easing; Three.js nesneleriyle doğrudan çalışır). Karakter animasyonu için Blender'da rig + glTF animasyon klipleri, Three.js `AnimationMixer`
 
+## F0.6 — Portreler + seçim haritası ✅
+- Bakanlara addan deterministik kâğıt kukla portreleri; ifade sadakate göre değişir, kart açılınca konuşur
+- Seçim gecesi: tohumdan üretilen 13 kurgusal ilin altıgen haritası, iller tek tek renklenir
+
+## Görsel üretim hattı: Flow → kâğıt kesik
+- Google Flow (Imagen) ile düz renkli, tek nesneli kâğıt kesik illüstrasyonlar üret (bina, bakan, olay görseli, rakip lider). Komut şablonu: "flat cut paper illustration of …, layered coloured cardstock, plain white background, no text, centred"
+- Arka planı kaldır → vektörleştir (Adobe `image_remove_background` + `image_vectorize`, ya da Inkscape Trace Bitmap) → SVG
+- Oyunda: SVG katmanları `SVGLoader` + `ExtrudeGeometry` ile gerçek kâğıt kartlara dönüşür (beyaz kesik kenar otomatik); 2D kartlarda doğrudan `<img>`/SVG
+- Palet kilidi: vektörleştirmede renkleri oyun paletine (kraft, krem, mercan, hardal, deniz, yaprak, mürdüm) indir
+- Lisans: Flow çıktılarının ticari kullanım şartlarını mağaza sürümünden önce kontrol et
+
 ## F1 — İçerik ve denge
 - Olay destesini koddan veriye taşı (JSON/YAML; tablo → derleme betiği). Hedef: 80+ kart, ülke tipine göre alt desteler
 - **Denge botu:** Sim'i başsız (Node) koşturup binlerce tohumda politika karşılaştırması; CSV → grafik. (Smoke testteki naive/smart tablosunun büyümüş hâli)
