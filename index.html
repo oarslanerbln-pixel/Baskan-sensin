@@ -587,10 +587,10 @@ const Sim = (() => {
     { id: 'buz', name: 'Buzdağı Krallığı', leader: 'Kraliçe Nevale Soğuk', face: '🧊', color: 0x5ab8ff, css: '#5ab8ff', style: { teklif: 3, propaganda: 2, ambargo: 2, tehdit: 1, blof: 1 } }];
   // Unlockable country: an affectionate homage to Anatolian/Turkish traditions (hospitality, mehter, culture, solidarity).
   const LANDS = { anadolu: { need: 60, core: 'Anadolu', full: 'Misafirperver Anadolu Cumhuriyeti', color: 0xd62828,
-    traits: [['🫖', 'Misafirperverlik', 'Diplomasi zirvesi bir kademe daha başarılı: sofra kurulur, yedi çeşit yemek çıkar. Komşular daha çabuk dost olur.'],
+    traits: [['🫖', 'Misafirperverlik', 'Dost komşuyla diplomasi zirvesi bir kademe daha başarılı: sofra kurulur, yedi çeşit yemek çıkar. Komşular daha çabuk dost olur.'],
       ['🥁', 'Mehteran', 'Ordu güçlü başlar; gözdağı itibarı çok az yakar. Mehter çalınca rakip ordu ritim tutmaya başlar.'],
       ['🎭', 'Kültür Gücü', 'Yumuşak güçle başlar, her tur biraz daha kazanır. Dizilerimiz 140 ülkede izleniyor.'],
-      ['🤝', 'İmece', 'Halk desteği yüksek başlar, öfke yavaş birikir. Bir kişinin derdi bütün mahallenin derdi.'],
+      ['🤝', 'İmece', 'Halk desteği biraz yüksek başlar, öfke daha yavaş birikir. Bir kişinin derdi bütün mahallenin derdi.'],
       ['🏘️', 'Mahalle Dayanışması', 'İlk darbe girişiminde mahalleli sarayın önüne çay ocağı kurar; darbeciler çaya oturur ve vazgeçer.']] } };
   const PERS = {
     pel: { tell: 'Paşa sık sık blöf yapar. Blöfü yakalanırsa bedelini ağır öder.', style: { blof: 5 } },
@@ -646,17 +646,29 @@ const Sim = (() => {
     { id: 'festival', art: '🎭', title: 'Kültür Festivali', text: 'Sanatçılar dünyaca ünlü bir festival düzenlemek istiyor. Teması: "Absürt Ama Bizim".', opts: [{ l: 'Destekle', fx: { cash: -2, soft: 2.5, rep: 3, appr: 2 } }, { l: 'Lüks sayılır', fx: { appr: -1 } }] },
     { id: 'general', who: 'sav', art: '🎖️', title: 'Generallerin İsteği', text: 'Generaller yeni üniforma istiyor. Bu kez daha çok madalya cebi olsun.', opts: [{ l: 'Üniformaları al', fx: { cash: -2, mil: 4 }, loy: { sav: 12 } }, { l: 'Eskiler gayet iyi', fx: {}, loy: { sav: -10 } }] },
     { id: 'deprem', art: '🌋', title: 'Deprem!', text: 'Orta şiddette bir deprem oldu. Hasar var ama can kaybı yok.', opts: [{ l: 'Hemen yeniden inşa et', fx: { cash: -3, appr: 5, stab: 3 } }, { l: 'Uluslararası yardım iste', fx: { appr: 1 }, ch: { p: G => clamp(G.v.rep / 90, .2, .85), w: { fx: { cash: 2, rep: 3 }, m: 'Dünyadan yardım yağdı!' }, f: { fx: { appr: -5, unrest: 5 }, m: 'Kimse yardım etmedi. Halk kırgın.' } } }] },
+    { id: 'robot', art: '🤖', title: 'Robot Belediye Başkanı', text: 'Bir kasaba belediye başkanı olarak robot seçti. Çok verimli, ama her şikâyete "HATA 404" diyor.', opts: [{ l: 'Bütün ülkeye yayalım', fx: { cash: -2, tech: 4 }, d: { in: 2, p: .5, fx: { appr: -4, unrest: 3 }, msg: 'Robot başkan bütçe toplantısında kendini güncelledi; şehir üç gün kapalı kaldı.', art: '🤖' } }, { l: 'Fişini çekin', fx: { appr: -1, tech: -1 } }] },
+    { id: 'harita', art: '🗺️', title: 'Kayıp Hazine Haritası', text: 'Müze deposunda eski bir hazine haritası bulundu. Haritada kocaman bir X ve "burası değil" notu var.', opts: [{ l: 'Kazı başlasın', fx: { cash: -2 }, ch: { p: .3, w: { fx: { cash: 6, appr: 2 }, m: 'Sandık dolusu altın! Bir de 300 yıllık ödenmemiş fatura.' }, f: { fx: { appr: -2 }, m: 'Sandıktan tek bir çorap çıktı. Müze onu da sergiliyor.' } } }, { l: 'Müzede kalsın', fx: { soft: 1, rep: 1 } }] },
+    { id: 'trafik', art: '🚗', title: 'Trafik Felci', text: 'Başkentte trafik o kadar yavaş ki kaplumbağalar sollamaya başladı.', opts: [{ l: 'Metro yapalım', fx: { cash: -3, econ: 1 }, d: { in: 3, fx: { econ: 4, appr: 3 }, msg: 'Metro açıldı! Kaplumbağalar da kart aldı.', art: '🚇' } }, { l: 'Bisiklet kampanyası', fx: { cash: -1, health: 2 }, ch: { p: .5, w: { fx: { appr: 3 }, m: 'Bakanlar bisikletle işe geldi; halk bayıldı.' }, f: { fx: { appr: -2 }, m: 'Bakanlar bisikletle kameraya yakalandı; ikisi ağaca çarptı.' } } }, { l: 'Görmezden gel', fx: { unrest: 4, econ: -2 } }] },
+    { id: 'dans', art: '💃', title: 'Viral Dans', text: 'Bir bakan, düğünde çekilmiş dans videosuyla bir gecede ülkenin en ünlü insanı oldu.', opts: [{ l: 'Sahiplen, resmi dans olsun', fx: { appr: 3, rep: -1, soft: 1 } }, { l: '"O ben değilim" de', ch: { p: .5, w: { fx: { appr: 1 }, m: 'Halk inandı. Ya da inanmış gibi yaptı.' }, f: { fx: { appr: -3 }, m: 'Videonun 4K, ağır çekim versiyonu yayıldı.' } } }] },
+    { id: 'ekmek', art: '🥖', title: 'Ekmek Kuyruğu', text: 'Un fiyatları arttı, fırınların önünde kuyruk var. Kuyruktakiler birbirine yemek tarifi veriyor.', opts: [{ l: 'Ekmeğe sübvansiyon', fx: { cash: -3, appr: 3, unrest: -4 } }, { l: 'Piyasa kendi dengesini bulur', fx: { econ: 2, unrest: 5, appr: -2 } }] },
+    { id: 'mucit', art: '☂️', title: 'Genç Mucit', text: '12 yaşında bir çocuk yağmurdan elektrik üreten şemsiye icat etti. Şimdilik sadece telefon şarj ediyor.', opts: [{ l: 'Burs ver', fx: { cash: -1, tech: 2 }, d: { in: 3, fx: { tech: 3, econ: 2, soft: 1 }, msg: 'Şemsiye jeneratör ihracatı başladı. Yağmurlu ülkeler sıraya girdi.', art: '☂️' } }, { l: 'Patenti devlete alalım', fx: { cash: 2, rep: -2, appr: -2 } }] },
+    { id: 'peynir', art: '🧀', title: 'Peynir Krizi', text: 'Komşu ülke peynirimize "fazla tuzlu" deyip ithalatı durdurdu. Peynirciler sarayın önünde.', opts: [{ l: 'Masaya oturalım', fx: { soft: -1, econ: 1, rep: 1 } }, { l: 'Misilleme vergisi', fx: { econ: -1, hard: 1, rep: -2, appr: 2 } }, { l: 'Tuzu azaltın', fx: { cash: -1 }, ch: { p: .6, w: { fx: { econ: 2 }, m: 'Yeni peynir komşuda olay oldu. "Ilık tuzlu" diye etiketlendi.' }, f: { fx: { appr: -2 }, m: 'Kendi halkımız yeni peyniri beğenmedi; kahvaltılar yas evine döndü.' } } }] },
+    { id: 'tatil', art: '🏖️', title: 'Bir Gün Daha Tatil', text: 'Halk yeni bir resmi tatil istiyor. Gerekçe: "Pazartesi çok yorucu."', opts: [{ l: 'Tatil verilsin', fx: { appr: 4, econ: -3 } }, { l: 'Hayır', fx: { appr: -2 } }, { l: 'Pazartesiyi kaldıralım', ch: { p: .4, w: { fx: { appr: 5, econ: -2 }, m: 'Hafta artık salıdan başlıyor. Kimse şikâyetçi değil.' }, f: { fx: { unrest: 4, appr: -2 }, m: 'Takvim üreticileri ayaklandı; ajandalar yakıldı.' } } }] },
+    { id: 'maden', art: '💎', title: 'Parlayan Taş', text: 'Dağda gece parlayan bir taş bulundu. Jeologlar heyecanlı, köylüler tedirgin.', opts: [{ l: 'Maden açılsın', fx: { econ: 5, health: -2 }, d: { in: 2, p: .5, fx: { unrest: 5, appr: -3 }, msg: 'Maden suyu dereye karıştı; tavuklar yeşil yumurtluyor.', art: '🐔' } }, { l: 'Koruma alanı ilan et', fx: { rep: 2, soft: 1, econ: -1 } }] },
+    { id: 'hacker', art: '💻', title: 'Genç Hacker', text: '16 yaşında bir genç bakanlık sitesine sızdı ve sadece yazım hatalarını düzeltti.', opts: [{ l: 'İşe alalım', fx: { cash: -1, intel: 4, tech: 2 } }, { l: 'Yargılansın', fx: { appr: -2, stab: 1 } }, { l: 'Siteyi eski haline döndürün', fx: { rep: -1 }, ch: { p: .5, w: { fx: {}, m: 'Hatalar geri geldi. İnternet buna "nostalji" dedi.' }, f: { fx: { intel: -4 }, m: 'Genç bu kez sitenin tamamını kedi resimleriyle değiştirdi.' } } }] },
+    { id: 'sel', art: '🌊', title: 'Nehir Taştı', text: 'Bahar yağmurları nehri taşırdı. İki köy sular altında, ördekler keyifli.', opts: [{ l: 'Tüm imkânlarla yardım', fx: { cash: -2, appr: 4, health: 1 } }, { l: 'Sigortalar halletsin', fx: { appr: -4, unrest: 4 } }, { l: 'Set yapalım (gelecek için)', fx: { cash: -3, appr: 1 }, d: { in: 3, fx: { econ: 3, stab: 2 }, msg: 'Yeni set ilk sınavı geçti; ördekler hayal kırıklığına uğradı.', art: '🦆' } }] },
+    { id: 'sarki', art: '🎤', title: 'Şarkı Yarışması', text: 'Ülkemiz uluslararası şarkı yarışmasının finalinde. Şarkımız: "Lay Lay Kriz".', opts: [{ l: 'Dev sahne şovu', fx: { cash: -2 }, ch: { p: .4, w: { fx: { soft: 3, appr: 4, rep: 2 }, m: 'Birinci olduk! Şarkı 40 ülkede radyolarda.' }, f: { fx: { appr: -2 }, m: 'Sıfır puan. Jüri yalnızca kostümü beğendi.' } } }, { l: 'Sade bir katılım', fx: { soft: 1 } }] },
   ];
   // Anadolu-only events: every option is a warm outcome; humour comes from exaggeration, never mockery.
   EV.push(
-    { id: 'tabak', land: 'anadolu', art: '🥧', title: 'Komşudan Gelen Tabak', text: G => `${G.rivals[0].name} bir tabak börek gönderdi. Bilirsin: tabak boş geri gönderilmez!`, opts: [{ l: 'Baklavayla doldur', fx: { cash: -1, rep: 3, appr: 2 }, run: G => { G.rivals[0].rel += 12; return 'Tabak baklavayla döndü. Komşu ülkenin başbakanı ağladı.'; } }, { l: 'Çifte kat baklava gönder', fx: { cash: -2, rep: 4, soft: 1 }, run: G => { G.rivals[0].rel += 20; return 'Tabak bir daha boş gelmeyecek: artık iki ülke arasında tabak trafiği var.'; } }] },
+    { id: 'tabak', land: 'anadolu', art: '🥧', title: 'Komşudan Gelen Tabak', text: G => `${G.rivals[0].name} bir tabak börek gönderdi. Bilirsin: tabak boş geri gönderilmez!`, opts: [{ l: 'Baklavayla doldur', fx: { cash: -1, rep: 3, appr: 1 }, run: G => { G.rivals[0].rel += 12; return 'Tabak baklavayla döndü. Komşu ülkenin başbakanı ağladı.'; } }, { l: 'Çifte kat baklava gönder', fx: { cash: -2, rep: 4, soft: 1 }, run: G => { G.rivals[0].rel += 20; return 'Tabak bir daha boş gelmeyecek: artık iki ülke arasında tabak trafiği var.'; } }] },
     { id: 'kahve', land: 'anadolu', art: '☕', title: 'Kırk Yıl Hatırı', text: G => `${G.rivals[1].leader} resmi ziyarette bir fincan Türk kahvesi içti. Fincanın dibinde "uzun bir dostluk" çıktı.`, opts: [{ l: 'Kırk yıllık dostluk antlaşması', fx: { rep: 4 }, run: G => { G.rivals[1].rel += 18; return 'Bir fincan kahvenin kırk yıl hatırı var. Antlaşma kırk yıl geçerli.'; } }, { l: 'Lokum da ikram et', fx: { cash: -1, soft: 2 }, run: G => { G.rivals[1].rel += 12; return 'Lokumun tozu protokol kıyafetine bulaştı; kimse umursamadı.'; } }] },
-    { id: 'gures', land: 'anadolu', art: '🤼', title: 'Yağlı Güreş Şampiyonası', text: 'Yüzyıllık er meydanında yağlı güreş zamanı. Dünya basını davul zurna eşliğinde geldi.', opts: [{ l: 'Uluslararası turnuva yap', fx: { cash: -2, soft: 2, appr: 5, rep: 2 } }, { l: 'Başpehlivana devlet nişanı', fx: { appr: 4, hard: 1 } }] },
-    { id: 'bayram', land: 'anadolu', art: '🍬', title: 'Bayram Ziyaretleri', text: 'Bayram geldi. Ülke büyüklerinin elini öpmeye, çocuklar harçlık toplamaya çıktı.', opts: [{ l: 'Tatil ve şeker dağıtımı', fx: { cash: -1, appr: 6, econ: -1 } }, { l: 'Kabine de büyükleri ziyaret etsin', fx: { appr: 3 }, loyAll: 6 }] },
-    { id: 'halay', land: 'anadolu', art: '🥁', title: 'Düğün Davulu', text: 'Bir köy düğününde davul zurna başladı. Halay o kadar uzadı ki komşu ülkeye ulaştı.', opts: [{ l: 'Halaya katıl', ch: { p: .7, w: { fx: { appr: 7 }, m: 'Halayın başını sen çektin, mendil havada! Halk coştu.' }, f: { fx: { appr: 3 }, m: 'Ritmi biraz kaçırdın ama halk yine de alkışladı; niyet önemli.' } } }, { l: 'Halayı milli şenlik ilan et', fx: { appr: 4, soft: 1 }, run: G => { G.rivals.forEach(r => r.rel += 4); return 'Komşular da halkaya katıldı. Sınırlar bir günlüğüne halay oldu.'; } }] },
+    { id: 'gures', land: 'anadolu', art: '🤼', title: 'Yağlı Güreş Şampiyonası', text: 'Yüzyıllık er meydanında yağlı güreş zamanı. Dünya basını davul zurna eşliğinde geldi.', opts: [{ l: 'Uluslararası turnuva yap', fx: { cash: -2, soft: 2, appr: 2, rep: 1 } }, { l: 'Başpehlivana devlet nişanı', fx: { appr: 1, hard: 1 } }] },
+    { id: 'bayram', land: 'anadolu', art: '🍬', title: 'Bayram Ziyaretleri', text: 'Bayram geldi. Ülke büyüklerinin elini öpmeye, çocuklar harçlık toplamaya çıktı.', opts: [{ l: 'Tatil ve şeker dağıtımı', fx: { cash: -1, appr: 3, econ: -1 } }, { l: 'Kabine de büyükleri ziyaret etsin', fx: { appr: 1 }, loyAll: 6 }] },
+    { id: 'halay', land: 'anadolu', art: '🥁', title: 'Düğün Davulu', text: 'Bir köy düğününde davul zurna başladı. Halay o kadar uzadı ki komşu ülkeye ulaştı.', opts: [{ l: 'Halaya katıl', ch: { p: .7, w: { fx: { appr: 3 }, m: 'Halayın başını sen çektin, mendil havada! Halk coştu.' }, f: { fx: { appr: 2 }, m: 'Ritmi biraz kaçırdın ama halk yine de alkışladı; niyet önemli.' } } }, { l: 'Halayı milli şenlik ilan et', fx: { appr: 1, soft: 1 }, run: G => { G.rivals.forEach(r => r.rel += 4); return 'Komşular da halkaya katıldı. Sınırlar bir günlüğüne halay oldu.'; } }] },
     { id: 'cayocagi', land: 'anadolu', art: '🫖', title: 'Çay Ocağı Diplomasisi', text: G => `${G.rivals[2].name} büyükelçisi bir çay bahçesinde dokuz saattir oturuyor. "Bir çay daha?" sorusuna hayır diyemiyor.`, opts: [{ l: 'Bir çay daha', fx: { soft: 1 }, run: G => { G.rivals[2].rel += 10; return 'Onuncu saatte büyükelçi ticaret anlaşmasını imzaladı ve bir bardak daha istedi.'; } }, { l: 'Yanına simit de ikram et', fx: { cash: -1, econ: 2 }, run: G => { G.rivals[2].rel += 15; return 'Simit diplomasisi işe yaradı: büyükelçi susam tarifini almadan gitmiyor.'; } }] },
     { id: 'lokumx', land: 'anadolu', art: '🍬', title: 'Lokum İhracatı', text: 'Dünyanın dört bir yanından lokum siparişi yağıyor. Fabrikalar gül ve fıstık kokuyor.', opts: [{ l: 'İhracat seferberliği', fx: { econ: 5, soft: 1 } }, { l: 'Her ülkeye bir kutu hediye gönder', fx: { cash: -1, rep: 5, soft: 2 } }] },
-    { id: 'mehter', land: 'anadolu', art: '🎺', title: 'Mehter Konseri', text: 'Mehter takımı başkentte konser verdi. Komşu ülkelerin ordu bandoları not almaya geldi.', opts: [{ l: 'Dünya turnesine çıkar', fx: { cash: -1, soft: 2, hard: 1, rep: 2 } }, { l: 'Askerî geçitte çalsınlar', fx: { mil: 4, hard: 1, appr: 3 } }] });
+    { id: 'mehter', land: 'anadolu', art: '🎺', title: 'Mehter Konseri', text: 'Mehter takımı başkentte konser verdi. Komşu ülkelerin ordu bandoları not almaya geldi.', opts: [{ l: 'Dünya turnesine çıkar', fx: { cash: -1, soft: 2, hard: 1, rep: 2 } }, { l: 'Askerî geçitte çalsınlar', fx: { mil: 4, hard: 1, appr: 2 } }] });
   // Loyal minister proposals (positive agenda)
   const PROP = {
     eko: { art: '📈', t: 'Vergi Reformu', x: 'Vergileri sadeleştirelim, ekonomi coşsun!', a: { l: 'Onayla', fx: { econ: 5, appr: -2 } } },
@@ -682,7 +694,7 @@ const Sim = (() => {
   function clampAll(G) { for (const k of VKEYS) G.v[k] = clamp(G.v[k], 0, 100); G.appr = clamp(G.appr, 0, 100); G.soft = clamp(G.soft, 0, 20); G.hard = clamp(G.hard, 0, 20); }
   function applyFx(G, fx) {
     if (!fx) return;
-    for (const k in fx) { const v = +fx[k]; if (k in G.v) G.v[k] += v; else if (k === 'appr') G.appr += v; else if (k === 'cash') G.cash += v; else if (k === 'soft' || k === 'hard') G[k] += v; }
+    for (const k in fx) { const v = +fx[k]; if (k in G.v) G.v[k] += v; else if (k === 'appr') G.appr += v > 0 && G.appr > 55 ? v * Math.max(.35, 1 - (G.appr - 55) / 45) : v; else if (k === 'cash') G.cash += v; else if (k === 'soft' || k === 'hard') G[k] += v; }
     clampAll(G);
   }
   const addLog = (G, text, kind, w = 1) => G.log.push({ t: G.t, term: G.term, text, kind, w });
@@ -708,7 +720,7 @@ const Sim = (() => {
     for (const m of MIN) { const M = newMinister(G, m.k); M.fresh = false; M.loy = clamp(M.loy + (perk === 'kabine' ? 15 : 0), 0, 100); G.min[m.k] = M; }
     G.rivals = shuffle(rng, RIVALS.slice()).slice(0, 3).map(r => ({ ...r, mil: ri(rng, 40, 70), rel: ri(rng, -10, 10) }));
     if (perk === 'kasa') G.cash += 3; if (perk === 'karizma') G.appr += 8;
-    if (land && LANDS[land]) { const L = LANDS[land]; G.land = land; G.country = { core: L.core, full: L.full, color: L.color }; G.appr += 6; G.v.mil += 8; G.v.rep += 5; G.soft += 3; G.nazar = true; }
+    if (land && LANDS[land]) { const L = LANDS[land]; G.land = land; G.country = { core: L.core, full: L.full, color: L.color }; G.appr += 1; G.v.mil += 6; G.v.rep += 2; G.soft += 1; G.nazar = true; }
     G.missionsDone = 0; newMission(G);
     G.hist.push(snap(G)); addLog(G, `${G.country.full} kuruldu. Sen başkansın. Kimse tam olarak nasıl olduğunu bilmiyor.`, 'start', 2);
     return G;
@@ -774,7 +786,7 @@ const Sim = (() => {
   function rivalCard(G) {
     for (let i = 0; i < G.rivals.length; i++) {
       const R = G.rivals[i];
-      if (!R.ally && !R.offered && R.rel >= (G.land === 'anadolu' ? 30 : 40)) { R.offered = true; return { kind: 'rival', rival: i, art: '🤝', title: `${R.name} ittifak öneriyor`, text: `${R.leader} kapıda; elinde çiçek ve 40 sayfalık bir antlaşma var: "Birlikte daha güçlüyüz!"`, opts: [
+      if (!R.ally && !R.offered && R.rel >= (G.land === 'anadolu' ? 34 : 40)) { R.offered = true; return { kind: 'rival', rival: i, art: '🤝', title: `${R.name} ittifak öneriyor`, text: `${R.leader} kapıda; elinde çiçek ve 40 sayfalık bir antlaşma var: "Birlikte daha güçlüyüz!"`, opts: [
         { l: 'İmzala', fx: { rep: 4, soft: 2, econ: 3 }, run: () => { R.ally = true; return `${R.name} artık müttefikin. Düellolarda yanında duracak.`; } },
         { l: 'Nazikçe reddet', fx: { rep: 1 }, run: () => { R.rel -= 10; return `${R.leader} çiçekleri geri aldı.`; } }] }; }
       if (R.rel <= -40 && G.t - (R.crisisT ?? -99) >= 5) { R.crisisT = G.t; return { kind: 'rival', rival: i, art: '🚧', title: `${R.name} ile sınır krizi`, text: `${R.leader} sınıra dikenli tel ve çok sinirli bir bando gönderdi. Ticaret durdu.`, opts: [
@@ -843,7 +855,7 @@ const Sim = (() => {
     for (const k in mv.cost) { if (k === 'intel') v.intel -= mv.cost[k]; else G[k] -= mv.cost[k]; }
     let s = MATRIX[card][mk], fl = '';
     if (mk === 'gozdagi') { v.rep -= G.land === 'anadolu' ? 2 : 5; if (v.mil < R.mil - 15) { s -= 2; fl = 'Tanklarımız geçit töreninde bozuldu. '; } else if (v.mil > R.mil + 15) { s += 1; fl = 'Ordumuz gerçekten korkutucu görünüyordu. '; } }
-    if (mk === 'diplo' && G.land === 'anadolu') { s += 1; fl += 'Sofra kuruldu, yedi çeşit yemek çıktı; kimse hayır diyemedi. '; }
+    if (mk === 'diplo' && G.land === 'anadolu' && R.rel >= 35) { s += 1; fl += 'Sofra kuruldu, yedi çeşit yemek çıktı; kimse hayır diyemedi. '; }
     if (mk === 'diplo') { if (v.rep > 65) { s += 1; fl = 'Uluslararası itibarın masada ağır bastı. '; } else if (v.rep < 30) { s -= 1; fl = 'Kimse sözüne güvenmedi. '; } }
     if (mk === 'ekonomi') { if (v.econ > 65) { s += 1; fl = 'Güçlü ekonomi pazarlık gücü verdi. '; } else if (v.econ < 30) { s -= 1; fl = 'Kasadaki örümcekleri herkes gördü. '; } }
     if (mk === 'casus' && G.rng() < (1 - v.intel / 100) * .6 * (R.id === 'buz' ? 1.6 : 1)) { s = -2; v.rep -= 6; fl = 'Ajanımız takma bıyığı düşünce yakalandı! '; }
@@ -884,9 +896,9 @@ const Sim = (() => {
 
   function runElection(G) {
     const v = G.v; const noise = (G.rng() - .5) * 10;
-    const vote = +clamp(G.appr * .85 + (v.rep - 50) * .1 + (v.econ - 50) * .15 + 6 - v.unrest * .05 + noise, 3, 97).toFixed(1);
+    const vote = +clamp(G.appr * .85 + clamp((v.rep - 50) * .1, -5, 3) + clamp((v.econ - 50) * .15, -7, 4) + 4.5 - (G.term - 1) * 8 - v.unrest * .05 + noise, 3, 97).toFixed(1);
     const won = vote >= 50, term = G.term; let final = false; G.lastVote = vote;
-    if (won) { G.term++; if (G.term > MAX_TERMS) { G.over = 'efsane'; final = true; } else G.appr = clamp(G.appr + 5, 0, 100); addLog(G, `${term}. dönem seçimini %${vote} oyla kazandın.`, 'elec', 5); }
+    if (won) { G.term++; if (G.term > MAX_TERMS) { G.over = 'efsane'; final = true; } else G.appr = clamp(G.appr + 3, 0, 100); addLog(G, `${term}. dönem seçimini %${vote} oyla kazandın.`, 'elec', 5); }
     else { G.over = 'secim'; addLog(G, `${term}. dönem sonunda seçimi %${vote} ile kaybettin.`, 'elec', 5); }
     return { vote, won, term, final };
   }
@@ -900,7 +912,7 @@ const Sim = (() => {
     v.intel += P('ist') * 6; v.health += P('sag') * 3.0; G.appr += P('sag') * .8 + P('egi') * .4;
     if (A.egi > 0) G.queue.push({ t: G.t + 3, fx: { tech: +(P('egi') * 3.6).toFixed(2), soft: +(P('egi') * .5).toFixed(2) }, quiet: true, msg: 'Okullara yapılan yatırım meyve verdi: Bilim ▲' });
     if (A.sav >= 4) { G.appr -= (A.sav - 3) * 1.5; notes.push('"Tank mı, ekmek mi?" tartışması büyüyor.'); }
-    if (v.rep > 60) G.soft += .5; if (v.mil > 60) G.hard += .5; G.soft += G.rivals.filter(r => r.ally).length * .3 + (G.land === 'anadolu' ? .3 : 0);
+    if (v.rep > 60) G.soft += .5; if (v.mil > 60) G.hard += .5; G.soft += G.rivals.filter(r => r.ally).length * .3 + (G.land === 'anadolu' ? .1 : 0);
     clampAll(G);
     if (!canAfford(G, mk)) mk = 'geri';
     const duel = resolveDuel(G, mk);
@@ -918,9 +930,9 @@ const Sim = (() => {
     v.mil -= 2; v.intel -= 3; v.health -= 1.5 + (v.health - 50) * .1; v.tech -= .4;
     v.econ += (v.tech - 50) * .04 - .8 + (v.stab - 50) * .03 + (45 - v.econ) * .09;
     v.rep += (50 - v.rep) * .05;
-    v.unrest += ((45 - v.econ) * .1 + (45 - v.health) * .08 + (G.cash < 0 ? 2 : 0) + (G.appr < 40 ? 2 : 0) + .6) * (G.land === 'anadolu' ? .8 : 1);
+    v.unrest += ((45 - v.econ) * .1 + (45 - v.health) * .08 + (G.cash < 0 ? 2 : 0) + (G.appr < 40 ? 2 : 0) + .6) * (G.land === 'anadolu' ? .92 : 1);
     clampAll(G);
-    G.appr += (v.econ - 50) * .05 + (v.health - 50) * .04 + (v.tech - 50) * .02 - (v.unrest - 25) * .06 - 2.2 + (50 - G.appr) * .12;
+    G.appr += (v.econ - 50) * .05 + (v.health - 50) * .04 + (v.tech - 50) * .02 - (v.unrest - 25) * .06 - 2.2 + (50 - G.appr) * .12 - Math.max(0, G.appr - 60) * .12;
     const target = 70 - v.unrest * .6 + (G.appr - 50) * .4 + (avgLoy - 50) * .3; v.stab += (target - v.stab) * .35;
     if (G.cash < 0) { G.cash -= 1; notes.push(G.cash <= -9 ? `⚠️ Hazine ${Math.round(G.cash)}! −15'te devlet iflas eder.` : 'Borç faizi: hazine −1.'); } if (v.econ > 70) G.cash += 1;
     clampAll(G);
@@ -1595,7 +1607,7 @@ const Game = (() => {
     el.ov.hidden = false; const run = loadRun();
     el.ov.innerHTML = `<div class="ov title">
       <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 2.4 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
+      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 2.5 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
       <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>

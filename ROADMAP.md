@@ -34,6 +34,9 @@
 - Lisans: Flow çıktılarının ticari kullanım şartlarını mağaza sürümünden önce kontrol et
 
 ## F1 — İçerik ve denge
+- ✅ **Denge botu** (`tools/balance.mjs`): rastgele / akıllı / şahin politikalarla 1000 tohum oynatır; bitiş nedeni, seçim kazanma ve oy ortalamalarını raporlar. Kullanım: `node tools/balance.mjs --n 1000 --three <three.min.js>`
+- ✅ v2.5 dengesi: iktidar yorgunluğu (dönem başına −8 oy), %55 üstünde halk desteğinde azalan getiri, seçimde ekonomi/itibar katkısına tavan. Hedefler: akıllı oyun ≈ %50 üç dönem, Anadolu ≈ %70, rastgele ≈ %0
+- ✅ 12 yeni olay kartı (toplam 37 temel + 8 Anadolu)
 - Olay destesini koddan veriye taşı (JSON/YAML; tablo → derleme betiği). Hedef: 80+ kart, ülke tipine göre alt desteler
 - **Denge botu:** Sim'i başsız (Node) koşturup binlerce tohumda politika karşılaştırması; CSV → grafik. (Smoke testteki naive/smart tablosunun büyümüş hâli)
 - Bakan kişilik derinliği: bakanlar arası ittifak/kavga, kabine değiştirme kartları
