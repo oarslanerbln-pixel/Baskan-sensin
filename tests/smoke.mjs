@@ -47,9 +47,14 @@ const det = await page.evaluate(() => {
   };
   const seeds = ['ALPHA', 'BETA', 'GAMMA', 'DELTA', 'GUN-2026-11-29'];
   const res = seeds.flatMap(s => [[s + ' naive', run(s, false)], [s + ' smart', run(s, true)]]);
-  return { same: run('ALPHA') === run('ALPHA'), diff: run('ALPHA') !== run('BETA'), res };
+  // replay check: record a smart run, rebuild it from the action log, compare
+  const G1 = Sim.create('REPLAY', 'yok'), turns = []; const ks = ['eko', 'sag', 'ist', 'dis', 'egi', 'sav'];
+  while (!G1.over && G1.t < 10) { const { cards } = Sim.beginTurn(G1); const T = { c: [], a: null, m: null }; for (const c of cards) { T.c.push(0); Sim.choose(G1, c, 0); if (G1.over) break; } if (G1.over) break; for (let i = 0; i < G1.tokens - 1; i++) G1.alloc[ks[i % 6]]++; T.a = { ...G1.alloc }; T.m = ['diplo', 'ekonomi', 'geri'].find(k => Sim.canAfford(G1, k)); Sim.resolve(G1, T.m); turns.push(T); }
+  const G2 = Sim.replay('REPLAY', 'yok', turns.filter((_, i) => i < turns.length));
+  const sig = G => JSON.stringify({ t: G.t, v: G.v, a: G.appr, c: G.cash, m: G.mission && G.mission.t, md: G.missionsDone });
+  return { same: run('ALPHA') === run('ALPHA'), diff: run('ALPHA') !== run('BETA'), replay: sig(G1) === sig(G2), res };
 });
-console.log('determinism same:', det.same, 'different seeds differ:', det.diff);
+console.log('determinism same:', det.same, 'different seeds differ:', det.diff, 'replay matches:', det.replay);
 det.res.forEach(([s, r]) => { const o = JSON.parse(r); console.log(`  ${s.padEnd(22)} turns=${o.t} end=${o.over} appr=${o.appr.toFixed(0)} score=${o.score}`); });
 
 // 2) UI autoplay through a whole run.
@@ -78,4 +83,4 @@ if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: shots
 console.log('autoplay steps:', steps, 'end:', end);
 console.log('errors:', errors.length ? errors : 'none');
 await browser.close();
-process.exit(det.same && det.diff && end.book && !errors.length ? 0 : 1);
+process.exit(det.same && det.diff && det.replay && end.book && !errors.length ? 0 : 1);
