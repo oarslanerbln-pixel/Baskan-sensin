@@ -327,6 +327,11 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!impo
 .seg button.on{background:var(--coral);color:var(--cream)}
 .lnk{background:none;border:0;padding:0;font:inherit;color:var(--coral);cursor:pointer;text-decoration:underline dotted}
 .shareimg{display:block;width:100%;border-radius:8px;margin-top:12px;box-shadow:0 4px 0 rgba(59,47,74,.2);-webkit-touch-callout:default;user-select:auto}
+.tell{font:500 13px/1.4 var(--body);color:var(--plum);background:#fbe3ea;border-radius:8px;padding:6px 10px;margin:8px 0 4px}
+.lbt{width:100%;border-collapse:collapse;font:500 13.5px var(--body);font-variant-numeric:tabular-nums}
+.lbt td{padding:7px 4px;border-bottom:1px dashed rgba(59,47,74,.18)} .lbt td:first-child{font:16px var(--display);color:var(--coral);width:32px}
+.lbt td:last-child{text-align:right;font:17px var(--display)} .lbt small{display:block;color:var(--plum2);font-size:11.5px}
+.lbt tr.me{background:#fdf0c6}
 /* Big picture tour */
 body.cine #panel,body.cine #hud,body.cine #coach{opacity:0;pointer-events:none;transition:opacity .45s}
 #panel,#hud{transition:opacity .45s}
@@ -478,6 +483,11 @@ const Sim = (() => {
     { id: 'zum', name: 'Zümrüt Emirliği', leader: 'Emir Altınkaşık III', face: '💎', color: 0x30c48d, css: '#30c48d', style: { teklif: 4, ambargo: 3, blof: 1, tehdit: 1, propaganda: 1 } },
     { id: 'kar', name: 'Batı Karpuzya', leader: 'Başbakan Hüsnü Bıyıkoğlu', face: '🍉', color: 0xa66bff, css: '#a66bff', style: { propaganda: 4, blof: 3, teklif: 1, tehdit: 1, ambargo: 1 } },
     { id: 'buz', name: 'Buzdağı Krallığı', leader: 'Kraliçe Nevale Soğuk', face: '🧊', color: 0x5ab8ff, css: '#5ab8ff', style: { teklif: 3, propaganda: 2, ambargo: 2, tehdit: 1, blof: 1 } }];
+  const PERS = {
+    pel: { tell: 'Paşa sık sık blöf yapar. Blöfü yakalanırsa bedelini ağır öder.', style: { blof: 5 } },
+    zum: { tell: 'Emir para dilinden anlar; gözdağına çok alınır.' },
+    kar: { tell: 'Bıyıkoğlu taklitçidir: aynı hamleyi tekrarlarsan hazırlıklı gelir.' },
+    buz: { tell: 'Kraliçe asla blöf yapmaz ve casusları hemen fark eder.', style: { blof: 0 } } };
   const RCARDS = { tehdit: { n: 'Askeri Tehdit', i: '💣' }, teklif: { n: 'Ticaret Teklifi', i: '🤝' }, blof: { n: 'Blöf', i: '🃏' }, propaganda: { n: 'Propaganda', i: '📢' }, ambargo: { n: 'Ambargo', i: '⛔' } };
   const MOVES = {
     diplo: { n: 'Diplomasi Zirvesi', i: '🕊️', cost: { soft: 2 }, d: '2 yumuşak güç' },
@@ -673,7 +683,10 @@ const Sim = (() => {
     cards.push({ kind: 'event', ...e, text: typeof e.text === 'function' ? e.text(G) : e.text });
     let rIdx = (G.t - 1) % 3; if (G.rng() < .4) rIdx = G.rivals.reduce((b, r, i) => r.rel < G.rivals[b].rel ? i : b, 0);
     const R = G.rivals[rIdx];
-    G.duel = { ri: rIdx, hand: [0, 1, 2].map(() => wpick(G.rng, R.style)), chosen: ri(G.rng, 0, 2), order: shuffle(G.rng, [0, 1, 2]) };
+    const style = Object.assign({}, R.style, (PERS[R.id] || {}).style || {});
+    G.duel = { ri: rIdx, hand: [0, 1, 2].map(() => wpick(G.rng, style)), chosen: ri(G.rng, 0, 2), order: shuffle(G.rng, [0, 1, 2]) };
+    const mem = R.mem || [];
+    if (mem.length === 2 && mem[0] === mem[1] && G.rng() < (R.id === 'kar' ? 1 : .5)) { const mv = mem[0]; G.duel.hand[G.duel.chosen] = Object.keys(MATRIX).filter(c => !(R.id === 'buz' && c === 'blof')).sort((a, b) => MATRIX[a][mv] - MATRIX[b][mv])[0]; G.duel.adapt = true; }
     G.alloc = Object.fromEntries(MIN.map(m => [m.k, 0]));
     return { cards, notes };
   }
@@ -711,7 +724,12 @@ const Sim = (() => {
     if (mk === 'gozdagi') { v.rep -= 5; if (v.mil < R.mil - 15) { s -= 2; fl = 'Tanklarımız geçit töreninde bozuldu. '; } else if (v.mil > R.mil + 15) { s += 1; fl = 'Ordumuz gerçekten korkutucu görünüyordu. '; } }
     if (mk === 'diplo') { if (v.rep > 65) { s += 1; fl = 'Uluslararası itibarın masada ağır bastı. '; } else if (v.rep < 30) { s -= 1; fl = 'Kimse sözüne güvenmedi. '; } }
     if (mk === 'ekonomi') { if (v.econ > 65) { s += 1; fl = 'Güçlü ekonomi pazarlık gücü verdi. '; } else if (v.econ < 30) { s -= 1; fl = 'Kasadaki örümcekleri herkes gördü. '; } }
-    if (mk === 'casus' && G.rng() < (1 - v.intel / 100) * .6) { s = -2; v.rep -= 6; fl = 'Ajanımız takma bıyığı düşünce yakalandı! '; }
+    if (mk === 'casus' && G.rng() < (1 - v.intel / 100) * .6 * (R.id === 'buz' ? 1.6 : 1)) { s = -2; v.rep -= 6; fl = 'Ajanımız takma bıyığı düşünce yakalandı! '; }
+    if (R.id === 'pel' && card === 'blof' && (mk === 'gozdagi' || mk === 'casus')) { s += 1; fl += 'Paşa\'nın blöfü patladı! '; }
+    if (R.id === 'zum' && mk === 'gozdagi') { R.rel -= 10; v.rep -= 3; fl += 'Emir buna çok alındı. '; }
+    if (R.id === 'zum' && mk === 'ekonomi') { s += 1; fl += 'Emir para dilinden anlar. '; }
+    if (G.duel.adapt) fl += `${R.leader.split(' ')[0]} hamleni önceden tahmin etti. `;
+    R.mem = [mk, ...(R.mem || [])].slice(0, 2);
     if (R.ally && s < 2) { s += 1; fl += 'Müttefikin yanındaydı. '; }
     s = clamp(s, -2, 2);
     applyFx(G, { 2: { rep: 4, appr: 4 }, 1: { rep: 2, appr: 2 }, 0: {}, '-1': { appr: -3, rep: -2 }, '-2': { appr: -6, rep: -4, unrest: 4 } }[s]);
@@ -805,7 +823,7 @@ const Sim = (() => {
   function replay(seed, perk, turns) { const G = create(seed, perk); for (const T of turns) { const { cards } = beginTurn(G); for (let i = 0; i < cards.length && !G.over; i++) choose(G, cards[i], (T.c || [])[i] || 0); if (G.over) break; Object.assign(G.alloc, T.a || {}); resolve(G, T.m || 'geri'); if (G.over) break; } return G; }
   function score(G) { const v = G.v; return Math.max(0, Math.round((G.missionsDone || 0) * 40 + G.appr * 2 + v.econ + v.rep + v.tech + v.health + v.stab + G.duelWins * 15 + (G.term - 1) * 150 + G.t * 8 + (G.over === 'efsane' ? 300 : 0))); }
 
-  return { TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
+  return { TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, PERS, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
 })();
 
 // =====================================================================
@@ -1296,7 +1314,7 @@ const World = (() => {
 // =====================================================================
 const Game = (() => {
   const el = { cine: $('#cine'), hud: $('#hud'), panel: $('#panel'), ov: $('#overlay'), modal: $('#modal'), toast: $('#toast'), flash: $('#flash'), phase: $('#phase'), coach: $('#coach') };
-  const RUN_KEY = 'baskan-sensin-run-v4'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
+  const RUN_KEY = 'baskan-sensin-run-v5'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
   const loadRun = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && r.seed && Array.isArray(r.turns) ? r : null; } catch (e) { return null; } };
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
@@ -1412,7 +1430,7 @@ const Game = (() => {
     el.ov.hidden = false; const run = loadRun();
     el.ov.innerHTML = `<div class="ov title">
       <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.8 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
+      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.9 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
       <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>
@@ -1423,14 +1441,14 @@ const Game = (() => {
       <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       ${run ? `<button class="btn wide" id="resume" style="background:var(--leaf);box-shadow:0 4px 0 #3f7a3a">Kaldığın yerden devam · ${esc(Sim.preview(run.seed).core)} · Tur ${run.turns.length + 1}</button>` : ''}
       <div class="row"><button class="btn" id="go">Göreve Başla</button><button class="btn ghost" id="daily">Günün Ülkesi</button></div>
-      <p class="foot">En iyi skor: ${meta.best} · Tamamlanan görev: ${meta.runs} · Aynı tohum = aynı ülke, aynı kriz sırası.</p></div>`;
+      <p class="foot"><button class="lnk" id="tLB">🏆 Günün Ülkesi skor tablosu</button><br>En iyi skor: ${meta.best} · Tamamlanan görev: ${meta.runs} · Aynı tohum = aynı ülke, aynı kriz sırası.</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = Sim.preview(inp.value.trim() || 'X'); $('#prev').innerHTML = `<small>Yöneteceğin ülke</small>${esc(c.full)}`; };
     inp.oninput = upd; upd();
     $('#reroll').onclick = () => { inp.value = randSeed(); upd(); };
     el.ov.querySelectorAll('.perk').forEach(b => b.onclick = () => { selPerk = b.dataset.id; el.ov.querySelectorAll('.perk').forEach(x => x.classList.toggle('sel', x === b)); });
     $('#go').onclick = () => start(inp.value.trim() || randSeed());
     const rb = $('#resume'); if (rb) rb.onclick = () => start(null, run);
-    $('#tSet').onclick = showSettings;
+    $('#tSet').onclick = showSettings; $('#tLB').onclick = showLB;
     $('#daily').onclick = () => start(dailySeed());
   }
   function start(seed, saved) {
@@ -1533,6 +1551,7 @@ const Game = (() => {
       const rel = R.rel > 20 ? 'dostane' : R.rel < -20 ? 'gergin' : 'mesafeli';
       const s = sheet(`<div class="kind">Diplomasi Düellosu · tek hamle</div>
         <div class="rival">${RIVAL_ART[R.id] ? `<img class="rimg" id="rimg" src="${RIVAL_ART[R.id]}" alt="${esc(R.leader)}" width="72" height="72">` : `<span class="rf" style="background:${R.css}">${R.face}</span>`}<div><h3>${esc(R.name)}</h3><small>${esc(R.leader)} · ilişkiler ${rel}</small></div></div>
+        <p class="tell">💡 ${esc((Sim.PERS[R.id] || {}).tell || '')}${R.mem && R.mem.length === 2 && R.mem[0] === R.mem[1] ? `<br>🧠 Son iki düelloda aynı hamleyi yaptın; ${esc(R.leader.split(' ')[0])} hazırlıklı olabilir.` : ''}</p>
         <p class="hint">İstihbarat raporu: rakibin elindeki ${D.nReveal}/3 kart görünüyor${D.showChosen ? ', oynayacağı kart işaretli' : ''}. Bu tur İstihbarat'a jeton koymak daha çok kart açar.</p>
         <div class="hand">${D.hand.map((c, i) => { const C = Sim.RCARDS[c]; return `<div class="rcw"><div class="rc" data-i="${i}"><div class="face back">?</div><div class="face front"><b>${C.i}</b><span>${C.n}</span></div></div><span class="tag ${D.showChosen && i === D.chosen ? 'on' : ''}">🎯 oynayacak</span></div>`; }).join('')}</div>
         <div class="moves">${Object.entries(Sim.MOVES).map(([k, m]) => `<button class="mv" data-k="${k}" ${Sim.canAfford(G, k) ? '' : 'disabled'}><b>${m.i} ${m.n}</b><small>${m.d}</small></button>`).join('')}</div>`, 'duel');
@@ -1624,6 +1643,32 @@ const Game = (() => {
 
   // ---- End: history book ----
   function epithet() { const v = G.v; if (G.over === 'efsane') return 'Ebedi Başkan'; if (G.over === 'darbe') return 'Tankların Kurbanı'; if (G.over === 'iflas') return 'Kasayı Boşaltan'; if (G.over === 'devrim') return 'Meydan Korkusu'; if (v.mil > 70 && v.rep < 40) return 'Demir Yumruk'; if (v.tech > 70) return 'Bilge Başkan'; if (G.duelWins >= G.t * .6) return 'Diplomasi Ustası'; if (G.appr > 60) return 'Halkın Sevgilisi'; if (v.econ > 70) return 'Altın Eller'; if (v.unrest > 55) return 'Tencere Tava Başkanı'; return 'Sıradan Ama Sevimli'; }
+  // Daily leaderboard on the artifact's shared db: one doc per viewer (scores/<id>), each writes only their own.
+  const LB = { db: null, user: null, ready: null };
+  const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+  function lbInit() { if (LB.ready) return LB.ready; const c = window.claude; if (!c || !c.use) return (LB.ready = Promise.resolve(false)); LB.ready = withTimeout(Promise.all([c.use('db'), c.use('user')]), 10000).then(r => { if (!r) return false; LB.db = r[0]; LB.user = r[1]; return !!(LB.db && LB.user); }).catch(() => false); return LB.ready; }
+  async function lbSubmit(entry) {
+    if (!await lbInit()) return { ok: false, why: 'none' };
+    try { const id = await LB.user.id(); if (!id) return { ok: false, why: 'anon' }; const ref = LB.db.doc('scores/' + id); const cur = await ref.get(); const d = cur.exists ? cur.data() : null; if (d && d.day === entry.day && d.score >= entry.score) return { ok: true, kept: d.score }; await ref.set(entry); return { ok: true }; }
+    catch (e) { return { ok: false, why: e && e.code }; }
+  }
+  async function lbTop(day) {
+    if (!await lbInit()) return null;
+    try { const snap = await withTimeout(LB.db.collection('scores').where('day', '==', day).limit(500).get(), 10000); if (!snap) return { error: 'timeout' }; const rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(r => typeof r.score === 'number').sort((a, b) => b.score - a.score);
+      let me = null; try { me = await LB.user.id(); } catch (e) { } let names = {}; try { names = await LB.user.profiles(rows.slice(0, 20).map(r => r.id)) || {}; } catch (e) { } return { rows, me, names }; }
+    catch (e) { return { error: e && e.code }; }
+  }
+  function lbTable(res) {
+    if (!res) return '<p class="hint">Skor tablosu bu görünümde kullanılamıyor. Giriş yapmış ve sayfaya erişimi olan kişiler görebilir.</p>';
+    if (res.error) return '<p class="hint">Skor tablosuna şu an ulaşılamıyor. Biraz sonra tekrar dene.</p>';
+    if (!res.rows.length) return '<p class="hint">Bugün henüz kimse oynamadı. İlk sen ol!</p>';
+    return `<table class="lbt">${res.rows.slice(0, 20).map((r, i) => `<tr class="${r.id === res.me ? 'me' : ''}"><td>${i + 1}</td><td>${esc((res.names[r.id] && res.names[r.id].name) || (r.id === res.me ? 'Sen' : 'Bir başkan'))}<small>${esc(r.country || '')} · "${esc(r.ep || '')}" · ${Number(r.turns) || 0} tur</small></td><td>${Math.round(r.score)}</td></tr>`).join('')}</table>`;
+  }
+  async function showLB() {
+    Sound.init(); Sound.play('click'); const day = dailySeed();
+    modal(`<div class="mtop"><h3>🏆 Günün Ülkesi</h3><button class="x" aria-label="Kapat">✕</button></div><p class="hint">${esc(Sim.preview(day).full)} · herkes aynı ülkeyi oynar.</p><div id="lbBody"><p class="hint">Yükleniyor…</p></div>`);
+    const res = await lbTop(day); const b = $('#lbBody'); if (b) b.innerHTML = lbTable(res);
+  }
   // "Big picture": cinematic tour of ministries + neighbours, then a progress report.
   const waitOr = async (ms, f) => { const t0 = performance.now(); while (performance.now() - t0 < ms && !f()) await wait(60); };
   async function bigPicture() {
@@ -1721,13 +1766,17 @@ const Game = (() => {
       ${G.over === 'secim' && G.lastVote > 44 ? `<p class="nm">Kıl payı! %${G.lastVote} aldın; ${(50 - G.lastVote).toFixed(1)} puan daha yetecekti.</p>` : ''}
       <div class="bstats"><div><b>${sc}</b><small>Skor${best ? ' · rekor!' : ''}</small></div><div><b>${G.duelWins}</b><small>Düello zaferi</small></div><div><b>+${lp}</b><small>Miras puanı</small></div></div>
       ${(() => { const nx = Sim.PERKS.find(p => p.need > meta.legacy); return nx ? `<div class="nextp">Sonraki yetenek: <b>${nx.n}</b> · ${nx.need - meta.legacy} puan kaldı<i><b style="width:${Math.round(meta.legacy / nx.need * 100)}%"></b></i></div>` : '<div class="nextp">Tüm yetenekler açıldı. Efsanesin.</div>'; })()}
-      <div class="nextp">🎯 Tamamlanan dönem hedefi: ${G.missionsDone || 0}</div></div></div>
+      <div class="nextp">🎯 Tamamlanan dönem hedefi: ${G.missionsDone || 0}</div>${G.seedStr === dailySeed() ? '<div class="nextp" id="lbbox">🏆 Günün tablosuna gönderiliyor…</div>' : ''}</div></div>
       <img class="shareimg" id="shareimg" alt="Paylaşılabilir tarih kartı" hidden><p class="hint" id="sharehint" style="text-align:center" hidden>Görseli kaydetmek için üzerine basılı tut.</p>
       <textarea class="copy" id="ctext" readonly aria-label="Paylaşım metni">${esc(txt)}</textarea>
       <button class="btn wide" id="bRetry">Aynı ülkeyi tekrar dene</button>
       <div class="row"><button class="btn ghost" id="bCopy">Özeti Kopyala</button><button class="btn ghost" id="bNew">Yeni Görev</button></div>
       <p class="foot">Tohum <b>${esc(G.seedStr)}</b> ile aynı ülkeyi bir arkadaşın da oynayabilir.</p></div>`;
     if (G.over === 'efsane') { World.fireworks(10); Sound.play('fanfare'); } else Sound.play('page');
+    if (G.seedStr === dailySeed()) {
+      const box = $('#lbbox'); const entry = { day: G.seedStr, score: sc, country: G.country.core, ep, wins: G.duelWins, turns: G.t, over: G.over, at: Date.now(), log: TURNS.concat(REC ? [REC] : []) };
+      lbSubmit(entry).then(async r => { if (!box) return; if (!r.ok) { box.textContent = r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi (yalnızca görüntüleme izni olabilir).'; return; } const t = await lbTop(G.seedStr); const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept ? `Bugünkü rekorun ${r.kept} duruyor.` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
+    }
     bookImage(ep, END[0], sc).then(u => { const im = $('#shareimg'); if (im && u) { im.src = u; im.hidden = false; $('#sharehint').hidden = false; } }).catch(() => { });
     $('#bCopy').onclick = () => { const ta = $('#ctext'); const ok = () => toast('Özet kopyalandı. Paylaş bakalım!'); try { navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); }); } catch (e) { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); } };
     $('#bNew').onclick = () => { Sound.play('click'); title(); };
