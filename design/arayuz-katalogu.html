@@ -1,6 +1,7 @@
 <title>Başkan Sensin Arayüz Kataloğu</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&family=Rye&family=Bitter:wght@400;600&family=Unbounded:wght@600;800&family=Work+Sans:wght@400;600&family=Bangers&family=Lexend:wght@400;600&family=Exo+2:wght@400;700;800&family=Josefin+Sans:wght@400;700&family=Mulish:wght@400;700&family=Space+Mono:wght@400;700&family=Young+Serif&family=Karla:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Inter+Tight:wght@400;700;800&family=Cormorant+SC:wght@500;700&family=Jost:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Baloo+2:wght@400;600;800&family=Bebas+Neue&family=Caveat&family=Caveat+Brush&family=Cinzel+Decorative&family=DM+Sans:wght@400;600;800&family=DM+Serif+Display&family=Fraunces:wght@400;600;800&family=Fredoka:wght@400;600;800&family=Grandstander:wght@400;600;800&family=IBM+Plex+Sans:wght@400;600;800&family=Lilita+One&family=Nunito:wght@400;600;800&family=Outfit:wght@400;600;800&family=Patrick+Hand&family=Playfair+Display:wght@400;600;800&family=Quicksand:wght@400;600;800&family=Source+Serif+4:wght@400;600;800&family=Space+Grotesk:wght@400;600;800&display=swap">
 <style>
 /* Layout: gallery of 10 phone-sized specimens; neutral chrome so each UI direction speaks for itself. */
@@ -85,10 +86,75 @@ button:focus-visible{outline:2px solid #b5532f;outline-offset:2px}
 .th-sade .card{box-shadow:0 10px 30px rgba(34,38,31,.12)}
 .th-sade .logo{color:#22261f}
 .th-sade .ttl{letter-spacing:-.01em}
+.th-piksel{--bg:#1a1033;--card:#2a1b52;--ink:#f6f0ff;--muted:#b9a8e8;--acc:#ff4fd8;--acc2:#4dff9a;--opt:#3a2870;--btn:#4dff9a;--btnInk:#1a1033;--t1:#ff4fd8;--t2:#4dff9a;--t3:#ffd23f;--t4:#4fc3ff;--r:0;--fd:'Pixelify Sans';--fb:'VT323';--fh:'Pixelify Sans'}
+.th-piksel .card{border:4px solid #f6f0ff;box-shadow:inset 0 0 0 3px #4fc3ff}
+.th-piksel .opt{border:2px solid #b9a8e8;font-size:17px}
+.th-piksel .btn{border:3px solid #f6f0ff;box-shadow:4px 4px 0 #ff4fd8}
+.th-piksel .logo{color:#ffd23f;text-shadow:3px 3px 0 #ff4fd8}
+.th-piksel .card p{font-size:17px}
+.th-piksel .note{font-size:18px}
+.th-ahsap{--bg:#3f5a3c;--card:#f2e6cc;--ink:#3a2414;--muted:#6e5134;--acc:#b5462b;--acc2:#d9a441;--opt:#e6d3ad;--btn:#8a5a32;--btnInk:#f2e6cc;--t1:#d9a441;--t2:#8fb07a;--t3:#c97b5a;--t4:#a8b5a0;--r:6px;--fd:'Rye';--fb:'Bitter';--fh:'Rye'}
+.th-ahsap .hud,.th-ahsap .btn{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px)}
+.th-ahsap .btn{border:3px solid #3a2414}
+.th-ahsap .card{border:4px solid #8a5a32;box-shadow:0 6px 0 #3a2414}
+.th-ahsap .logo{color:#f2e6cc;text-shadow:2px 3px 0 #3a2414}
+.th-bauhaus{--bg:#f1ece1;--card:#ffffff;--ink:#151515;--muted:#555;--acc:#d7263d;--acc2:#1b4ab0;--opt:#f1ece1;--btn:#1b4ab0;--btnInk:#fff;--t1:#d7263d;--t2:#f4b400;--t3:#1b4ab0;--t4:#151515;--r:0;--fd:'Unbounded';--fb:'Work Sans';--fh:'Unbounded'}
+.th-bauhaus .card{border-left:10px solid #d7263d;position:relative}
+.th-bauhaus .card::after{content:"";position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:#f4b400}
+.th-bauhaus .logo{font-weight:800;font-size:24px;letter-spacing:-.02em}
+.th-bauhaus .ttl{font-size:20px;font-weight:700}
+.th-bauhaus .tabs span{color:#fff}
+.th-bauhaus .opt{border-bottom:3px solid #151515}
+.th-cizgi{--bg:#ffd93d;--card:#ffffff;--ink:#111;--muted:#333;--acc:#e63946;--acc2:#1d70c4;--opt:#fff6cc;--btn:#e63946;--btnInk:#fff;--t1:#e63946;--t2:#1d70c4;--t3:#2bb673;--t4:#111;--r:16px 16px 16px 2px;--fd:'Bangers';--fb:'Lexend';--fh:'Bangers'}
+.shot.th-cizgi{background-image:radial-gradient(#e0a800 1.6px,transparent 2px);background-size:10px 10px}
+.th-cizgi .card{border:3px solid #111;box-shadow:6px 6px 0 #111}
+.th-cizgi .opt{border:2px solid #111;border-radius:14px 14px 14px 2px}
+.th-cizgi .btn{border:3px solid #111;letter-spacing:.06em}
+.th-cizgi .ttl{font-size:30px;letter-spacing:.04em;color:#e63946;-webkit-text-stroke:1px #111}
+.th-cizgi .logo{font-size:38px;letter-spacing:.05em;color:#fff;-webkit-text-stroke:2px #111;text-shadow:4px 4px 0 #e63946}
+.th-cizgi .tabs span{color:#fff;letter-spacing:.06em}
+.th-neon{--bg:#0b0f2a;--card:rgba(255,255,255,.08);--ink:#eaf6ff;--muted:#9fb4d8;--acc:#00e5ff;--acc2:#ff3df2;--opt:rgba(255,255,255,.07);--btn:#00e5ff;--btnInk:#0b0f2a;--t1:#00e5ff;--t2:#ff3df2;--t3:#8a7bff;--t4:#4dffb4;--r:16px;--fd:'Exo 2';--fb:'Exo 2';--fh:'Exo 2'}
+.shot.th-neon{background:linear-gradient(160deg,#0b0f2a,#2a0f4f 60%,#06283d)}
+.th-neon .card,.th-neon .hud,.th-neon .opt{border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.th-neon .btn{box-shadow:0 0 20px rgba(0,229,255,.6)}
+.th-neon .logo{color:#eaf6ff;text-shadow:0 0 12px #ff3df2,0 0 24px #00e5ff;font-weight:800;letter-spacing:.06em}
+.th-neon .ttl{font-weight:700}
+.th-neon .tabs span{color:#0b0f2a}
+.th-kilim{--bg:#7a1f1f;--card:#f7eddc;--ink:#2a1a3a;--muted:#5d4a6e;--acc:#b3261e;--acc2:#e0a526;--opt:#efe0c3;--btn:#26408b;--btnInk:#f7eddc;--t1:#e0a526;--t2:#26408b;--t3:#b3261e;--t4:#3f7d58;--r:2px;--fd:'Josefin Sans';--fb:'Mulish';--fh:'Josefin Sans'}
+.th-kilim .card{border-top:12px solid transparent;border-image:repeating-linear-gradient(135deg,#b3261e 0 8px,#e0a526 8px 16px,#26408b 16px 24px) 12}
+.th-kilim .hud{border-bottom:8px solid transparent;border-image:repeating-linear-gradient(45deg,#26408b 0 6px,#f7eddc 6px 12px) 8}
+.th-kilim .logo{color:#e0a526;font-weight:700;letter-spacing:.12em;text-shadow:2px 2px 0 #2a1a3a}
+.th-kilim .ttl{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:20px}
+.th-kilim .tabs span{color:#f7eddc}
+.th-mavikopya{--bg:#123f7a;--card:#0e3266;--ink:#e6f1ff;--muted:#9cc0ea;--acc:#ffb347;--acc2:#e6f1ff;--opt:#164884;--btn:#ffb347;--btnInk:#0e3266;--t1:#ffb347;--t2:#9cc0ea;--t3:#e6f1ff;--t4:#5f8fc9;--r:2px;--fd:'Space Mono';--fb:'IBM Plex Sans';--fh:'Space Mono'}
+.shot.th-mavikopya{background-image:linear-gradient(rgba(230,241,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(230,241,255,.12) 1px,transparent 1px);background-size:18px 18px}
+.th-mavikopya .card,.th-mavikopya .hud{border:1px dashed #9cc0ea}
+.th-mavikopya .opt{border:1px solid #9cc0ea}
+.th-mavikopya .logo{color:#e6f1ff;font-weight:700;letter-spacing:.08em;font-size:24px}
+.th-mavikopya .ttl{font-weight:700;font-size:20px}
+.th-mavikopya .tabs span{color:#0e3266}
+.th-suluboya{--bg:#fbf6f0;--card:rgba(255,255,255,.75);--ink:#3e3550;--muted:#7d7290;--acc:#e07a5f;--acc2:#81b29a;--opt:rgba(255,255,255,.6);--btn:#e07a5f;--btnInk:#fff;--t1:#f2cc8f;--t2:#81b29a;--t3:#e8a5b5;--t4:#a3c4f3;--r:20px;--fd:'Young Serif';--fb:'Karla';--fh:'Young Serif'}
+.shot.th-suluboya{background:radial-gradient(circle at 20% 20%,rgba(242,204,143,.6),transparent 40%),radial-gradient(circle at 80% 30%,rgba(232,165,181,.5),transparent 40%),radial-gradient(circle at 50% 85%,rgba(129,178,154,.5),transparent 45%),#fbf6f0}
+.th-suluboya .card{box-shadow:0 10px 30px rgba(62,53,80,.1)}
+.th-suluboya .logo{color:#3e3550}
+.th-brutal{--bg:#d4d4d4;--card:#ffffff;--ink:#000;--muted:#333;--acc:#0000ee;--acc2:#000;--opt:#ececec;--btn:#000;--btnInk:#fff;--t1:#fff;--t2:#d4d4d4;--t3:#d4d4d4;--t4:#d4d4d4;--r:0;--fd:'JetBrains Mono';--fb:'Inter Tight';--fh:'JetBrains Mono'}
+.th-brutal .card,.th-brutal .hud,.th-brutal .opt,.th-brutal .btn{border:2px solid #000}
+.th-brutal .kind{font-family:JetBrains Mono,monospace;text-transform:uppercase;font-size:11px;color:#0000ee;text-decoration:underline}
+.th-brutal .ttl{text-transform:uppercase;font-weight:800;font-size:20px}
+.th-brutal .logo{text-transform:uppercase;font-weight:800;font-size:24px;background:#000;color:#fff;padding:4px}
+.th-brutal .tabs span{border:2px solid #000}
+.th-deco{--bg:#0f0f0f;--card:#171717;--ink:#f3e7c9;--muted:#bfae84;--acc:#d4af37;--acc2:#1f7a5c;--opt:#202020;--btn:#d4af37;--btnInk:#0f0f0f;--t1:#d4af37;--t2:#1f7a5c;--t3:#8c6d2f;--t4:#3a3a3a;--r:0;--fd:'Cormorant SC';--fb:'Jost';--fh:'Cormorant SC'}
+.th-deco .card{border:1px solid #d4af37;outline:1px solid rgba(212,175,55,.4);outline-offset:4px}
+.th-deco .hud{border-bottom:1px solid #d4af37}
+.th-deco .opt{border:1px solid rgba(212,175,55,.45)}
+.th-deco .logo{color:#d4af37;font-weight:700;letter-spacing:.18em;font-size:26px}
+.th-deco .ttl{font-weight:700;letter-spacing:.06em}
+.shot.th-deco{background-image:repeating-conic-gradient(from 0deg at 50% 110%,rgba(212,175,55,.08) 0 6deg,transparent 6deg 12deg)}
+.th-deco .tabs span:nth-child(2){color:#f3e7c9}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <div class="wrap">
- <header><div class="eb">Başkan Sensin · arayüz dili</div><h1>10 arayüz, aynı kâğıt dünya</h1>
+ <header><div class="eb">Başkan Sensin · arayüz dili</div><h1>20 arayüz, aynı kâğıt dünya</h1>
  <p>3D kâğıt diorama aynı kalıyor; değişen menüler, yazı tipleri, renkler ve kartların biçimi. Her örnek oyundaki gerçek bir ekranı gösteriyor: HUD, aşama sekmeleri, logo, Flow görselli olay kartı, seçenekler ve buton. Beğendiklerini seç, listeyi kopyalayıp bana yapıştır. İki temayı karıştırabiliriz de (örneğin birinin yazısı, diğerinin renkleri).</p></header>
  <div class="bar"><b>Seçimlerin:</b><span id="picks">Henüz seçim yok.</span><button class="primary" id="copy">Seçimleri kopyala</button></div>
  <div class="grid"><article class="tile" data-id="kagit"><div class="shot th-kagit"><div class="phone">
@@ -171,7 +237,87 @@ button:focus-visible{outline:2px solid #b5532f;outline-offset:2px}
  <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
  </div></div>
  <div class="meta"><div class="mh"><div><span class="num">10</span><h2>Sade Atölye</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Az ama öz: kırık beyaz, adaçayı yeşili ve kiremit. Kâğıt dokusu yalnızca kartlarda; en okunaklı ve en "mağaza oyunu" gibi duran seçenek.</p>
- <div class="row"><div class="sw"><i style="background:#ecebe4"></i><i style="background:#ffffff"></i><i style="background:#22261f"></i><i style="background:#b5532f"></i><i style="background:#5f7d5b"></i><i style="background:#22261f"></i></div><div class="fn"><b>DM Serif Display</b> başlık · <b>DM Sans</b> metin</div></div></div></article></div>
+ <div class="row"><div class="sw"><i style="background:#ecebe4"></i><i style="background:#ffffff"></i><i style="background:#22261f"></i><i style="background:#b5532f"></i><i style="background:#5f7d5b"></i><i style="background:#22261f"></i></div><div class="fn"><b>DM Serif Display</b> başlık · <b>DM Sans</b> metin</div></div></div></article><article class="tile" data-id="piksel"><div class="shot th-piksel"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">11</span><h2>Retro Oyun Salonu</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>8-bit strateji oyunu arayüzü: piksel yazı, koyu mor zemin, neon pembe ve yeşil. Nostaljik ve oyunsu.</p>
+ <div class="row"><div class="sw"><i style="background:#1a1033"></i><i style="background:#2a1b52"></i><i style="background:#f6f0ff"></i><i style="background:#ff4fd8"></i><i style="background:#4dff9a"></i><i style="background:#4dff9a"></i></div><div class="fn"><b>Pixelify Sans</b> başlık · <b>VT323</b> metin</div></div></div></article><article class="tile" data-id="ahsap"><div class="shot th-ahsap"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">12</span><h2>Ahşap Tabela</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Köy kahvesi ve kamp tabelası: ahşap levhalar, oyma harfler, orman yeşili ve krem. Sıcak ve topraksı.</p>
+ <div class="row"><div class="sw"><i style="background:#3f5a3c"></i><i style="background:#f2e6cc"></i><i style="background:#3a2414"></i><i style="background:#b5462b"></i><i style="background:#d9a441"></i><i style="background:#8a5a32"></i></div><div class="fn"><b>Rye</b> başlık · <b>Bitter</b> metin</div></div></div></article><article class="tile" data-id="bauhaus"><div class="shot th-bauhaus"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">13</span><h2>Bauhaus</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Geometrik okul: kırmızı daire, sarı üçgen, mavi kare. Temiz ızgara, kalın sans-serif.</p>
+ <div class="row"><div class="sw"><i style="background:#f1ece1"></i><i style="background:#ffffff"></i><i style="background:#151515"></i><i style="background:#d7263d"></i><i style="background:#1b4ab0"></i><i style="background:#1b4ab0"></i></div><div class="fn"><b>Unbounded</b> başlık · <b>Work Sans</b> metin</div></div></div></article><article class="tile" data-id="cizgi"><div class="shot th-cizgi"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">14</span><h2>Çizgi Roman</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Konuşma balonları, yarım ton noktalar ve "POF!" enerjisi. En gürültülü ve en komik seçenek.</p>
+ <div class="row"><div class="sw"><i style="background:#ffd93d"></i><i style="background:#ffffff"></i><i style="background:#111"></i><i style="background:#e63946"></i><i style="background:#1d70c4"></i><i style="background:#e63946"></i></div><div class="fn"><b>Bangers</b> başlık · <b>Lexend</b> metin</div></div></div></article><article class="tile" data-id="neon"><div class="shot th-neon"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">15</span><h2>Neon Cam</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Gece şehri: koyu degrade zemin, buzlu cam paneller, camgöbeği ve macenta parıltı. Fütüristik.</p>
+ <div class="row"><div class="sw"><i style="background:#0b0f2a"></i><i style="background:rgba(255,255,255,.08)"></i><i style="background:#eaf6ff"></i><i style="background:#00e5ff"></i><i style="background:#ff3df2"></i><i style="background:#00e5ff"></i></div><div class="fn"><b>Exo 2</b> başlık</div></div></div></article><article class="tile" data-id="kilim"><div class="shot th-kilim"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">16</span><h2>Kilim</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Anadolu dokumasından desenler: zikzak kenarlar, kök boya kırmızısı, çivit ve safran. Anadolu için ikinci aday.</p>
+ <div class="row"><div class="sw"><i style="background:#7a1f1f"></i><i style="background:#f7eddc"></i><i style="background:#2a1a3a"></i><i style="background:#b3261e"></i><i style="background:#e0a526"></i><i style="background:#26408b"></i></div><div class="fn"><b>Josefin Sans</b> başlık · <b>Mulish</b> metin</div></div></div></article><article class="tile" data-id="mavikopya"><div class="shot th-mavikopya"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">17</span><h2>Mavi Kopya Ofis</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Teknik çizim masası: mavi ızgara, beyaz çizgiler, ölçü etiketleri. Devleti bir mühendislik projesi gibi yönet.</p>
+ <div class="row"><div class="sw"><i style="background:#123f7a"></i><i style="background:#0e3266"></i><i style="background:#e6f1ff"></i><i style="background:#ffb347"></i><i style="background:#e6f1ff"></i><i style="background:#ffb347"></i></div><div class="fn"><b>Space Mono</b> başlık · <b>IBM Plex Sans</b> metin</div></div></div></article><article class="tile" data-id="suluboya"><div class="shot th-suluboya"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">18</span><h2>Sulu Boya Sabahı</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Kâğıda dökülmüş yumuşak boya lekeleri: şeftali, lavanta, nane. Huzurlu, şiirsel ve hafif.</p>
+ <div class="row"><div class="sw"><i style="background:#fbf6f0"></i><i style="background:rgba(255,255,255,.75)"></i><i style="background:#3e3550"></i><i style="background:#e07a5f"></i><i style="background:#81b29a"></i><i style="background:#e07a5f"></i></div><div class="fn"><b>Young Serif</b> başlık · <b>Karla</b> metin</div></div></div></article><article class="tile" data-id="brutal"><div class="shot th-brutal"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">19</span><h2>Brütalist Belge</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Ham ve keskin: gri zemin, kalın siyah çerçeveler, monospace, büyük harfler. Süs yok, sadece bilgi.</p>
+ <div class="row"><div class="sw"><i style="background:#d4d4d4"></i><i style="background:#ffffff"></i><i style="background:#000"></i><i style="background:#0000ee"></i><i style="background:#000"></i><i style="background:#000"></i></div><div class="fn"><b>JetBrains Mono</b> başlık · <b>Inter Tight</b> metin</div></div></div></article><article class="tile" data-id="deco"><div class="shot th-deco"><div class="phone">
+ <div class="hud"><div class="cn">Halk Simonya Cumhuriyeti<small>1. Dönem · Tur 2/6</small></div><div class="st"><span><b>9</b>Hazine</span><span><b>%61</b>Halk</span><span><b>3</b>Yumuşak</span><span><b>2</b>Sert</span></div></div>
+ <div class="tabs"><span style="background:var(--t1)">Olay</span><span style="background:var(--t2)">Bütçe</span><span style="background:var(--t3)">Diplomasi</span><span style="background:var(--t4)">Sonuç</span></div>
+ <div class="logo">BAŞKAN SENSİN</div>
+ <div class="card"><div class="bn"></div><div class="kind">Bugünün gündemi</div><div class="ttl">Sınır Kedisi</div><p>Komşudan gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.</p>
+ <div class="opt">Vatandaşlık ver <em>❤️▲ 🕊️▲</em></div><div class="opt">Kediyi iade et <em>🌍▲</em></div><div class="btn">Devam</div><div class="note">Not: kedi Meclis'te uyumayı seviyor.</div></div>
+ </div></div>
+ <div class="meta"><div class="mh"><div><span class="num">20</span><h2>Art Deco Gala</h2></div><button class="fav" aria-pressed="false">☆ Seç</button></div><p>Siyah, şampanya altını ve zümrüt; yelpaze motifleri ve ince çizgiler. Seçim gecesi bir gala gibi.</p>
+ <div class="row"><div class="sw"><i style="background:#0f0f0f"></i><i style="background:#171717"></i><i style="background:#f3e7c9"></i><i style="background:#d4af37"></i><i style="background:#1f7a5c"></i><i style="background:#d4af37"></i></div><div class="fn"><b>Cormorant SC</b> başlık · <b>Jost</b> metin</div></div></div></article></div>
 </div>
 <script>
 const KEY='bs-ui-picks';let picks=[];try{picks=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
