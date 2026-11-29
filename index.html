@@ -414,6 +414,15 @@ body.an .ov.title .lnk{color:#e0c068}
 body.an .elec h2{color:#e0c068;text-shadow:0 3px 0 #0e1a33;font-weight:900} body.an .vnum,body.an .vrow span:last-child{color:#fbf5e4}
 body.an .ov.elec .ovtop{color:#c9a13b} body.an .legend{color:#fbf5e4}
 body.an .book .cover{background:#0e1a33;border:2px solid #c9a13b} body.an .book .cover h2{color:#e0c068;text-shadow:none}
+/* Transitions */
+.sheetw.out{animation:sheetFold .23s ease-in forwards}
+@keyframes sheetFold{to{transform:perspective(900px) rotateX(75deg) translateY(50px);opacity:0}}
+.sheetw.flipout,.sheetw.flipin{transform-origin:50% 50%}
+.sheetw.flipout{animation:sheetFlipOut .19s ease-in forwards}
+@keyframes sheetFlipOut{to{transform:perspective(1000px) rotateY(88deg) scale(.96)}}
+.sheetw.flipin{animation:sheetFlipIn .45s var(--pop)}
+@keyframes sheetFlipIn{from{transform:perspective(1000px) rotateY(-88deg) scale(.96)}}
+.flychip{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 6px 14px rgba(59,47,74,.3);text-align:center}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
 .shake{animation:hshake .5s}
 @keyframes hshake{20%{transform:translateX(-8px) rotate(-1.5deg)}40%{transform:translateX(7px) rotate(1.2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -1019,7 +1028,7 @@ const World = (() => {
     W.sun = new THREE.DirectionalLight(0xfff0d8, .8); W.sun.position.set(-10, 22, 15); W.sun.castShadow = true;
     Object.assign(W.sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); W.sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); W.sun.shadow.bias = -.0005; W.sun.shadow.normalBias = .02; S.add(W.sun);
     W.win = new THREE.MeshPhongMaterial({ color: 0x4a3c52, emissive: 0x000000, map: TEX, shininess: 0 });
-    buildSea(); buildBackdrop(); buildHome(); buildBuildings(); buildHouses(); buildTrees(); buildCrowd(); buildCars(); initParticles();
+    buildSea(); buildBackdrop(); buildHome(); buildBuildings(); buildHouses(); buildTrees(); buildCrowd(); buildCars(); buildBirds(); buildWalkers(); initParticles();
     resize(); addEventListener('resize', resize); bindPointer(); fold(); requestAnimationFrame(loop);
   }
   function buildSea() {
@@ -1113,6 +1122,7 @@ const World = (() => {
     const items = []; let tries = 0;
     while (items.length < 80 && tries < 4000) { tries++; const rim = vr() < .7, r = rim ? 7.0 + vr() * 1.4 : 4.5 + vr() * 3, a = vr() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; if (nearBuilding(x, z, 1.6) || items.some(h => Math.hypot(h.x - x, h.z - z) < .45) || W.houses.items.slice(0, 60).some(h => Math.hypot(h.x - x, h.z - z) < .5)) continue; items.push({ x, z, s: .75 + vr() * .6, ry: (vr() - .5) * .6, cols: [greens[items.length % 4]], d: .7 }); }
     shuffle(vr, items); W.trees = popSet([{ geo: exGeo(pine, .07), mat: PM(0xffffff) }], items);
+    W.trees.live = (it, i, time) => { it.rz = REDUCED ? 0 : Math.sin(time * 1.3 + it.x * .6 + it.z * .4) * .05; return 0; };
   }
   function buildCrowd() {
     const body = new THREE.Shape(); body.moveTo(-.11, 0); body.lineTo(.11, 0); body.lineTo(.07, .25); body.absarc(0, .33, .08, -.9, Math.PI + .9, false); body.lineTo(-.07, .25); body.closePath();
@@ -1131,6 +1141,15 @@ const World = (() => {
     const body = polyS([[-.32, .05], [.32, .05], [.34, .18], [.16, .2], [.08, .32], [-.16, .32], [-.24, .2], [-.34, .18]]);
     [PAL.coral, PAL.mustard, PAL.sea[2], PAL.cream, PAL.leaf, PAL.lilac].forEach((c, i) => { const g = new THREE.Group(); card(body, c, g, 0, 0, 0, .06); [-.18, .18].forEach(x => card(circleS(.07, x, .06), PAL.plum, g, 0, 0, .04, .04)); g.visible = false; S.add(g); W.cars.push({ g, a: i / 6 * Math.PI * 2, dir: i % 2 ? 1 : -1, r: i % 2 ? 3.5 : 3.95 }); });
     W.carSpeed = .35;
+  }
+  function buildBirds() {
+    W.birds = []; const wing = polyS([[-.5, 0], [0, -.12], [.5, 0], [.15, .1], [0, .02], [-.15, .1]]);
+    for (let i = 0; i < 6; i++) { const g = new THREE.Group(); const m = card(wing, i % 2 ? PAL.cream : 0xffffff, g, 0, 0, 0, .03, { cast: false }); g.scale.setScalar(1.2 + vr() * .4); g.visible = false; S.add(g); W.birds.push({ g, m, a: vr() * 6.28, r: 9 + vr() * 6, h: 6.5 + vr() * 3, sp: (.18 + vr() * .12) * (i % 3 ? 1 : -1), ph: vr() * 6 }); }
+  }
+  function buildWalkers() {
+    W.walk = []; W.walkN = 5; const body = new THREE.Shape(); body.moveTo(-.11, 0); body.lineTo(.11, 0); body.lineTo(.07, .25); body.absarc(0, .33, .08, -.9, Math.PI + .9, false); body.lineTo(-.07, .25); body.closePath();
+    const cols = [PAL.coral, PAL.sea[2], PAL.mustard, PAL.leaf, PAL.lilac, PAL.rose, 0x6a5a78, PAL.cream, PAL.tomato];
+    for (let i = 0; i < 9; i++) { const g = new THREE.Group(); card(body, cols[i], g, 0, 0, 0, .05); g.scale.setScalar(1.15); g.visible = false; S.add(g); W.walk.push({ g, a: vr() * 6.28, r: i % 2 ? 3.2 : 4.3, dir: i % 2 ? 1 : -1, sp: .07 + vr() * .06, ph: vr() * 6 }); }
   }
   function setRivals(rivals) {
     (W.rivalG || []).forEach(o => { S.remove(o.g); const k = pops.findIndex(p => p.o === o.castle); if (k >= 0) pops.splice(k, 1); }); W.rivalG = [];
@@ -1154,12 +1173,12 @@ const World = (() => {
   // ---------- pop-up book choreography ----------
   function fold() {
     pops.forEach(p => p.o.rotation.x = -Math.PI / 2 * .97); [W.houses, W.trees, W.crowd].forEach(s => s && s.setCount(0, 0, true)); W.crowdMode = 'none';
-    W.cars.forEach(c => c.g.visible = false); labels.forEach(l => l.el.classList.add('hide')); W.folded = true;
+    W.cars.forEach(c => c.g.visible = false); W.birds.forEach(b => b.g.visible = false); W.walk.forEach(w => w.g.visible = false); labels.forEach(l => l.el.classList.add('hide')); W.folded = true;
   }
   function unfold() {
     W.folded = false; const list = pops.slice().sort((a, b) => a.d - b.d);
     list.forEach((p, i) => { const o = p.o; o.rotation.x = -Math.PI / 2 * .97; Tw.add(.1 + i * .075, () => { }).then(() => { if (i % 2 === 0) Sound.play('fwip'); return Tw.add(.8, k => { o.rotation.x = -(1 - spring(k)) * Math.PI / 2 * .97; }); }); });
-    setTimeout(() => { W.cars.forEach(c => c.g.visible = true); labels.forEach(l => l.el.classList.remove('hide')); if (lastG) sync(lastG); }, 650);
+    setTimeout(() => { W.cars.forEach(c => c.g.visible = true); W.birds.forEach(b => b.g.visible = true); labels.forEach(l => l.el.classList.remove('hide')); if (lastG) sync(lastG); }, 650);
   }
   function setCountry(G) { lastG = G; W.flag.material.color.setHex(G.country.color);
     if (G.land === 'anadolu') { if (!W.tulip) { const c = document.createElement('canvas'); c.width = 160; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#d62828'; x.fillRect(0, 0, 160, 96); x.fillStyle = '#fff6e6'; x.save(); x.translate(80, 52); x.beginPath(); x.moveTo(-16, -4); x.quadraticCurveTo(-20, -30, -10, -34); x.lineTo(-5, -18); x.lineTo(0, -38); x.lineTo(5, -18); x.lineTo(10, -34); x.quadraticCurveTo(20, -30, 16, -4); x.quadraticCurveTo(0, 8, -16, -4); x.fill(); x.fillRect(-2, 2, 4, 26); x.beginPath(); x.ellipse(-9, 18, 9, 3.5, -.6, 0, 7); x.ellipse(9, 22, 9, 3.5, .6, 0, 7); x.fill(); x.restore(); W.tulip = new THREE.CanvasTexture(c); }
@@ -1270,7 +1289,7 @@ const World = (() => {
     lastG = G; if (W.folded) return; const v = G.v;
     W.houses.setCount(clamp(Math.round(14 + v.econ * .9), 6, W.houses.items.length));
     W.trees.setCount(clamp(Math.round(18 + v.health * .55), 10, W.trees.items.length));
-    W.carSpeed = .12 + v.econ / 150; W.smoky = v.unrest > 50; W.unrest = v.unrest;
+    W.carSpeed = .12 + v.econ / 150; W.smoky = v.unrest > 50; W.unrest = v.unrest; W.walkN = clamp(Math.round(3 + G.appr / 12), 3, 9);
     setCrowd(G.appr < 35 || v.unrest > 60 ? 'protest' : G.appr > 68 ? 'party' : 'none');
     W.mood = clamp((v.stab * .5 + G.appr * .5 - 20) / 55, 0, 1);
     const lv = { eko: v.econ, sav: v.mil, dis: v.rep, egi: v.tech, sag: v.health, ist: v.intel };
@@ -1354,6 +1373,9 @@ const World = (() => {
     W.sea.forEach(m => { m.position.y = m.userData.y0 + Math.sin(t * 1.1 + m.userData.ph) * .05; m.rotation.z = Math.sin(t * .25 + m.userData.ph) * .02; });
     for (const bt of W.boats) { bt.a += dt * bt.sp; bt.g.position.set(Math.cos(bt.a) * bt.r, Math.sin(t * 2 + bt.a) * .1 - .05, Math.sin(bt.a) * bt.r); bt.g.rotation.z = Math.sin(t * 1.7 + bt.a) * .1; }
     for (const c of W.cars) { c.a += dt * W.carSpeed * c.dir / c.r * 3; c.g.position.set(Math.cos(c.a) * c.r, GROUND + .06 + Math.abs(Math.sin(t * 9 + c.a * 5)) * .03, Math.sin(c.a) * c.r); c.g.scale.x = -Math.sin(c.a) * c.dir < 0 ? -1 : 1; }
+    for (const b of W.birds) { b.a += dt * b.sp; b.g.position.set(Math.cos(b.a) * b.r, b.h + Math.sin(t * 1.5 + b.ph) * .4, Math.sin(b.a) * b.r); b.m.scale.y = .35 + Math.abs(Math.sin(t * 9 + b.ph)) * .9; b.g.rotation.z = Math.sin(t * 2 + b.ph) * .15; b.g.scale.x = Math.abs(b.g.scale.x) * (Math.sin(b.a) * b.sp > 0 ? -1 : 1); }
+    W.walk.forEach((w, i) => { w.g.visible = !W.folded && i < W.walkN; if (!w.g.visible) return; w.a += dt * w.sp * w.dir; w.g.position.set(Math.cos(w.a) * w.r, GROUND + .06 + Math.abs(Math.sin(t * 8 + w.ph)) * .06, Math.sin(w.a) * w.r); w.g.scale.x = 1.15 * (-Math.sin(w.a) * w.dir < 0 ? -1 : 1); });
+    if (!W.folded && !REDUCED) { W.puff = (W.puff || 0) + dt; if (W.puff > .8) { W.puff = 0; const vis = W.houses.items.filter(h => h.v > .9); const h = vis[Math.floor(Math.random() * vis.length)]; if (h) emit({ n: 2, colors: [0xffffff, PAL.cream], x: h.x + .12 * h.s, y: GROUND + .85 * h.s, z: h.z, speed: .35, spread: .3, g: .8, life: 1.9, size: .7, drag: .6, grow: 1.6 }); } }
     for (const c of W.clouds) { c.g.position.x = c.x0 + Math.sin(t * .1 + c.ph) * 4; c.g.position.y += Math.sin(t * .8 + c.ph) * .002; }
     if (W.sunDisc) W.sunDisc.rotation.z = t * .05;
     if (W.coin) W.coin.rotation.y += dt * 2;
@@ -1448,10 +1470,27 @@ const Game = (() => {
   // ---- small UI helpers ----
   const UC = { card: 'var(--mustard)', budget: 'var(--leaf)', duel: 'var(--rose)', result: 'var(--sea)' };
   const UCK = { chain: 'var(--lilac)', rival: 'var(--rose)', event: 'var(--mustard)', news: 'var(--sea)', coup: 'var(--tomato)', agenda: 'var(--lilac)', proposal: 'var(--leaf)' };
+  let nextAnim = '';
+  function sheetOut(kind = 'out') { const w = el.panel.querySelector('.sheetw'); if (!w || REDUCED) return Promise.resolve(); w.classList.add(kind); return wait(kind === 'flipout' ? 190 : 230); }
+  const STATBOX = { cash: 'sCash', appr: 'sAppr', soft: 'sSoft', hard: 'sHard' };
+  function flyChips(root) {
+    if (REDUCED || !root) return;
+    root.querySelectorAll('.chip[data-k]').forEach((c, i) => {
+      const id = STATBOX[c.dataset.k]; if (!id) return; const a = c.getBoundingClientRect(), bx = $('#' + id).getBoundingClientRect(); if (!a.width) return;
+      const g = c.cloneNode(true); g.classList.add('flychip'); Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px' }); document.body.appendChild(g);
+      const dx = bx.left + bx.width / 2 - (a.left + a.width / 2), dy = bx.top + bx.height / 2 - (a.top + a.height / 2);
+      g.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .45}px,${dy * .5 - 70}px) scale(1.2)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .15 }], { duration: 700, delay: 300 + i * 110, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'both' })
+        .finished.then(() => { g.remove(); const box = $('#' + id); box.classList.remove('up', 'down'); void box.offsetWidth; box.classList.add(c.classList.contains('down') ? 'down' : 'up'); Sound.play('tick'); }, () => g.remove());
+    });
+  }
+  function flyCoin(a, b) {
+    const c = document.createElement('div'); c.className = 'dragcoin'; document.body.appendChild(c); const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 110;
+    return c.animate([{ transform: `translate(${a.x}px,${a.y}px) rotate(0deg) scale(1)` }, { transform: `translate(${mx}px,${my}px) rotate(220deg) scale(1.25)`, offset: .5 }, { transform: `translate(${b.x}px,${b.y}px) rotate(430deg) scale(.45)` }], { duration: 480, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished.then(() => c.remove(), () => c.remove());
+  }
   function sheet(html, cls = '', keep = false, uc) {
     const cur = el.panel.firstElementChild;
     if (keep && cur && cur.dataset.kind === cls) { const sh = cur.querySelector('.sheet'); sh.innerHTML = html; return sh; }
-    el.panel.innerHTML = `<div class="sheetw" data-kind="${cls}" style="--uc:${uc || UC[cls] || 'var(--mustard)'}"><div class="under"></div><div class="sheet ${cls}">${html}</div></div>`; return el.panel.querySelector('.sheet');
+    const na = nextAnim; nextAnim = ''; el.panel.innerHTML = `<div class="sheetw${na ? ' ' + na : ''}" data-kind="${cls}" style="--uc:${uc || UC[cls] || 'var(--mustard)'}"><div class="under"></div><div class="sheet ${cls}">${html}</div></div>`; return el.panel.querySelector('.sheet');
   }
   const hidePanel = () => { el.panel.innerHTML = ''; };
   let toastT; function toast(msg, ms = 2600) { el.toast.textContent = msg; el.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.toast.classList.remove('on'), ms); }
@@ -1460,7 +1499,7 @@ const Game = (() => {
   function setPhase(i) { curPhase = i; [...el.phase.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); }); el.coach.hidden = true; if (G) coach(i); }
   function chips(d) {
     if (!d) return ''; const out = [];
-    for (const k in LBL) { const v = d[k]; if (!v || Math.abs(v) < .5) continue; const [n, vis, inv] = LBL[k]; const good = inv ? v < 0 : v > 0; out.push(`<span class="chip ${good ? 'up' : 'down'}">${n} ${vis ? (v > 0 ? '+' : '') + Math.round(v) : (v > 0 ? '▲' : '▼').repeat(Math.abs(v) >= 6 ? 2 : 1)}</span>`); }
+    for (const k in LBL) { const v = d[k]; if (!v || Math.abs(v) < .5) continue; const [n, vis, inv] = LBL[k]; const good = inv ? v < 0 : v > 0; out.push(`<span class="chip ${good ? 'up' : 'down'}" data-k="${k}">${n} ${vis ? (v > 0 ? '+' : '') + Math.round(v) : (v > 0 ? '▲' : '▼').repeat(Math.abs(v) >= 6 ? 2 : 1)}</span>`); }
     return out.length ? `<div class="chips">${out.join('')}</div>` : '';
   }
   function react(d, delay = 0) {
@@ -1478,7 +1517,12 @@ const Game = (() => {
     }
     const big = (d.appr || 0) <= -6 || (d.econ || 0) <= -6; if (big) { hudShake(); flash('#ff3b3b', .25); }
   }
-  function setStat(id, val, fmt) { const box = $('#' + id), b = box.querySelector('b'), old = b.dataset.v; b.textContent = fmt ? fmt(val) : val; if (old !== undefined && +old !== val) { box.classList.remove('up', 'down'); void box.offsetWidth; box.classList.add(val > +old ? 'up' : 'down'); } b.dataset.v = val; }
+  function setStat(id, val, fmt) {
+    const box = $('#' + id), b = box.querySelector('b'), old = b.dataset.v, f = fmt || (x => x); b.dataset.v = val;
+    if (old === undefined || +old === val || REDUCED) { b.textContent = f(val); return; }
+    const o = +old; box.classList.remove('up', 'down'); void box.offsetWidth; box.classList.add(val > o ? 'up' : 'down');
+    const tok = (b._tok = (b._tok || 0) + 1); Tw.add(.75, t => { if (b._tok === tok) b.textContent = f(Math.round(o + (val - o) * t)); }, ease.out);
+  }
   function renderHUD() {
     if (!G) return; const T = Sim.TERM_LEN, inTerm = Math.max(1, ((G.t - 1) % T) + 1);
     $('#hCountry').textContent = G.country.full; $('#hTurn').textContent = `${Math.min(G.term, Sim.MAX_TERMS)}. Dönem · Tur ${inTerm}/${T}`;
@@ -1497,7 +1541,7 @@ const Game = (() => {
     el.ov.hidden = false; const run = loadRun();
     el.ov.innerHTML = `<div class="ov title">
       <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 2.1 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
+      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 2.2 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
       <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>
@@ -1551,8 +1595,8 @@ const Game = (() => {
 
   async function eventPhase(cards) { setPhase(0); World.frame('event'); for (const c of cards) { if (G.over) return; await showCard(c); } }
   function showCard(c) {
-    return new Promise(res => {
-      Sound.play('card');
+    return new Promise(async res => {
+      await sheetOut(); Sound.play('card');
       const kl = c.kind === 'chain' ? `📖 ${c.chainName} · bölüm ${c.step}/3` : { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
       const cls = { chain: 'Devam Eden', event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;
@@ -1568,16 +1612,17 @@ const Game = (() => {
         if (r.good === true) Sound.play('good'); else if (r.good === false) Sound.play('bad');
         if (c.kind === 'coup') Sound.setMood('calm');
         const lbl = r.good === true ? 'Şans yüzüne güldü' : r.good === false ? 'Eyvah' : 'Karar verildi';
+        await sheetOut('flipout'); nextAnim = 'flipin'; Sound.play('flip');
         const s2 = sheet(`<div class="card">${evr}<div class="kind">${lbl}</div><p class="res">${esc(r.msg || 'Karar uygulandı. Sonuçlarını zamanla göreceğiz.')}</p>${chips(r.delta)}${r.pending ? '<p class="hint">Bu kararın gecikmeli bir etkisi olabilir…</p>' : ''}<button class="btn wide" id="cont">${G.over ? 'Tarih Kitabını Aç' : 'Devam'}</button></div>`, 'card', false, UCK[c.kind]);
-        $('#cont', s2).onclick = () => { Sound.play('click'); res(); };
+        flyChips(s2); $('#cont', s2).onclick = () => { Sound.play('click'); res(); };
       });
     });
   }
 
   let budgetDone = null;
   function budgetPhase() {
-    return new Promise(res => {
-      setPhase(1); budgetDone = res; World.frame('budget'); renderBudget(false);
+    return new Promise(async res => {
+      setPhase(1); await sheetOut(); budgetDone = res; World.frame('budget'); renderBudget(false);
       World.onTap = k => { if (k !== 'palace') alloc(k, 1); };
     });
   }
@@ -1588,17 +1633,18 @@ const Game = (() => {
       <p class="hint">Jetonu binaya sürükle ya da dosyaya dokun. Bakanın çay bardağı boşalırsa küser: sızdırır, istifa eder… ya da darbe yapar.</p>
       <div class="mgrid">${Sim.MIN.map(m => { const M = G.min[m.k], a = G.alloc[m.k], ok = a >= M.demand; return `<button class="mchip ${ok ? 'ok' : ''}" data-k="${m.k}" style="--mc:${MC[m.k]}" aria-label="${m.name} bakanlığına pul ver"><span class="mi">${m.icon}</span><span class="mn">${m.name}</span><span class="mm">${portrait(M, m.k, 20)}${esc(M.name.split(' ').slice(-1)[0])} · ${ok ? 'memnun' : 'istek ' + M.demand}</span><span class="teaRow">${tea(M.loy)}sadakat ${Math.round(M.loy)}</span><span class="mc ${a ? '' : 'z'}">${a}</span>${a ? `<span class="minus" data-k="${m.k}" aria-label="Azalt">−</span>` : ''}</button>`; }).join('')}</div>
       <button class="btn wide" id="bOk">Bütçeyi Onayla${left ? ` <small>· ${left} jeton hazineye</small>` : ''}</button>`, 'budget', keep);
-    s.querySelectorAll('.mchip').forEach(b => b.onclick = e => { const m = e.target.closest('.minus'); if (m) alloc(m.dataset.k, -1); else alloc(b.dataset.k, 1); });
+    s.querySelectorAll('.mchip').forEach(b => b.onclick = e => { const m = e.target.closest('.minus'); if (m) alloc(m.dataset.k, -1); else { const r = b.getBoundingClientRect(); alloc(b.dataset.k, 1, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); } });
     $('#bOk', s).onclick = () => { if (REC) REC.a = { ...G.alloc }; buzz(12); Sound.play('stamp'); World.onTap = null; World.highlight(null); const r = budgetDone; budgetDone = null; r && r(); };
     bindPile();
   }
-  function alloc(k, d) {
+  function alloc(k, d, from) {
     if (!budgetDone) return;
     const left = G.tokens - Sim.sumA(G.alloc);
     if (d > 0 && left <= 0) { Sound.play('bad'); toast('Jeton kalmadı! Kasada ne varsa bu kadar.'); return; }
     if (d < 0 && G.alloc[k] <= 0) return;
-    G.alloc[k] += d; World.setCoins(k, G.alloc[k]); if (d > 0) buzz(8); Sound.play(d > 0 ? 'coin' : 'click');
-    if (d > 0) { World.pulse(k); World.fx('coinsSmall', k); const M = G.min[k]; if (G.alloc[k] === M.demand) World.floatAt(k, `${M.face} memnun`, 'gold'); }
+    G.alloc[k] += d; const n = G.alloc[k]; if (d > 0) buzz(8); Sound.play(d > 0 ? 'coin' : 'click');
+    const land = () => { World.setCoins(k, n); if (d > 0) { Sound.play('drop'); World.pulse(k); World.fx('coinsSmall', k); const M = G.min[k]; if (n === M.demand) World.floatAt(k, `${M.face} memnun`, 'gold'); } };
+    if (d > 0 && !REDUCED) { let a = from; if (!a) { const pl = $('#pile'); if (pl) { const r = pl.getBoundingClientRect(); a = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } } if (a) flyCoin(a, World.screenPos(k)).then(land); else land(); } else land();
     renderBudget();
   }
   function bindPile() {
@@ -1611,15 +1657,15 @@ const Game = (() => {
       pile.onpointermove = mv;
       pile.onpointerup = pile.onpointercancel = () => {
         pile.onpointermove = pile.onpointerup = pile.onpointercancel = null; World.highlight(null);
-        if (cur) { const k = cur, sp = World.screenPos(k); gh.style.transition = 'transform .22s ease-in'; gh.style.transform = `translate(${sp.x}px,${sp.y}px) scale(.45)`; setTimeout(() => { gh.remove(); Sound.play('drop'); alloc(k, 1); }, 220); }
+        if (cur) { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(gh.style.transform); gh.remove(); alloc(cur, 1, m ? { x: +m[1], y: +m[2] } : null); }
         else { gh.style.transition = 'opacity .2s'; gh.style.opacity = 0; setTimeout(() => gh.remove(), 200); }
       };
     };
   }
 
   function duelPhase() {
-    return new Promise(res => {
-      setPhase(2); Sound.setMood('tense'); const D = Sim.duelView(G), R = G.rivals[D.ri]; World.focusRival(D.ri);
+    return new Promise(async res => {
+      setPhase(2); await sheetOut(); Sound.setMood('tense'); const D = Sim.duelView(G), R = G.rivals[D.ri]; World.focusRival(D.ri);
       const rel = R.rel > 20 ? 'dostane' : R.rel < -20 ? 'gergin' : 'mesafeli';
       const s = sheet(`<div class="kind">Diplomasi Düellosu · tek hamle</div>
         <div class="rival">${RIVAL_ART[R.id] ? `<img class="rimg" id="rimg" src="${RIVAL_ART[R.id]}" alt="${esc(R.leader)}" width="72" height="72">` : `<span class="rf" style="background:${R.css}">${R.face}</span>`}<div><h3>${esc(R.name)}</h3><small>${esc(R.leader)} · ilişkiler ${rel}</small></div></div>
@@ -1647,9 +1693,9 @@ const Game = (() => {
   async function resultPhase(rep) {
     if (rep.mission) { rep.notes.unshift(rep.mission.ok ? `🎯 Dönem hedefi tamam: ${rep.mission.t} (Halk +4)` : `🎯 Dönem hedefi kaçtı: ${rep.mission.t}`); if (rep.mission.ok) setTimeout(() => World.fx('confetti', 'palace'), 600); }
     setPhase(3); Sound.setMood('calm'); World.frame('result'); World.setEvening(true); World.clearCoins(); World.sync(G); renderHUD(); react(rep.delta, 500); Sound.play('page');
-    const btn = rep.election ? 'Seçim Gecesi →' : G.over ? 'Tarih Kitabını Aç' : 'Sonraki Tur →';
+    await sheetOut(); const btn = rep.election ? 'Seçim Gecesi →' : G.over ? 'Tarih Kitabını Aç' : 'Sonraki Tur →';
     const s = sheet(`<div class="news"><div class="mast"><span>${esc(G.country.core)} Postası</span><span>Tur ${G.t} · Fiyatı 1 simit</span></div><h2>${esc(rep.headline)}</h2><div class="subs">${rep.subs.map(x => `<p>— ${esc(x)}</p>`).join('')}</div>${chips(rep.delta)}${rep.notes.length ? `<ul class="notes">${rep.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div><button class="btn wide" id="bNext">${btn}</button>`, 'result');
-    await new Promise(r => $('#bNext', s).onclick = () => { Sound.play('click'); r(); });
+    flyChips(s); await new Promise(r => $('#bNext', s).onclick = () => { Sound.play('click'); r(); });
     if (rep.election) await electionNight(rep.election);
   }
 
