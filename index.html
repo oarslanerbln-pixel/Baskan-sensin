@@ -327,6 +327,30 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!impo
 .seg button.on{background:var(--coral);color:var(--cream)}
 .lnk{background:none;border:0;padding:0;font:inherit;color:var(--coral);cursor:pointer;text-decoration:underline dotted}
 .shareimg{display:block;width:100%;border-radius:8px;margin-top:12px;box-shadow:0 4px 0 rgba(59,47,74,.2);-webkit-touch-callout:default;user-select:auto}
+/* Big picture tour */
+body.cine #panel,body.cine #hud,body.cine #coach{opacity:0;pointer-events:none;transition:opacity .45s}
+#panel,#hud{transition:opacity .45s}
+#cine{position:fixed;inset:0;z-index:27;pointer-events:none}
+#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;height:9vh;background:var(--plum);animation:barIn .6s var(--pop)}
+#cine::before{top:0} #cine::after{bottom:0}
+@keyframes barIn{from{height:0}}
+.cbar{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 2vh);z-index:2;display:flex;justify-content:space-between;align-items:center;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:auto}
+.ctitle{font:22px var(--display);color:var(--cream)} .cbar .lnk{color:var(--mustard);font:600 15px var(--body)}
+.ccap{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 11vh);transform:translateX(-50%);width:min(380px,calc(100vw - 32px))}
+.capc{display:flex;gap:10px;align-items:center;background:var(--grain),var(--cream);padding:10px 14px;border-radius:8px 14px 9px 12px;box-shadow:0 6px 14px rgba(59,47,74,.3);animation:popUp .5s var(--pop)}
+.capc b{display:block;font:18px var(--display)} .capc small{font:500 13px var(--body);color:var(--plum2)}
+.ov.report{--uc:var(--leaf)}
+.ov.report h2{font:26px var(--display);margin:2px 0 10px}
+.rlvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.rlv{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--paper2);border-radius:8px;padding:6px 9px;font:500 13px var(--body);animation:dealIn .45s var(--pop) backwards}
+.rlv b{color:var(--mustard);font-size:13px;letter-spacing:-1px} .rlv b i{font-style:normal;color:var(--paper3)}
+.rlv em{font:13px var(--display);font-style:normal;color:var(--muted);min-width:22px;text-align:right} .rlv em.p{color:var(--leaf)} .rlv em.n{color:var(--tomato)}
+.rsum{display:flex;gap:8px;margin-bottom:10px}.rsum div{flex:1;background:var(--paper2);border-radius:8px;padding:8px 10px;font:500 12px var(--body);color:var(--plum2)} .rsum b{display:block;font:21px var(--display);color:var(--plum)}
+.pbar{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center;font:500 12.5px var(--body);margin:5px 0}
+.pbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar i{height:12px;border-radius:6px;background:var(--paper3);overflow:hidden}.pbar i b{display:block;height:100%;border-radius:6px;animation:grow 1s var(--pop) backwards}
+@keyframes grow{from{width:0!important}}
+.bl .lv{font:11px var(--display);color:var(--coral)}
 /* Story intro */
 #overlay.soft{background:rgba(59,47,74,.12)}
 .ov.intro{--uc:var(--mustard);cursor:pointer}
@@ -359,6 +383,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!impo
   <div class="hrow">
     <div class="cname"><b id="hCountry">—</b><span id="hTurn"></span></div>
     <div class="hbtns">
+      <button id="bBig" aria-label="Büyük resim" title="Büyük resim">🌍</button>
       <button id="bIntel" aria-label="Gizli rapor" title="Gizli rapor">🔍</button>
       <button id="bCab" aria-label="Kabine" title="Kabine">👥</button>
       <button id="bSet" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
@@ -380,6 +405,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!impo
 <div id="modal" hidden></div>
 <div id="toast" role="status"></div>
 <div id="coach" role="note" hidden></div>
+<div id="cine" hidden></div>
 <div id="flash"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -706,6 +732,7 @@ const Sim = (() => {
     clampAll(G);
     if (!canAfford(G, mk)) mk = 'geri';
     const duel = resolveDuel(G, mk);
+    G.rivals.forEach(r => { r.mil = clamp(r.mil + (G.rng() - .42) * 3, 25, 95); });
     const mood = [];
     for (const m of MIN) {
       const M = G.min[m.k]; const df = (A[m.k] || 0) - M.demand;
@@ -1008,7 +1035,7 @@ const World = (() => {
       addLabel('rv' + i, new THREE.Vector3(x, 3.9, z), `${rv.face} ${rv.name}`, true);
     });
   }
-  function addLabel(k, pos, text, rv) { const el = document.createElement('div'); el.className = 'bl' + (rv ? ' rv' : ''); el.innerHTML = `<span>${text}</span><span class="n">0</span>`; $('#labels').appendChild(el); labels.push({ k, pos, el, rv }); }
+  function addLabel(k, pos, text, rv) { const el = document.createElement('div'); el.className = 'bl' + (rv ? ' rv' : ''); el.innerHTML = `<span class="tx">${text}</span>${rv ? '' : '<span class="lv"></span>'}<span class="n">0</span>`; $('#labels').appendChild(el); labels.push({ k, pos, el, rv }); }
 
   // ---------- pop-up book choreography ----------
   function fold() {
@@ -1020,9 +1047,9 @@ const World = (() => {
     list.forEach((p, i) => { const o = p.o; o.rotation.x = -Math.PI / 2 * .97; Tw.add(.1 + i * .075, () => { }).then(() => { if (i % 2 === 0) Sound.play('fwip'); return Tw.add(.8, k => { o.rotation.x = -(1 - spring(k)) * Math.PI / 2 * .97; }); }); });
     setTimeout(() => { W.cars.forEach(c => c.g.visible = true); labels.forEach(l => l.el.classList.remove('hide')); if (lastG) sync(lastG); }, 650);
   }
-  function setCountry(G) { lastG = G; W.flag.material.color.setHex(G.country.color); setRivals(G.rivals); clearCoins(); for (const k in B) { B[k].base = 1; B[k].g.scale.setScalar(1); } fold(); }
+  function setCountry(G) { lastG = G; W.flag.material.color.setHex(G.country.color); setRivals(G.rivals); clearCoins(); for (const k in B) { B[k].base = 1; B[k].lvl = null; B[k].g.scale.setScalar(1); } fold(); }
   const FR = { title: { az: -.42, r: 1.12, ty: 1, pol: 1.2 }, event: { az: .2, r: .82, ty: 2.1, pol: 1.12 }, budget: { az: 0, r: 1, ty: 1.5, pol: 1.02 }, result: { az: -.16, r: 1.04, ty: 1.3, pol: .96 } };
-  function frame(n) { const f = FR[n]; if (!f) return; cam.focus = null; cam.sway = n === 'title' ? 1 : 0; Object.assign(cam.goal, { az: f.az, r: cam.baseR * f.r, tx: 0, ty: f.ty, tz: 0, pol: f.pol }); }
+  function frame(n) { const f = FR[n]; if (!f) return; W.curFrame = n; cam.focus = null; cam.sway = n === 'title' ? 1 : 0; Object.assign(cam.goal, { az: f.az, r: cam.baseR * f.r, tx: 0, ty: f.ty, tz: 0, pol: f.pol }); }
   function focusHome() { frame('budget'); }
   function focusRival(i) { const o = W.rivalG[i]; if (!o) return; const p = o.g.position; cam.focus = i; cam.sway = 0; Object.assign(cam.goal, { az: clamp(p.x * .012, -cam.lim, cam.lim), r: cam.baseR * 1.18, tx: p.x * .5, ty: 1.6, tz: p.z * .42, pol: 1.04 }); }
   function setEvening(on) { W.eveT = on ? 1 : 0; }
@@ -1131,7 +1158,35 @@ const World = (() => {
     const lv = { eko: v.econ, sav: v.mil, dis: v.rep, egi: v.tech, sag: v.health, ist: v.intel };
     for (const k in lv) { const b = B[k], target = .84 + lv[k] / 100 * .34, from = b.base; if (Math.abs(target - from) < .005) continue; Tw.add(.9, t => { b.base = from + (target - from) * spring(t); b.g.scale.setScalar(b.base); }); if (target > from + .025) setTimeout(() => fx('confetti', k, { n: 14 }), 300); }
     W.blinkRate = 1 + v.intel / 20;
+    // discrete levels: construction / decline animations + label stars
+    let n = 0; for (const k in lv) { const b = B[k], L = 1 + Math.min(4, Math.floor(lv[k] / 20)); if (b.lvl != null) { if (L > b.lvl) { const kk = k; setTimeout(() => construct(kk), 500 + n++ * 700); } else if (L < b.lvl) decline(k); } b.lvl = L; const l = labels.find(x => x.k === k); if (l) l.el.querySelector('.lv').textContent = '★' + L; }
+    // neighbours grow with their armies; labels show the relationship
+    (G.rivals || []).forEach((r, i) => { const o = W.rivalG[i]; if (!o) return; const t = .75 + r.mil / 140; o.castle.scale.setScalar(t); const l = labels.find(x => x.k === 'rv' + i); if (l) l.el.querySelector('.tx').textContent = `${r.face} ${r.name}${r.ally ? ' 🤝' : r.rel < -20 ? ' 😠' : ''}`; });
   }
+  function construct(k) {
+    const b = B[k]; if (!b || W.folded) return; const g = new THREE.Group(); g.position.copy(b.g.position); S.add(g);
+    const sc = new THREE.Group(); sc.position.z = 1.0; g.add(sc);
+    [-1.3, -.45, .45, 1.3].forEach(x => card(rectS(.07, 2.7, x, 0), PAL.wood, sc, 0, 0, 0, .05)); [.8, 1.6, 2.4].forEach(y => card(rectS(2.8, .08, 0, y), PAL.wood, sc, 0, 0, .03, .05));
+    const crane = new THREE.Group(); crane.position.set(-1.75, 0, -.3); g.add(crane); card(rectS(.13, 3.9, 0, 0), PAL.mustard, crane, 0, 0, 0, .06);
+    const jib = new THREE.Group(); jib.position.y = 3.9; crane.add(jib); card(rectS(2.7, .1, 1.0, 0), PAL.mustard, jib, 0, 0, 0, .06); card(rectS(.025, 1.2, 2.1, -1.2), PAL.plum, jib, 0, 0, 0, .02); card(rectS(.34, .3, 2.1, -1.5), PAL.coral, jib, 0, 0, 0, .1);
+    sc.rotation.x = crane.rotation.x = -Math.PI / 2; Sound.play('fwip');
+    Tw.add(.6, t => { sc.rotation.x = crane.rotation.x = -(1 - spring(t)) * Math.PI / 2; })
+      .then(() => Tw.add(2.2, t => { jib.rotation.y = Math.sin(t * Math.PI * 2) * .8; if (Math.random() < .25) emit(Object.assign({}, PRESET.dust, { x: g.position.x + (Math.random() - .5) * 2.4, y: GROUND + .2, z: g.position.z + .9, n: 1 })); if (Math.random() < .07) Sound.play('tick'); }))
+      .then(() => { fx('confetti', k, { n: 22 }); Sound.play('good'); pulse(k); floatAt(k, 'Seviye atladı!', 'good'); return Tw.add(.5, t => { sc.rotation.x = crane.rotation.x = -ease.in(t) * Math.PI / 2; }); })
+      .then(() => S.remove(g));
+  }
+  function decline(k) { const b = B[k]; if (!b) return; fx('smoke', k, { n: 6 }); floatAt(k, 'Seviye düştü', 'bad'); Tw.add(.9, t => { b.g.rotation.z = Math.sin(t * Math.PI * 5) * .07 * (1 - t); }); }
+  // Cinematic camera for the "big picture" tour
+  function look(t) {
+    cam.cine = true; cam.sway = 0; cam.focus = null; let o;
+    if (B[t] && t !== 'palace') { const p = B[t].g.position; o = { tx: p.x, ty: 1.7, tz: p.z, r: 10.5, az: clamp(p.x * .12, -.9, .9), pol: 1.0 }; }
+    else if (t === 'overview') o = { tx: 0, ty: 0, tz: -10, r: cam.baseR * 1.55, az: 0, pol: .82 };
+    else o = { tx: 0, ty: 1, tz: 0, r: cam.baseR * 1.08, az: .35, pol: 1.0 };
+    Object.assign(cam.goal, o);
+  }
+  function endLook() { cam.cine = false; frame(W.curFrame || 'budget'); }
+  function tourOrder() { return ['eko', 'sav', 'dis', 'egi', 'sag', 'ist'].sort((a, b) => B[a].g.position.x - B[b].g.position.x); }
+  function stats(G) { const v = G.v, L = x => 1 + Math.min(4, Math.floor(x / 20)); return { houses: clamp(Math.round(14 + v.econ * .9), 6, W.houses.items.length), lv: { eko: L(v.econ), sav: L(v.mil), dis: L(v.rep), egi: L(v.tech), sag: L(v.health), ist: L(v.intel) } }; }
 
   // ---------- camera / input ----------
   function resize() {
@@ -1181,7 +1236,7 @@ const World = (() => {
     requestAnimationFrame(loop);
   }
 
-  const api = { init, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, onTap: null };
+  const api = { init, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, look, endLook, tourOrder, stats, onTap: null };
   return api;
 })();
 
@@ -1190,8 +1245,8 @@ const World = (() => {
 // GAME — UI flow: title → [event → budget → duel → result] × N → book
 // =====================================================================
 const Game = (() => {
-  const el = { hud: $('#hud'), panel: $('#panel'), ov: $('#overlay'), modal: $('#modal'), toast: $('#toast'), flash: $('#flash'), phase: $('#phase'), coach: $('#coach') };
-  const RUN_KEY = 'baskan-sensin-run-v2'; let REC = null, TURNS = [];
+  const el = { cine: $('#cine'), hud: $('#hud'), panel: $('#panel'), ov: $('#overlay'), modal: $('#modal'), toast: $('#toast'), flash: $('#flash'), phase: $('#phase'), coach: $('#coach') };
+  const RUN_KEY = 'baskan-sensin-run-v3'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
   const loadRun = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && r.seed && Array.isArray(r.turns) ? r : null; } catch (e) { return null; } };
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
@@ -1267,7 +1322,7 @@ const Game = (() => {
   let toastT; function toast(msg, ms = 2600) { el.toast.textContent = msg; el.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.toast.classList.remove('on'), ms); }
   function flash(color, a = .45) { el.flash.style.transition = 'none'; el.flash.style.background = color; el.flash.style.opacity = a; requestAnimationFrame(() => requestAnimationFrame(() => { el.flash.style.transition = 'opacity .7s'; el.flash.style.opacity = 0; })); }
   function hudShake() { el.hud.classList.remove('shake'); void el.hud.offsetWidth; el.hud.classList.add('shake'); }
-  function setPhase(i) { [...el.phase.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); }); el.coach.hidden = true; if (G) coach(i); }
+  function setPhase(i) { curPhase = i; [...el.phase.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); }); el.coach.hidden = true; if (G) coach(i); }
   function chips(d) {
     if (!d) return ''; const out = [];
     for (const k in LBL) { const v = d[k]; if (!v || Math.abs(v) < .5) continue; const [n, vis, inv] = LBL[k]; const good = inv ? v < 0 : v > 0; out.push(`<span class="chip ${good ? 'up' : 'down'}">${n} ${vis ? (v > 0 ? '+' : '') + Math.round(v) : (v > 0 ? '▲' : '▼').repeat(Math.abs(v) >= 6 ? 2 : 1)}</span>`); }
@@ -1307,7 +1362,7 @@ const Game = (() => {
     el.ov.hidden = false; const run = loadRun();
     el.ov.innerHTML = `<div class="ov title">
       <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.6 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
+      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.7 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
       <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>
@@ -1335,7 +1390,7 @@ const Game = (() => {
     setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; }, 420);
     World.setCountry(G); World.frame('budget'); setTimeout(() => World.unfold(), 250); el.hud.classList.remove('off');
     ['sCash', 'sAppr', 'sSoft', 'sHard', 'sElec'].forEach(id => delete $('#' + id + ' b').dataset.v);
-    renderHUD();
+    renderHUD(); REPORT = World.stats(G);
     if (saved) { setTimeout(() => { World.fx('confetti', 'palace'); toast(`Tekrar hoş geldin! ${G.country.core} seni bekliyordu.`); }, 1500); setTimeout(runTurn, 2100); }
     else setTimeout(async () => { await intro(); World.fx('confetti', 'palace'); runTurn(); }, 700);
   }
@@ -1350,6 +1405,7 @@ const Game = (() => {
     await resultPhase(rep);
     if (!G.over) { TURNS.push(REC); saveRun(); }
     if (G.over) return endGame();
+    if (G.t % 3 === 0) await bigPicture();
     runTurn();
   }
 
@@ -1518,6 +1574,32 @@ const Game = (() => {
 
   // ---- End: history book ----
   function epithet() { const v = G.v; if (G.over === 'efsane') return 'Ebedi Başkan'; if (G.over === 'darbe') return 'Tankların Kurbanı'; if (G.over === 'iflas') return 'Kasayı Boşaltan'; if (G.over === 'devrim') return 'Meydan Korkusu'; if (v.mil > 70 && v.rep < 40) return 'Demir Yumruk'; if (v.tech > 70) return 'Bilge Başkan'; if (G.duelWins >= G.t * .6) return 'Diplomasi Ustası'; if (G.appr > 60) return 'Halkın Sevgilisi'; if (v.econ > 70) return 'Altın Eller'; if (v.unrest > 55) return 'Tencere Tava Başkanı'; return 'Sıradan Ama Sevimli'; }
+  // "Big picture": cinematic tour of ministries + neighbours, then a progress report.
+  const waitOr = async (ms, f) => { const t0 = performance.now(); while (performance.now() - t0 < ms && !f()) await wait(60); };
+  async function bigPicture() {
+    if (!G || bpBusy || G.over) return; bpBusy = true; let skip = false;
+    const now = World.stats(G), prev = REPORT || now; document.body.classList.add('cine'); el.coach.hidden = true;
+    el.cine.hidden = false; el.cine.innerHTML = `<div class="cbar"><span class="ctitle">Büyük Resim</span><button class="lnk" id="cSkip">Atla ›</button></div><div class="ccap" id="ccap"></div>`;
+    $('#cSkip').onclick = () => { skip = true; Sound.play('click'); }; Sound.play('fwip');
+    for (const k of World.tourOrder()) {
+      if (skip) break; World.look(k); const m = Sim.MIN.find(x => x.k === k), M = G.min[k], L = now.lv[k], d = L - prev.lv[k];
+      $('#ccap').innerHTML = `<div class="capc">${portrait(M, k, 46)}<div><b>${m.icon} ${m.name} ${'★'.repeat(L)}</b><small>${d > 0 ? `+${d} seviye! ` : d < 0 ? `${d} seviye… ` : 'Seviye aynı. '}${esc(M.name.split(' ').slice(-1)[0])} ${M.loy > 60 ? 'memnun.' : M.loy > 35 ? 'idare ediyor.' : 'huzursuz!'}</small></div></div>`;
+      World.pulse(k); if (d > 0) World.fx('confetti', k, { n: 14 }); Sound.play(d > 0 ? 'good' : 'flip'); await waitOr(1500, () => skip);
+    }
+    if (!skip) { World.look('overview'); $('#ccap').innerHTML = `<div class="capc"><div><b>🌍 Komşular</b><small>${G.rivals.map(r => `${r.face} ${esc(r.name)}: ${r.ally ? 'müttefik' : r.rel > 20 ? 'dost' : r.rel < -20 ? 'gergin' : 'mesafeli'}`).join(' · ')}</small></div></div>`; Sound.play('whoosh'); await waitOr(2400, () => skip); }
+    World.look('report'); el.cine.innerHTML = ''; el.cine.hidden = true;
+    const hs = G.hist.map(h => h.appr), pts = hs.map((v, i) => `${(i / Math.max(1, hs.length - 1) * 300).toFixed(1)},${(52 - v / 100 * 48).toFixed(1)}`).join(' ');
+    const pw = [{ n: G.country.core, f: '🏛️', m: G.v.mil, c: 'var(--leaf)' }].concat(G.rivals.map(r => ({ n: r.name, f: r.face, m: r.mil, c: r.css })));
+    const dh = now.houses - prev.houses;
+    el.ov.hidden = false; el.ov.innerHTML = `<div class="ov report"><div class="kind">Tur ${G.t} · durum raporu</div><h2>${esc(G.country.core)} nereye gidiyor?</h2>
+      <div class="rlvs">${Sim.MIN.map((m, i) => { const L = now.lv[m.k], d = L - prev.lv[m.k]; return `<div class="rlv" style="animation-delay:${i * .06}s"><span>${m.icon} ${m.name}</span><b>${'★'.repeat(L)}<i>${'★'.repeat(5 - L)}</i></b><em class="${d > 0 ? 'p' : d < 0 ? 'n' : ''}">${d > 0 ? '▲' + d : d < 0 ? '▼' + -d : '–'}</em></div>`; }).join('')}</div>
+      <div class="rsum"><div><b>${now.houses}</b>hane ${dh ? `(${dh > 0 ? '+' : ''}${dh})` : ''}</div><div><b>%${Math.round(G.appr)}</b>halk desteği</div><div><b>${Math.round(G.cash)}</b>hazine</div></div>
+      <div class="lbl" style="margin-top:4px">Halk desteği</div><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="28" y2="28" stroke="#d8c3a0" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="#4690b3" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${hs.length === 1 ? `<circle cx="4" cy="${(52 - hs[0] / 100 * 48).toFixed(1)}" r="4" fill="#4690b3"/>` : ''}</svg>
+      <div class="lbl">Askerî güç (tahmini)</div>${pw.map(x => `<div class="pbar"><span>${x.f} ${esc(x.n)}</span><i><b style="width:${Math.round(x.m)}%;background:${x.c}"></b></i></div>`).join('')}
+      <button class="btn wide" id="rOk">Devam</button></div>`;
+    Sound.play('page'); await new Promise(r => $('#rOk').onclick = () => { Sound.play('click'); r(); });
+    el.ov.hidden = true; el.ov.innerHTML = ''; REPORT = now; World.endLook(); document.body.classList.remove('cine'); bpBusy = false;
+  }
   // Short story intro: who you are, your cabinet, your neighbours (+ how-to on first run). Skippable, tap to advance.
   const QUIP = { sadik: 'Sana sonuna kadar sadık. Şimdilik.', acgozlu: 'Bütçeyi sever. Çok sever.', hirsli: 'Gözü senin koltuğunda. Dikkat!', geveze: 'Sır tutamaz, hele kurabiye varsa.', tembel: 'Az çalışır, çok çay içer.' };
   const RQUIP = { pel: 'Madalya biriktirir, tehdit savurur.', zum: 'Her şeyi satın alabileceğine inanır.', kar: 'Bıyığı kadar büyük konuşur.', buz: 'Soğukkanlı, kibar ve hesaplı.' };
@@ -1601,6 +1683,7 @@ const Game = (() => {
     World.init($('#c'));
     $('#bIntel').onclick = showIntel; $('#bCab').onclick = showCabinet;
     $('#bSet').onclick = showSettings; applySettings();
+    $('#bBig').onclick = () => { if ([0, 1, 3].includes(curPhase) && el.ov.hidden) bigPicture(); else toast('Büyük resme bu aşamada bakamazsın.'); };
     title();
   }
   return { init, get G() { return G; } };

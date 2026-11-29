@@ -67,6 +67,8 @@ while (steps++ < 600) {
   const state = await page.evaluate(() => {
     const q = s => document.querySelector(s); const vis = e => e && !e.disabled && e.offsetParent !== null;
     if (q('#bNew') && !q('#overlay').hidden) return 'book';
+    if (vis(q('#cSkip'))) { q('#cSkip').click(); return 'skip'; }
+    if (vis(q('#rOk'))) { q('#rOk').click(); return 'report'; }
     if (vis(q('#iNext'))) { q('#iNext').click(); return 'intro'; }
     if (vis(q('#cOk'))) { q('#cOk').click(); return 'coach'; }
     for (const s of ['#eOk', '#bNext', '#cont', '.outcome ~ .btn', '.opt']) { const e = q(s); if (vis(e)) { e.click(); return s; } }
