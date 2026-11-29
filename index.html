@@ -608,6 +608,37 @@ const Sim = (() => {
     return null;
   }
 
+  // Minister story chains: 3 chapters spread over turns, driven by personality.
+  const CHAINS = {
+    hirsli: { n: 'Koltuk Hevesi', s: [
+      (M, k) => ({ art: '📕', title: 'Vizyon 2040', text: `${M.name} "Vizyon 2040" adlı bir kitap yayımladı. Kapakta senin değil, onun fotoğrafı var.`, opts: [{ l: 'Kitabı coşkuyla kutla', fx: { appr: -2 }, loy: { [k]: 10 } }, { l: 'Kitapları toplat', fx: { rep: -2 }, loy: { [k]: -15 }, gap: 2 }] }),
+      (M, k) => ({ art: '🌙', title: 'Gece Yarısı Toplantıları', text: `Kulislerde ${M.name}'in gece yarısı gizli toplantılar yaptığı konuşuluyor.`, opts: [{ l: 'İstihbarata izlet', ch: { p: G => clamp(G.v.intel / 100, .15, .9), w: { m: 'Toplantılar meğer masa tenisi turnuvasıymış. Yine de not edildi.', fx: { stab: 2 } }, f: { m: 'Takip fark edildi! Bakan çok kırgın.', fx: {} } }, loy: { [k]: -6 } }, { l: 'Başbakan yardımcısı yap', fx: { cash: -2 }, loy: { [k]: 20 } }] }),
+      (M, k) => ({ art: '📺', title: '"Ülkeyi Ben Yönetsem…"', text: `${M.name} canlı yayında "Ülkeyi ben yönetsem…" diye söze başladı. Bütün ülke izliyor.`, opts: [{ l: 'Görevden al', fx: { appr: 3, unrest: 3 }, run: G => replaceMin(G, k) }, { l: 'Gülüp geç', ch: { p: G => clamp(G.min[k].loy / 100, .1, .9), w: { fx: { appr: 2 }, m: 'Cümlesini "…yine de sana danışırdım" diye bitirdi. Kriz atlatıldı.' }, f: { fx: { appr: -4 }, m: 'Cümlesini bitirmedi. Bakışları her şeyi anlatıyordu.', run: G => { G.min[k].loy = 12; return ''; } } } }] })] },
+    geveze: { n: 'Dili Durmuyor', s: [
+      (M, k) => ({ art: '💒', title: 'Düğünde Devlet Sırrı', text: `${M.name} bir düğünde devlet sırlarını anlatırken görüldü. Sır: başkanın en sevdiği renk.`, opts: [{ l: 'Sıkıca uyar', loy: { [k]: -5 } }, { l: 'Ona bir podcast aç', fx: { soft: 1, appr: 2 }, loy: { [k]: 8 }, gap: 2 }] }),
+      (M, k) => ({ art: '🎙️', title: 'Podcast Rekoru', text: `${M.name}'in podcast'i rekor kırdı. Ama dünkü bölümde bütçe rakamlarını tek tek okudu.`, opts: [{ l: 'Programı kaldır', fx: { rep: 1 }, loy: { [k]: -12 } }, { l: 'Bırak konuşsun, şeffaflık!', fx: { rep: -2, appr: 3 } }] }),
+      (M, k) => ({ art: '🏆', title: 'Yılın En Dürüst Bakanı', text: `Dış basın ${M.name}'i "yılın en dürüst bakanı" seçti. Ya da en dikkatsizi; çeviri net değil.`, opts: [{ l: 'Ödülü gururla kabul et', fx: { rep: 4, appr: 2 }, loy: { [k]: 10 } }, { l: 'Sessizce görevden al', fx: { appr: -2 }, run: G => replaceMin(G, k) }] })] },
+    acgozlu: { n: 'Altın Musluk', s: [
+      (M, k) => ({ art: '🚰', title: 'Altın Varaklı Musluk', text: `${M.name} makam odasına altın varaklı bir musluk taktırdı. Faturası hazineye geldi.`, opts: [{ l: 'Öde, idare et', fx: { cash: -2 }, loy: { [k]: 10 } }, { l: 'Faturayı geri gönder', loy: { [k]: -12 } }] }),
+      (M, k) => ({ art: '🏖️', title: 'Şüpheli Yazlık', text: `${M.name}'in yeni yazlığının bakanlık bütçesiyle tam aynı fiyatta olduğu fark edildi.`, opts: [{ l: 'Soruşturma başlat', fx: { appr: 3 }, loy: { [k]: -15 } }, { l: 'Tesadüftür', fx: { appr: -3 }, d: { in: 2, p: .6, fx: { appr: -6, rep: -3 }, msg: 'Yazlık skandalı büyüdü: havuzun şekli bir para birimine benziyor!', art: '🏖️' } }] }),
+      (M, k) => ({ art: '⚖️', title: 'Mahkeme Kapısında', text: `Mahkeme ${M.name}'i "aşırı lüks merakı" nedeniyle ifadeye çağırdı.`, opts: [{ l: 'Görevden al', fx: { appr: 5, rep: 2 }, run: G => replaceMin(G, k) }, { l: 'Arkasında dur', fx: { appr: -6 }, loy: { [k]: 20 } }] })] },
+    sadik: { n: 'Yılın Bakanı', s: [
+      (M, k) => ({ art: '🫖', title: 'Hafta Sonu Mesaisi', text: `${M.name} hafta sonu bile çalışıyor. Çayını kendi demliyor, kimseyi yormuyor.`, opts: [{ l: 'Teşekkür kartı gönder', loy: { [k]: 8 } }, { l: 'İzne çıkmasını iste', fx: { health: 2 }, loy: { [k]: 3 } }] }),
+      (M, k) => ({ art: '😵', title: 'Mürekkep Kazası', text: `${M.name} yorgunluktan toplantıda kahve yerine mürekkep içti. Dişleri mavi.`, opts: [{ l: 'Bir yardımcı ata', fx: { cash: -1 }, loy: { [k]: 5 } }, { l: 'Ona güveniyorum', ch: { p: .5, w: { m: 'Bir bardak su ve iyi bir uyku yetti.', fx: { appr: 1 } }, f: { m: 'Bir hafta raporlu. Dosyalar birikti.', fx: { appr: -2 } } }, loy: { [k]: 5 } }] }),
+      (M, k) => ({ art: '🎖️', title: 'Halkın Seçimi', text: `Halk ${M.name}'i "yılın bakanı" seçti! Tören için bütçe isteniyor.`, opts: [{ l: 'Görkemli tören yap', fx: { cash: -2, appr: 5 }, loy: { [k]: 15 } }, { l: 'Mütevazı bir plaket', fx: { appr: 2 }, loy: { [k]: 5 } }] })] },
+    tembel: { n: 'Uykucu Bakan', s: [
+      (M, k) => ({ art: '😴', title: 'Kabinede Horlama', text: `${M.name} kabine toplantısında horladı. Ritmi fena değildi, biri tempo tuttu.`, opts: [{ l: 'Uyandır ve uyar', loy: { [k]: -5 } }, { l: 'Toplantıları kısalt', fx: { appr: 1 }, loy: { [k]: 5 }, gap: 2 }] }),
+      (M, k) => ({ art: '🗂️', title: 'Tavana Kadar Dosya', text: `${M.name}'in bakanlığında dosyalar tavana kadar yığıldı. Bir stajyer kayıp.`, opts: [{ l: 'Acil mesai ilan et', fx: { cash: -1 }, loy: { [k]: -8 } }, { l: 'Bekle, bir planı vardır', d: { in: 2, p: .5, fx: { appr: 4, tech: 3 }, msg: `${M.name} meğer gizlice harika bir reform yazıyormuş! Stajyer de bulundu.`, art: '📜' } }] }),
+      (M, k) => ({ art: '📜', title: '300 Sayfalık Reform', text: `${M.name} uyanır uyanmaz 300 sayfalık bir reform paketi sundu. Kenarlarda salya izi var.`, opts: [{ l: 'Hemen uygula', fx: { econ: 4, tech: 3 }, loy: { [k]: 10 } }, { l: 'Önce sen bir uyu', loy: { [k]: 5 } }] })] }
+  };
+  function chainCard(G) {
+    let a = G.chain;
+    if (a && (!G.min[a.k] || G.min[a.k].name !== a.name)) { G.chain = a = null; }
+    if (!a) { if (G.t < 3 || G.rng() > .3) return null; const k = pick(G.rng, MIN.map(m => m.k)); a = G.chain = { k, name: G.min[k].name, trait: G.min[k].trait, stage: 0, next: G.t }; }
+    if (G.t < a.next) return null;
+    const C = CHAINS[a.trait], st = C.s[a.stage](G.min[a.k], a.k), stage = a.stage;
+    return { kind: 'chain', who: a.k, chainName: C.n, step: stage + 1, ...st, opts: st.opts.map(o => Object.assign({}, o, { run: G => { const m = o.run ? o.run(G) : ''; if (stage >= 2 || !G.chain) G.chain = null; else { G.chain.stage = stage + 1; G.chain.next = G.t + (o.gap || 3); } return m; } })) };
+  }
   // Relationship thresholds turn diplomacy into lasting consequences.
   function rivalCard(G) {
     for (let i = 0; i < G.rivals.length; i++) {
@@ -634,7 +665,8 @@ const Sim = (() => {
     }
     G.income = 4 + Math.floor(G.v.econ / 20) + (G.cash < 0 ? -1 : 0); G.tokens = G.income;
     for (const m of MIN) { const M = G.min[m.k]; M.demand = clamp(1 + ri(G.rng, 0, 1) + TRAITS[M.trait].d + (m.k === 'sav' && G.v.unrest > 60 ? 1 : 0), 1, 4); }
-    if (G.t > 1) { const ag = agendaCard(G); if (ag) cards.push(ag); }
+    if (G.t > 2 && cards.length < 2) { const cc = chainCard(G); if (cc) cards.push(cc); }
+    if (G.t > 1) { const ag = agendaCard(G); if (ag && !(ag.who && cards.some(c => c.kind === 'chain' && c.who === ag.who))) cards.push(ag); }
     if (G.t > 2 && cards.length < 2) { const rc = rivalCard(G); if (rc) cards.push(rc); }
     let pool = EV.filter(e => !G.used.includes(e.id)); if (!pool.length) { G.used = []; pool = EV.slice(); }
     const e = pick(G.rng, pool); G.used.push(e.id);
@@ -658,7 +690,7 @@ const Sim = (() => {
     if (o.d) G.queue.push({ t: G.t + o.d.in, fx: o.d.fx, msg: o.d.msg, p: o.d.p, art: o.d.art });
     if (o.run) { const m = o.run(G); if (m) msgs.push(m); }
     const msg = msgs.filter(Boolean).join(' ');
-    if (card.kind !== 'news') addLog(G, `${card.title}: "${o.l}"${msg ? ' — ' + msg : ''}`, card.kind, card.kind === 'coup' ? 6 : card.kind === 'agenda' || card.kind === 'rival' ? 3 : 1);
+    if (card.kind !== 'news') addLog(G, `${card.title}: "${o.l}"${msg ? ' — ' + msg : ''}`, card.kind, card.kind === 'coup' ? 6 : card.kind === 'agenda' || card.kind === 'rival' || card.kind === 'chain' ? 3 : 1);
     return { msg, good, delta: diff(b, snap(G)), pending: !!o.d };
   }
 
@@ -1047,7 +1079,8 @@ const World = (() => {
     list.forEach((p, i) => { const o = p.o; o.rotation.x = -Math.PI / 2 * .97; Tw.add(.1 + i * .075, () => { }).then(() => { if (i % 2 === 0) Sound.play('fwip'); return Tw.add(.8, k => { o.rotation.x = -(1 - spring(k)) * Math.PI / 2 * .97; }); }); });
     setTimeout(() => { W.cars.forEach(c => c.g.visible = true); labels.forEach(l => l.el.classList.remove('hide')); if (lastG) sync(lastG); }, 650);
   }
-  function setCountry(G) { lastG = G; W.flag.material.color.setHex(G.country.color); setRivals(G.rivals); clearCoins(); for (const k in B) { B[k].base = 1; B[k].lvl = null; B[k].g.scale.setScalar(1); } fold(); }
+  function setCountry(G) { lastG = G; W.flag.material.color.setHex(G.country.color); setRivals(G.rivals); clearCoins(); for (const k in B) { B[k].base = 1; B[k].lvl = null; B[k].g.scale.setScalar(1); }
+    for (const k in W.monu) { S.remove(W.monu[k]); const i = pops.findIndex(p => p.o === W.monu[k]); if (i >= 0) pops.splice(i, 1); } W.monu = {}; fold(); }
   const FR = { title: { az: -.42, r: 1.12, ty: 1, pol: 1.2 }, event: { az: .2, r: .82, ty: 2.1, pol: 1.12 }, budget: { az: 0, r: 1, ty: 1.5, pol: 1.02 }, result: { az: -.16, r: 1.04, ty: 1.3, pol: .96 } };
   function frame(n) { const f = FR[n]; if (!f) return; W.curFrame = n; cam.focus = null; cam.sway = n === 'title' ? 1 : 0; Object.assign(cam.goal, { az: f.az, r: cam.baseR * f.r, tx: 0, ty: f.ty, tz: 0, pol: f.pol }); }
   function focusHome() { frame('budget'); }
@@ -1159,7 +1192,7 @@ const World = (() => {
     for (const k in lv) { const b = B[k], target = .84 + lv[k] / 100 * .34, from = b.base; if (Math.abs(target - from) < .005) continue; Tw.add(.9, t => { b.base = from + (target - from) * spring(t); b.g.scale.setScalar(b.base); }); if (target > from + .025) setTimeout(() => fx('confetti', k, { n: 14 }), 300); }
     W.blinkRate = 1 + v.intel / 20;
     // discrete levels: construction / decline animations + label stars
-    let n = 0; for (const k in lv) { const b = B[k], L = 1 + Math.min(4, Math.floor(lv[k] / 20)); if (b.lvl != null) { if (L > b.lvl) { const kk = k; setTimeout(() => construct(kk), 500 + n++ * 700); } else if (L < b.lvl) decline(k); } b.lvl = L; const l = labels.find(x => x.k === k); if (l) l.el.querySelector('.lv').textContent = '★' + L; }
+    let n = 0; for (const k in lv) { const b = B[k], L = 1 + Math.min(4, Math.floor(lv[k] / 20)); if (b.lvl != null) { if (L > b.lvl) { const kk = k, dl = 500 + n++ * 700; setTimeout(() => construct(kk), dl); if (L === 5) setTimeout(() => monument(kk), dl + 3600); } else if (L < b.lvl) decline(k); } else if (L === 5) monument(k, true); b.lvl = L; const l = labels.find(x => x.k === k); if (l) l.el.querySelector('.lv').textContent = '★' + L; }
     // neighbours grow with their armies; labels show the relationship
     (G.rivals || []).forEach((r, i) => { const o = W.rivalG[i]; if (!o) return; const t = .75 + r.mil / 140; o.castle.scale.setScalar(t); const l = labels.find(x => x.k === 'rv' + i); if (l) l.el.querySelector('.tx').textContent = `${r.face} ${r.name}${r.ally ? ' 🤝' : r.rel < -20 ? ' 😠' : ''}`; });
   }
@@ -1174,6 +1207,23 @@ const World = (() => {
       .then(() => Tw.add(2.2, t => { jib.rotation.y = Math.sin(t * Math.PI * 2) * .8; if (Math.random() < .25) emit(Object.assign({}, PRESET.dust, { x: g.position.x + (Math.random() - .5) * 2.4, y: GROUND + .2, z: g.position.z + .9, n: 1 })); if (Math.random() < .07) Sound.play('tick'); }))
       .then(() => { fx('confetti', k, { n: 22 }); Sound.play('good'); pulse(k); floatAt(k, 'Seviye atladı!', 'good'); return Tw.add(.5, t => { sc.rotation.x = crane.rotation.x = -ease.in(t) * Math.PI / 2; }); })
       .then(() => S.remove(g));
+  }
+  const MONU = { eko: 'Altın Para Çeşmesi', sav: 'Kahraman Tank Anıtı', dis: 'Barış Kemeri', egi: 'Bilgi Kulesi', sag: 'Dev Kalp Anıtı', ist: 'Her Şeyi Duyan Çanak' };
+  W.monu = {};
+  function monument(k, instant) {
+    if (W.monu[k] || !B[k]) return; const p = B[k].g.position, a = Math.atan2(p.z, p.x) + .34, g = new THREE.Group(); g.position.set(Math.cos(a) * 7.3, GROUND, Math.sin(a) * 7.3); S.add(g); W.monu[k] = g;
+    card(rectS(1.1, .35), PAL.stone, g, 0, 0, 0, .5); const f = new THREE.Group(); f.position.y = .35; g.add(f);
+    if (k === 'eko') { card(circleS(.6, 0, .75), PAL.mustard, f, 0, 0, 0, .12); card(polyS([[0, 1.1], [.1, .85], [.35, .85], [.15, .7], [.22, .45], [0, .6], [-.22, .45], [-.15, .7], [-.35, .85], [-.1, .85]]), PAL.coral, f, 0, 0, .08, .04); [-.6, .6].forEach(x => card(rectS(.32, .3, x, 0), 0xf6c862, f, 0, 0, .2, .2)); }
+    if (k === 'sav') { card(polyS([[-.6, 0], [.6, 0], [.68, .3], [-.68, .3]]), 0xb08a5a, f); card(rectS(.6, .28, -.05, .3), 0xc49a68, f); card(rectS(.75, .09, .45, .45), 0x8f6d45, f); }
+    if (k === 'dis') { const ar = rectS(1.0, 1.4); holeArch(ar, .55, 1.0, 0, 0); card(ar, PAL.cream, f); card(polyS([[-.4, 1.55], [0, 1.45], [.4, 1.6], [.15, 1.68], [.05, 1.95], [-.08, 1.68]]), 0xffffff, f, 0, 0, .06, .05); }
+    if (k === 'egi') { [PAL.sea[2], PAL.coral, PAL.mustard, PAL.leaf, PAL.lilac].forEach((c, i) => { const b = card(rectS(.95 - i * .08, .28, 0, i * .28), c, f, 0, 0, 0, .5 - i * .05); b.rotation.y = (i % 2 ? .2 : -.15); }); }
+    if (k === 'sag') { const h = new THREE.Shape(); h.moveTo(0, .2); h.bezierCurveTo(-.9, .8, -.55, 1.45, 0, 1.05); h.bezierCurveTo(.55, 1.45, .9, .8, 0, .2); card(h, PAL.tomato, f, 0, 0, 0, .15); }
+    if (k === 'ist') { card(rectS(.1, 1.0), PAL.plum, f); const d = card(domeS(.6), 0xd8d2e0, f, 0, 1.0, 0, .1); d.rotation.z = -.5; card(rectS(.03, .5, .2, 1.1), PAL.plum, f, 0, 0, .05, .03); }
+    pop(g, 5);
+    if (instant) return;
+    g.rotation.x = -Math.PI / 2; Tw.add(.9, t => g.rotation.x = -(1 - spring(t)) * Math.PI / 2);
+    setTimeout(() => { fx('confetti', new THREE.Vector3(g.position.x, GROUND + 2, g.position.z), { n: 40 }); fireworks(2); Sound.play('fanfare'); }, 300);
+    if (api.onMonument) api.onMonument(k, MONU[k]);
   }
   function decline(k) { const b = B[k]; if (!b) return; fx('smoke', k, { n: 6 }); floatAt(k, 'Seviye düştü', 'bad'); Tw.add(.9, t => { b.g.rotation.z = Math.sin(t * Math.PI * 5) * .07 * (1 - t); }); }
   // Cinematic camera for the "big picture" tour
@@ -1236,7 +1286,7 @@ const World = (() => {
     requestAnimationFrame(loop);
   }
 
-  const api = { init, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, look, endLook, tourOrder, stats, onTap: null };
+  const api = { init, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
   return api;
 })();
 
@@ -1246,7 +1296,7 @@ const World = (() => {
 // =====================================================================
 const Game = (() => {
   const el = { cine: $('#cine'), hud: $('#hud'), panel: $('#panel'), ov: $('#overlay'), modal: $('#modal'), toast: $('#toast'), flash: $('#flash'), phase: $('#phase'), coach: $('#coach') };
-  const RUN_KEY = 'baskan-sensin-run-v3'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
+  const RUN_KEY = 'baskan-sensin-run-v4'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
   const loadRun = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && r.seed && Array.isArray(r.turns) ? r : null; } catch (e) { return null; } };
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
@@ -1312,7 +1362,7 @@ const Game = (() => {
 
   // ---- small UI helpers ----
   const UC = { card: 'var(--mustard)', budget: 'var(--leaf)', duel: 'var(--rose)', result: 'var(--sea)' };
-  const UCK = { rival: 'var(--rose)', event: 'var(--mustard)', news: 'var(--sea)', coup: 'var(--tomato)', agenda: 'var(--lilac)', proposal: 'var(--leaf)' };
+  const UCK = { chain: 'var(--lilac)', rival: 'var(--rose)', event: 'var(--mustard)', news: 'var(--sea)', coup: 'var(--tomato)', agenda: 'var(--lilac)', proposal: 'var(--leaf)' };
   function sheet(html, cls = '', keep = false, uc) {
     const cur = el.panel.firstElementChild;
     if (keep && cur && cur.dataset.kind === cls) { const sh = cur.querySelector('.sheet'); sh.innerHTML = html; return sh; }
@@ -1362,7 +1412,7 @@ const Game = (() => {
     el.ov.hidden = false; const run = loadRun();
     el.ov.innerHTML = `<div class="ov title">
       <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.7 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
+      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 1.8 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
       <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>
@@ -1413,8 +1463,8 @@ const Game = (() => {
   function showCard(c) {
     return new Promise(res => {
       Sound.play('card');
-      const kl = { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
-      const cls = { event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
+      const kl = c.kind === 'chain' ? `📖 ${c.chainName} · bölüm ${c.step}/3` : { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
+      const cls = { chain: 'Devam Eden', event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;
       const s = sheet(`<div class="card ${c.kind}">${EVENT_ART[c.id] ? `<div class="banner"><img src="${EVENT_ART[c.id]}" alt=""></div>` : ''}${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop">${c.rival != null && RIVAL_ART[G.rivals[c.rival].id] ? `<div class="art who"><img class="npcimg" src="${RIVAL_ART[G.rivals[c.rival].id]}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.npc && NPC[c.npc] ? `<div class="art who"><img class="npcimg" src="${NPC[c.npc].img}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.who && G.min[c.who] ? `<div class="art who">${portrait(G.min[c.who], c.who, 68, c.kind === 'coup' ? 5 : undefined)}<span class="emo">${c.art}</span></div>` : EVENT_ART[c.id] ? '' : `<div class="art">${c.art}</div>`}<div><h2>${esc(c.title)}</h2>${c.rival != null ? `<div class="npcn">${esc(G.rivals[c.rival].leader)} · ${esc(G.rivals[c.rival].name)}</div>` : c.npc && NPC[c.npc] ? `<div class="npcn">${NPC[c.npc].n} · ${NPC[c.npc].r}</div>` : c.who && G.min[c.who] ? `<div class="npcn">${esc(G.min[c.who].name)} · ${Sim.MINN[c.who]} Bakanı</div>` : ''}</div></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span><span class="hs">${hints(o)}</span></button>`).join('')}</div></div>`, 'card', false, UCK[c.kind]);
       if (c.kind === 'news' && c.delta) react(c.delta, 200);
@@ -1588,13 +1638,17 @@ const Game = (() => {
     }
     if (!skip) { World.look('overview'); $('#ccap').innerHTML = `<div class="capc"><div><b>🌍 Komşular</b><small>${G.rivals.map(r => `${r.face} ${esc(r.name)}: ${r.ally ? 'müttefik' : r.rel > 20 ? 'dost' : r.rel < -20 ? 'gergin' : 'mesafeli'}`).join(' · ')}</small></div></div>`; Sound.play('whoosh'); await waitOr(2400, () => skip); }
     World.look('report'); el.cine.innerHTML = ''; el.cine.hidden = true;
-    const hs = G.hist.map(h => h.appr), pts = hs.map((v, i) => `${(i / Math.max(1, hs.length - 1) * 300).toFixed(1)},${(52 - v / 100 * 48).toFixed(1)}`).join(' ');
+    const hs = G.hist.map(h => h.appr), X = i => (i / Math.max(1, hs.length - 1) * 300).toFixed(1), Y = v => (52 - v / 100 * 48).toFixed(1);
+    const pts = hs.map((v, i) => `${X(i)},${Y(v)}`).join(' '), ept = G.hist.map((h, i) => `${X(i)},${Y(h.econ)}`).join(' ');
+    const marks = G.hist.map((h, i) => i > 0 && i % 6 === 0 ? `<line x1="${X(i)}" x2="${X(i)}" y1="2" y2="54" stroke="#e2674f" stroke-width="1.2" stroke-dasharray="2 3"/>` : '').join('');
+    const mons = World.monuments();
     const pw = [{ n: G.country.core, f: '🏛️', m: G.v.mil, c: 'var(--leaf)' }].concat(G.rivals.map(r => ({ n: r.name, f: r.face, m: r.mil, c: r.css })));
     const dh = now.houses - prev.houses;
     el.ov.hidden = false; el.ov.innerHTML = `<div class="ov report"><div class="kind">Tur ${G.t} · durum raporu</div><h2>${esc(G.country.core)} nereye gidiyor?</h2>
       <div class="rlvs">${Sim.MIN.map((m, i) => { const L = now.lv[m.k], d = L - prev.lv[m.k]; return `<div class="rlv" style="animation-delay:${i * .06}s"><span>${m.icon} ${m.name}</span><b>${'★'.repeat(L)}<i>${'★'.repeat(5 - L)}</i></b><em class="${d > 0 ? 'p' : d < 0 ? 'n' : ''}">${d > 0 ? '▲' + d : d < 0 ? '▼' + -d : '–'}</em></div>`; }).join('')}</div>
       <div class="rsum"><div><b>${now.houses}</b>hane ${dh ? `(${dh > 0 ? '+' : ''}${dh})` : ''}</div><div><b>%${Math.round(G.appr)}</b>halk desteği</div><div><b>${Math.round(G.cash)}</b>hazine</div></div>
-      <div class="lbl" style="margin-top:4px">Halk desteği</div><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="28" y2="28" stroke="#d8c3a0" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="#4690b3" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${hs.length === 1 ? `<circle cx="4" cy="${(52 - hs[0] / 100 * 48).toFixed(1)}" r="4" fill="#4690b3"/>` : ''}</svg>
+      <div class="lbl" style="margin-top:4px">Bütün oyun <small style="color:var(--sea)">● halk desteği</small> <small style="color:#c98a1a">┅ ekonomi</small> <small>┆ seçim</small></div><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="28" y2="28" stroke="#d8c3a0" stroke-dasharray="4 4"/>${marks}<polyline points="${ept}" fill="none" stroke="#f0b43c" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#4690b3" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${hs.length === 1 ? `<circle cx="4" cy="${(52 - hs[0] / 100 * 48).toFixed(1)}" r="4" fill="#4690b3"/>` : ''}</svg>
+      ${mons.length ? `<div class="lbl">Anıtlar</div><p class="hint" style="margin:0 0 6px">🏛️ ${mons.map(k => World.MONU[k]).join(' · ')}</p>` : ''}
       <div class="lbl">Askerî güç (tahmini)</div>${pw.map(x => `<div class="pbar"><span>${x.f} ${esc(x.n)}</span><i><b style="width:${Math.round(x.m)}%;background:${x.c}"></b></i></div>`).join('')}
       <button class="btn wide" id="rOk">Devam</button></div>`;
     Sound.play('page'); await new Promise(r => $('#rOk').onclick = () => { Sound.play('click'); r(); });
@@ -1660,6 +1714,7 @@ const Game = (() => {
     el.ov.hidden = false;
     el.ov.innerHTML = `<div class="ov bookov"><div class="book"><div class="cover"><small>Ortaöğretim · Ders Kitabı · Cilt I</small><h2>${esc(G.country.full)} Tarihi</h2><div class="sub">Ünite: ${esc(END[0])} · ${G.t} tur</div><span class="ep">"${esc(ep)}"</span></div><p class="free">Bu kitap Başkanlık Makamınca parasız dağıtılmaktadır. Satılamaz. Karalanamaz.</p>
       <div class="pages">${chap.map(c => `<h4>${c.t}. Dönem</h4><ul>${c.items.map(i => `<li>${esc(i.text)}</li>`).join('')}</ul>`).join('')}
+      ${World.monuments().length ? `<h4>Anıtlar</h4><p style="margin:0">🏛️ ${World.monuments().map(k => World.MONU[k]).join(' · ')}</p>` : ''}
       <h4>Rakip liderler</h4><div class="rlist">${G.rivals.map(r => `<div>${RIVAL_ART[r.id] ? `<img src="${RIVAL_ART[r.id]}" alt="">` : r.face}<small>${esc(r.leader)}<br>${r.ally ? 'müttefik oldu' : r.rel > 20 ? 'dost kaldı' : r.rel < -20 ? 'küs kaldı' : 'mesafeli'}</small></div>`).join('')}</div>
       <h4>Halk desteği</h4><svg class="spark" viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="none" aria-label="Halk desteği grafiği"><line x1="0" x2="${w}" y1="${hgt - 4 - .5 * (hgt - 8)}" y2="${hgt - 4 - .5 * (hgt - 8)}" stroke="#b8bcd6" stroke-dasharray="4 4" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="#1d3a80" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
       <p class="end">${esc(END[1])} Tarih seni "${esc(ep)}" olarak anacak.</p>
@@ -1683,6 +1738,7 @@ const Game = (() => {
     World.init($('#c'));
     $('#bIntel').onclick = showIntel; $('#bCab').onclick = showCabinet;
     $('#bSet').onclick = showSettings; applySettings();
+    World.onMonument = (k, name) => { toast(`🏛️ Anıt dikildi: ${name}!`, 3500); buzz([30, 30, 30]); };
     $('#bBig').onclick = () => { if ([0, 1, 3].includes(curPhase) && el.ov.hidden) bigPicture(); else toast('Büyük resme bu aşamada bakamazsın.'); };
     title();
   }
