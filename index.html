@@ -423,6 +423,16 @@ body.an .book .cover{background:#0e1a33;border:2px solid #c9a13b} body.an .book 
 .sheetw.flipin{animation:sheetFlipIn .45s var(--pop)}
 @keyframes sheetFlipIn{from{transform:perspective(1000px) rotateY(-88deg) scale(.96)}}
 .flychip{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 6px 14px rgba(59,47,74,.3);text-align:center}
+/* v2.3 */
+.st.bump{animation:statBump .45s var(--pop)}
+@keyframes statBump{30%{transform:scale(1.18) rotate(-2deg)}60%{transform:scale(.96)}}
+.ovbit{position:fixed;top:0;z-index:70;pointer-events:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.ovtom,.ovsplat{position:fixed;z-index:70;pointer-events:none;width:46px;height:46px;margin:-23px 0 0 -23px}
+.ovtom{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a70,#d9483b 55%,#a32d22);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.ovtom::after{content:"";position:absolute;left:16px;top:-5px;width:14px;height:9px;background:#5f9e57;clip-path:polygon(50% 100%,0 0,35% 40%,50% 0,65% 40%,100% 0)}
+.ovsplat{width:96px;height:96px;margin:-48px 0 0 -48px;background:#d9483b;opacity:.9;clip-path:polygon(50% 0,58% 30%,80% 8%,70% 38%,100% 35%,74% 55%,96% 78%,64% 68%,60% 100%,46% 72%,22% 96%,30% 64%,0 62%,26% 46%,6% 18%,38% 32%)}
+.vbar.close{animation:heart .7s ease-in-out infinite}
+@keyframes heart{0%,100%{transform:scale(1)}15%{transform:scale(1.04)}30%{transform:scale(.99)}45%{transform:scale(1.03)}}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
 .shake{animation:hshake .5s}
 @keyframes hshake{20%{transform:translateX(-8px) rotate(-1.5deg)}40%{transform:translateX(7px) rotate(1.2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -1409,6 +1419,7 @@ const Game = (() => {
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
   const buzz = p => { if (meta.settings && meta.settings.haptic === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
   const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true }, meta.settings || {}));
+  const landOk = l => !!SET().testLand || meta.legacy >= Sim.LANDS[l].need;
   function applySettings() { const st = SET(); document.body.classList.toggle('big', st.big); document.body.classList.toggle('calm', st.calm); REDUCED = st.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; Sound.vol(st.music / 100, st.sfx / 100); }
   function showSettings() {
     Sound.init(); applySettings(); const st = SET(); Sound.play('click');
@@ -1418,7 +1429,8 @@ const Game = (() => {
       <div class="srow"><span>🔠 Metin</span><div class="seg" data-k="big"><button data-v="0">Normal</button><button data-v="1">Büyük</button></div></div>
       <div class="srow"><span>🎞️ Hareket</span><div class="seg" data-k="calm"><button data-v="0">Tam</button><button data-v="1">Azaltılmış</button></div></div>
       <div class="srow"><span>📳 Titreşim</span><div class="seg" data-k="haptic"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
-      <p class="hint">Ayarlar bu cihazda saklanır.</p>`);
+      <div class="srow"><span>🧪 Test: Anadolu açık</span><div class="seg" data-k="testLand"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+      <p class="hint">Ayarlar bu cihazda saklanır. Test anahtarı kilitli ülkeyi miras puanı beklemeden açar; bu oyunlar skor tablosuna yazılmaz.</p>`);
     const sync = () => el.modal.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!st[sg.dataset.k])));
     sync();
     el.modal.querySelectorAll('.seg button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; st[k] = b.dataset.v === '1'; saveMeta(); applySettings(); sync(); Sound.play('click'); if (k === 'haptic') buzz(25); });
@@ -1473,15 +1485,17 @@ const Game = (() => {
   let nextAnim = '';
   function sheetOut(kind = 'out') { const w = el.panel.querySelector('.sheetw'); if (!w || REDUCED) return Promise.resolve(); w.classList.add(kind); return wait(kind === 'flipout' ? 190 : 230); }
   const STATBOX = { cash: 'sCash', appr: 'sAppr', soft: 'sSoft', hard: 'sHard' };
+  function statOne(k) { if (!G) return; if (k === 'cash') setStat('sCash', Math.round(G.cash)); else if (k === 'appr') setStat('sAppr', Math.round(G.appr), v => v + '%'); else if (k === 'soft') setStat('sSoft', Math.floor(G.soft)); else if (k === 'hard') setStat('sHard', Math.floor(G.hard)); }
   function flyChips(root) {
-    if (REDUCED || !root) return;
+    if (REDUCED || !root) return Promise.resolve(); const all = [];
     root.querySelectorAll('.chip[data-k]').forEach((c, i) => {
       const id = STATBOX[c.dataset.k]; if (!id) return; const a = c.getBoundingClientRect(), bx = $('#' + id).getBoundingClientRect(); if (!a.width) return;
       const g = c.cloneNode(true); g.classList.add('flychip'); Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px' }); document.body.appendChild(g);
       const dx = bx.left + bx.width / 2 - (a.left + a.width / 2), dy = bx.top + bx.height / 2 - (a.top + a.height / 2);
-      g.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .45}px,${dy * .5 - 70}px) scale(1.2)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .15 }], { duration: 700, delay: 300 + i * 110, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'both' })
-        .finished.then(() => { g.remove(); const box = $('#' + id); box.classList.remove('up', 'down'); void box.offsetWidth; box.classList.add(c.classList.contains('down') ? 'down' : 'up'); Sound.play('tick'); }, () => g.remove());
+      all.push(g.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .45}px,${dy * .5 - 70}px) scale(1.2)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .15 }], { duration: 700, delay: 300 + i * 110, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'both' })
+        .finished.then(() => { g.remove(); statOne(c.dataset.k); const box = $('#' + id); box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); Sound.play('tick'); }, () => g.remove()));
     });
+    return Promise.all(all);
   }
   function flyCoin(a, b) {
     const c = document.createElement('div'); c.className = 'dragcoin'; document.body.appendChild(c); const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 110;
@@ -1523,10 +1537,10 @@ const Game = (() => {
     const o = +old; box.classList.remove('up', 'down'); void box.offsetWidth; box.classList.add(val > o ? 'up' : 'down');
     const tok = (b._tok = (b._tok || 0) + 1); Tw.add(.75, t => { if (b._tok === tok) b.textContent = f(Math.round(o + (val - o) * t)); }, ease.out);
   }
-  function renderHUD() {
+  function renderHUD(hold) {
     if (!G) return; const T = Sim.TERM_LEN, inTerm = Math.max(1, ((G.t - 1) % T) + 1);
     $('#hCountry').textContent = G.country.full; $('#hTurn').textContent = `${Math.min(G.term, Sim.MAX_TERMS)}. Dönem · Tur ${inTerm}/${T}`;
-    setStat('sCash', Math.round(G.cash)); setStat('sAppr', Math.round(G.appr), v => v + '%'); setStat('sSoft', Math.floor(G.soft)); setStat('sHard', Math.floor(G.hard));
+    if (!hold) ['cash', 'appr', 'soft', 'hard'].forEach(statOne);
     const left = T - inTerm; setStat('sElec', left, v => v === 0 ? 'Şimdi' : v + ' tur');
     if (G.mission) { const ok = G.mission.check(G); $('#mMis').innerHTML = `🎯 ${esc(G.mission.t)} <b>${ok ? '✓' : Math.round(clamp(G.mission.prog(G), 0, 1) * 100) + '%'}</b>`; }
     const pl = Sim.poll(G); $('#mPoll').textContent = `🗳 Anket %${pl.est} ±${pl.err}`;
@@ -1541,7 +1555,7 @@ const Game = (() => {
     el.ov.hidden = false; const run = loadRun();
     el.ov.innerHTML = `<div class="ov title">
       <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 2.2 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
+      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 2.3 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
       <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>
@@ -1549,7 +1563,7 @@ const Game = (() => {
       <div class="seedrow"><input id="seed" value="${randSeed()}" maxlength="24" autocomplete="off" spellcheck="false"><button class="btn ghost" id="reroll" aria-label="Rastgele tohum">🎲</button></div>
       <div class="preview" id="prev"></div>
       <div class="lbl">Ülke</div>
-      <div class="lands"><button class="land ${selLand ? '' : 'sel'}" data-land="">🎲<b>Kurgusal ülke</b><small>Tohumdan doğar, her seferinde farklı.</small></button>${(() => { const L = Sim.LANDS.anadolu, ok = meta.legacy >= L.need; return `<button class="land anadolu ${selLand === 'anadolu' ? 'sel' : ''} ${ok ? '' : 'locked'}" data-land="anadolu" ${ok ? '' : 'aria-disabled="true"'}>🌷<b>Anadolu</b><small>${ok ? 'Misafirperver, mehterli, kültür dolu.' : `🔒 ${L.need} miras puanı · ${Math.max(0, L.need - meta.legacy)} kaldı`}</small></button>`; })()}</div>
+      <div class="lands"><button class="land ${selLand ? '' : 'sel'}" data-land="">🎲<b>Kurgusal ülke</b><small>Tohumdan doğar, her seferinde farklı.</small></button>${(() => { const L = Sim.LANDS.anadolu, ok = landOk('anadolu'); return `<button class="land anadolu ${selLand === 'anadolu' ? 'sel' : ''} ${ok ? '' : 'locked'}" data-land="anadolu" ${ok ? '' : 'aria-disabled="true"'}>🌷<b>Anadolu</b><small>${ok ? 'Misafirperver, mehterli, kültür dolu.' : `🔒 ${L.need} miras puanı · ${Math.max(0, L.need - meta.legacy)} kaldı`}</small></button>`; })()}</div>
       <div id="landInfo"></div>
       <div class="lbl">Miras yeteneği <small>· ${meta.legacy} miras puanı</small></div>
       <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
@@ -1558,7 +1572,7 @@ const Game = (() => {
       <p class="foot"><button class="lnk" id="tLB">🏆 Günün Ülkesi skor tablosu</button><br>En iyi skor: ${meta.best} · Tamamlanan görev: ${meta.runs} · Aynı tohum = aynı ülke, aynı kriz sırası.</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').innerHTML = `<small>Yöneteceğin ülke</small>${esc(c.full)}`; };
     const landInfo = show => { const L = Sim.LANDS.anadolu; $('#landInfo').innerHTML = show ? `<div class="ruh"><b>🌷 Anadolu Ruhu</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
-    el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && meta.legacy < Sim.LANDS[l].need) { Sound.init(); Sound.play('bad'); landInfo(true); toast(`Anadolu ${Sim.LANDS[l].need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; document.body.classList.toggle('an', l === 'anadolu'); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
+    el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true); toast(`Anadolu ${Sim.LANDS[l].need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; document.body.classList.toggle('an', l === 'anadolu'); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
     inp.oninput = upd; upd(); if (selLand) landInfo(true);
     $('#reroll').onclick = () => { inp.value = randSeed(); upd(); };
     el.ov.querySelectorAll('.perk').forEach(b => b.onclick = () => { selPerk = b.dataset.id; el.ov.querySelectorAll('.perk').forEach(x => x.classList.toggle('sel', x === b)); });
@@ -1606,7 +1620,7 @@ const Game = (() => {
       s.querySelectorAll('.opt').forEach(b => b.onclick = async () => {
         s.querySelectorAll('.opt').forEach(x => x.disabled = true); b.classList.add('picked'); Sound.play('stamp');
         const st = document.createElement('div'); st.className = 'mstamp'; st.textContent = c.kind === 'news' ? 'Görüldü' : c.kind === 'coup' ? 'Emir verildi!' : 'Onaylandı!'; s.appendChild(st);
-        if (REC) REC.c.push(+b.dataset.i); buzz(12); const r = Sim.choose(G, c, +b.dataset.i); renderHUD(); await wait(480);
+        if (REC) REC.c.push(+b.dataset.i); buzz(12); const r = Sim.choose(G, c, +b.dataset.i); renderHUD(c.kind !== 'news'); await wait(480);
         if (c.kind === 'news') { res(); return; }
         World.sync(G); react(r.delta, 150);
         if (r.good === true) Sound.play('good'); else if (r.good === false) Sound.play('bad');
@@ -1614,7 +1628,7 @@ const Game = (() => {
         const lbl = r.good === true ? 'Şans yüzüne güldü' : r.good === false ? 'Eyvah' : 'Karar verildi';
         await sheetOut('flipout'); nextAnim = 'flipin'; Sound.play('flip');
         const s2 = sheet(`<div class="card">${evr}<div class="kind">${lbl}</div><p class="res">${esc(r.msg || 'Karar uygulandı. Sonuçlarını zamanla göreceğiz.')}</p>${chips(r.delta)}${r.pending ? '<p class="hint">Bu kararın gecikmeli bir etkisi olabilir…</p>' : ''}<button class="btn wide" id="cont">${G.over ? 'Tarih Kitabını Aç' : 'Devam'}</button></div>`, 'card', false, UCK[c.kind]);
-        flyChips(s2); $('#cont', s2).onclick = () => { Sound.play('click'); res(); };
+        flyChips(s2).then(() => renderHUD()); $('#cont', s2).onclick = () => { Sound.play('click'); res(); };
       });
     });
   }
@@ -1692,10 +1706,10 @@ const Game = (() => {
 
   async function resultPhase(rep) {
     if (rep.mission) { rep.notes.unshift(rep.mission.ok ? `🎯 Dönem hedefi tamam: ${rep.mission.t} (Halk +4)` : `🎯 Dönem hedefi kaçtı: ${rep.mission.t}`); if (rep.mission.ok) setTimeout(() => World.fx('confetti', 'palace'), 600); }
-    setPhase(3); Sound.setMood('calm'); World.frame('result'); World.setEvening(true); World.clearCoins(); World.sync(G); renderHUD(); react(rep.delta, 500); Sound.play('page');
+    setPhase(3); Sound.setMood('calm'); World.frame('result'); World.setEvening(true); World.clearCoins(); World.sync(G); renderHUD(true); react(rep.delta, 500); Sound.play('page');
     await sheetOut(); const btn = rep.election ? 'Seçim Gecesi →' : G.over ? 'Tarih Kitabını Aç' : 'Sonraki Tur →';
     const s = sheet(`<div class="news"><div class="mast"><span>${esc(G.country.core)} Postası</span><span>Tur ${G.t} · Fiyatı 1 simit</span></div><h2>${esc(rep.headline)}</h2><div class="subs">${rep.subs.map(x => `<p>— ${esc(x)}</p>`).join('')}</div>${chips(rep.delta)}${rep.notes.length ? `<ul class="notes">${rep.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div><button class="btn wide" id="bNext">${btn}</button>`, 'result');
-    flyChips(s); await new Promise(r => $('#bNext', s).onclick = () => { Sound.play('click'); r(); });
+    flyChips(s).then(() => renderHUD()); await new Promise(r => $('#bNext', s).onclick = () => { Sound.play('click'); r(); });
     if (rep.election) await electionNight(rep.election);
   }
 
@@ -1712,6 +1726,25 @@ const Game = (() => {
     return { seed: G.seedStr, provs, R0, tot: cells.length };
   }
   const hexPath = (x, y, r) => { let d = ''; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; d += (i ? 'L' : 'M') + (x + Math.cos(a) * r).toFixed(1) + ' ' + (y + Math.sin(a) * r).toFixed(1); } return d + 'Z'; };
+  function ovRain(won) {
+    if (REDUCED) return; const host = el.ov, W0 = innerWidth, H0 = innerHeight;
+    if (won) {
+      const cols = ['#e2674f', '#f0b43c', '#4690b3', '#5f9e57', '#e98aa0', '#9d8bc4', '#fff6e6'];
+      for (let i = 0; i < 70; i++) {
+        const d = document.createElement('i'); d.className = 'ovbit'; d.style.background = cols[i % cols.length]; d.style.left = (Math.random() * W0) + 'px'; d.style.width = (6 + Math.random() * 6) + 'px'; d.style.height = (9 + Math.random() * 8) + 'px'; host.appendChild(d);
+        const dx = (Math.random() - .5) * 120, rot = (Math.random() - .5) * 1440, dur = 2200 + Math.random() * 1800;
+        d.animate([{ transform: 'translate(0,-30px) rotate(0deg)' }, { transform: `translate(${dx}px,${H0 + 40}px) rotate(${rot}deg)` }], { duration: dur, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+      }
+    } else {
+      for (let i = 0; i < 7; i++) setTimeout(() => {
+        const x = 40 + Math.random() * (W0 - 80), y = 120 + Math.random() * (H0 * .55), t = document.createElement('i'); t.className = 'ovtom'; t.style.left = x + 'px'; t.style.top = y + 'px'; host.appendChild(t);
+        t.animate([{ transform: `translate(${(Math.random() - .5) * 200}px,${H0 - y + 60}px) scale(.5) rotate(0deg)` }, { transform: 'translate(0,0) scale(1.1) rotate(300deg)' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => {
+          t.className = 'ovsplat'; t.style.rotate = (Math.random() * 360) + 'deg'; Sound.play('drop'); buzz(15);
+          t.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.25)', opacity: 1, offset: .15 }, { transform: 'scale(1.15)', opacity: .9, offset: .7 }, { transform: 'scale(1.15) translateY(18px)', opacity: 0 }], { duration: 2600, easing: 'ease-out', fill: 'forwards' }).finished.then(() => t.remove(), () => t.remove());
+        }, () => t.remove());
+      }, i * 260);
+    }
+  }
   function electionNight(e) {
     return new Promise(async res => {
       hidePanel(); Sound.setMood('tense'); el.ov.hidden = false;
@@ -1734,12 +1767,12 @@ const Game = (() => {
         g.classList.add(me ? 'me' : 'op', 'pop'); if (Math.abs(p.v - 50) > 10) g.classList.add('big'); el.ov.querySelector(`.pvl text[data-i="${i}"]`).classList.add('on');
         if (me) won++; cum += p.v * p.cells.length; cells += p.cells.length; const avg = cum / cells;
         $('#eline').textContent = `${p.name}: %${p.v} ${me ? 'senin! 🎉' : 'Karşıoğlu aldı…'}`; $('#vfill').style.width = avg + '%'; $('#vnum').textContent = '%' + avg.toFixed(1); $('#vprov').textContent = `${won}/${provs.length} il senin`;
-        Sound.play(me ? 'pop' : 'tick'); await wait(step);
+        Sound.play(me ? 'pop' : 'tick'); $('.vbar', el.ov).classList.toggle('close', Math.abs(avg - 50) < 3); await wait(step);
       }
       $('#vfill').style.width = e.vote + '%'; $('#vnum').textContent = '%' + e.vote.toFixed(1);
       $('#eline').textContent = e.won ? `Ülke genelinde %${e.vote}. ${won} il seni seçti.` : `Ülke genelinde %${e.vote}. Muhalefet kazandı.`;
       $('#vres').innerHTML = `<span class="stamp big ${e.won ? 'good' : 'bad'}">${e.won ? 'KAZANDIN!' : 'KAYBETTİN'}</span><p>${e.won ? (e.final ? 'Üç dönem! Tarih kitapları senin için yeni bir cilt açıyor.' : 'Halk sana bir dönem daha verdi. Balayı başladı: Halk +5.') : 'Halk değişim istedi. Bay Karşıoğlu balkona çıktı, bıyığını sıvazlıyor. Valizler kapıda, kedi de geliyor.'}</p><button class="btn wide" id="eOk">${e.won && !e.final ? `${e.term + 1}. Döneme Başla` : 'Tarih Kitabını Aç'}</button>`;
-      buzz(e.won ? [30, 40, 30] : [120, 60, 120]); if (e.won) { Sound.play('fanfare'); World.fireworks(7); World.fx('confetti', 'palace'); } else { Sound.play('boo'); World.shake(.7); World.fx('tomato', 'palace'); flash('#ff3b3b', .35); }
+      buzz(e.won ? [30, 40, 30] : [120, 60, 120]); if (e.won) { Sound.play('fanfare'); World.fireworks(7); World.fx('confetti', 'palace'); } else { Sound.play('boo'); World.shake(.7); World.fx('tomato', 'palace'); flash('#ff3b3b', .35); } ovRain(e.won);
       $('#eOk').onclick = () => { Sound.play('click'); el.ov.hidden = true; Sound.setMood('calm'); renderHUD(); res(); };
     });
   }
@@ -1766,6 +1799,7 @@ const Game = (() => {
   const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
   function lbInit() { if (LB.ready) return LB.ready; const c = window.claude; if (!c || !c.use) return (LB.ready = Promise.resolve(false)); LB.ready = withTimeout(Promise.all([c.use('db'), c.use('user')]), 10000).then(r => { if (!r) return false; LB.db = r[0]; LB.user = r[1]; return !!(LB.db && LB.user); }).catch(() => false); return LB.ready; }
   async function lbSubmit(entry) {
+    if (G && G.land && meta.legacy < Sim.LANDS[G.land].need) return { ok: false, why: 'test' };
     if (!await lbInit()) return { ok: false, why: 'none' };
     try { const id = await LB.user.id(); if (!id) return { ok: false, why: 'anon' }; const ref = LB.db.doc('scores/' + id); const cur = await ref.get(); const d = cur.exists ? cur.data() : null; if (d && d.day === entry.day && d.score >= entry.score) return { ok: true, kept: d.score }; await ref.set(entry); return { ok: true }; }
     catch (e) { return { ok: false, why: e && e.code }; }
@@ -1896,7 +1930,7 @@ const Game = (() => {
     if (G.over === 'efsane') { World.fireworks(10); Sound.play('fanfare'); } else Sound.play('page');
     if (G.seedStr === dailySeed()) {
       const box = $('#lbbox'); const entry = { day: G.seedStr, land: G.land || '', score: sc, country: G.country.core, ep, wins: G.duelWins, turns: G.t, over: G.over, at: Date.now(), log: TURNS.concat(REC ? [REC] : []) };
-      lbSubmit(entry).then(async r => { if (!box) return; if (!r.ok) { box.textContent = r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi (yalnızca görüntüleme izni olabilir).'; return; } const t = await lbTop(G.seedStr); const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept ? `Bugünkü rekorun ${r.kept} duruyor.` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
+      lbSubmit(entry).then(async r => { if (!box) return; if (!r.ok) { box.textContent = r.why === 'test' ? '🧪 Test oyunu: skor tabloya yazılmadı.' : r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi (yalnızca görüntüleme izni olabilir).'; return; } const t = await lbTop(G.seedStr); const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept ? `Bugünkü rekorun ${r.kept} duruyor.` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
     }
     bookImage(ep, END[0], sc).then(u => { const im = $('#shareimg'); if (im && u) { im.src = u; im.hidden = false; $('#sharehint').hidden = false; } }).catch(() => { });
     $('#bCopy').onclick = () => { const ta = $('#ctext'); const ok = () => toast('Özet kopyalandı. Paylaş bakalım!'); try { navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); }); } catch (e) { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); } };
