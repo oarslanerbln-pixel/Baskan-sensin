@@ -63,7 +63,7 @@ if (shots) await page.screenshot({ path: shots + '/0-title.png' });
 await page.fill('#seed', 'SMOKE1');
 await page.click('#go');
 let steps = 0, shot = 1; const seen = new Set();
-while (steps++ < 600) {
+while (steps++ < 1500) {
   await page.waitForTimeout(120);
   const state = await page.evaluate(() => {
     const q = s => document.querySelector(s); const vis = e => e && !e.disabled && e.offsetParent !== null;

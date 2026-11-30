@@ -35,3 +35,8 @@ NODE_PATH=$(npm root -g) node tests/smoke.mjs --three path/to/three.min.js --sho
 The test checks determinism (same seed + same choices give the same history), prints a balance table for naive and smart bot policies, and auto-plays a full run through to the history book with zero console errors. `--three` serves a local three.js copy when the CDN is unreachable.
 
 See [ROADMAP.md](ROADMAP.md).
+
+## İçerik düzenleme
+- Olay kartları `content/events.js` (temel) ve `content/events_anadolu.js` (Anadolu) dosyalarındadır; alan açıklamaları dosyanın başında.
+- Düzenledikten sonra `python3 tools/build_content.py` çalıştır: kartlar `index.html` içine gömülür (oyun tek dosya kalır).
+- Denge kontrolü: `node tools/balance.mjs --n 1000 --three <three.min.js>` (rastgele / akıllı / şahin / Anadolu politikalarıyla 1000 oyun).
