@@ -2,6 +2,10 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [Yayınlanmadı]
+### Eklendi
+- Kapak görseli (`assets/kapak.jpg`, 1200×630): oyunun gerçek 3D adası ve lacivert-altın logo; Artifact galerisi ve link önizlemesi için `artifact-thumbnail` olarak bağlı, README'nin başında.
+
 ## [3.9.0] — 2026-12-01
 ### Eklendi
 - **Hileye kapalı Günün Ülkesi skor tablosu.** Sunucu gerekmeden: simülasyon deterministik olduğu için tabloyu açan her tarayıcı, her skorun kayıtlı hamlelerini yeniden oynatır ve skoru kendisi hesaplar. Tutmayan skorlar gösterilmez ("doğrulanamayan N skor gizlendi"); doğrulananlarda ✓ işareti var.

@@ -1,5 +1,7 @@
 # Başkan Sensin
 
+![Başkan Sensin](assets/kapak.jpg)
+
 Mobile-first, low-poly 3D country-management strategy game (Turkish UI). Fictional countries, fictional leaders.
 
 **F0 prototype:** a single file, `index.html` (Three.js r128 from cdnjs + HTML/CSS UI + WebAudio). Open it in any browser; it is also published as a Claude Artifact link for phones.
