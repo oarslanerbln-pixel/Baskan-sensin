@@ -60,6 +60,7 @@ det.res.forEach(([s, r]) => { const o = JSON.parse(r); console.log(`  ${s.padEnd
 
 // 2) UI autoplay through a whole run.
 if (shots) await page.screenshot({ path: shots + '/0-title.png' });
+await page.evaluate(() => { const d = document.querySelector('#custom'); if (d) d.open = true; });
 await page.fill('#seed', 'SMOKE1');
 await page.click('#go');
 let steps = 0, shot = 1; const seen = new Set();

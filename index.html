@@ -65,6 +65,8 @@ button:disabled{cursor:not-allowed}
 
 /* Diorama labels: paper tags on string */
 #labels{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#grade{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse 120% 85% at 50% 42%,rgba(0,0,0,0) 55%,rgba(40,30,60,.28) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.85}
+body.cine #grade{opacity:1}
 .bl{position:absolute;left:0;top:0;white-space:nowrap;font:600 11.5px var(--body);padding:3px 9px 3px 15px;background:var(--cream);border-radius:3px 9px 9px 3px;display:flex;gap:5px;align-items:center;will-change:transform;filter:drop-shadow(0 2px 2px rgba(59,47,74,.28));transition:opacity .4s,background .2s}
 .bl::before{content:"";position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--kraft2)}
 .bl .n{min-width:19px;height:19px;border-radius:50%;background:var(--mustard);color:var(--plum);display:none;place-items:center;font:11px var(--display)}
@@ -475,6 +477,48 @@ body.an .gorow{background:var(--grain),var(--cream)}
   .stats{gap:3px}
   .mchip{padding:7px 6px}
 }
+/* v2.8: title menu */
+.tmenu{padding-bottom:16px}
+.tmenu .hero{height:clamp(170px,30vh,250px);position:relative}
+.tmenu .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(59,47,74,.35))}
+.tmenu .tset{position:absolute;top:12px;right:12px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,246,230,.92);font-size:20px;box-shadow:0 3px 0 rgba(59,47,74,.25)}
+.tmenu .logo{margin:-74px 0 4px;position:relative;z-index:2;align-items:center}
+.tmenu .logo span+span{transform:rotate(-3deg) translateX(10px)}
+.tmenu .tagline{text-align:center;margin:4px 0 14px}
+.tbtns{display:flex;flex-direction:column;gap:10px}
+.btn.big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 16px;min-height:64px;width:100%}
+.btn.big b{font:23px var(--display);font-weight:normal}
+.btn.big small{font:500 13px var(--body);opacity:.92;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.big:not(.ghost):not(.resume){animation:goGlow 2.6s ease-in-out infinite}
+@keyframes goGlow{50%{box-shadow:0 4px 0 #a9452f,0 0 0 6px rgba(226,103,79,.18),0 10px 18px rgba(59,47,74,.25)}}
+.btn.resume{background:var(--leaf);box-shadow:0 4px 0 #3f7a3a,0 8px 14px rgba(59,47,74,.2)}
+.tbtns .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbtns .row2 .btn{font-size:17px;white-space:nowrap;padding:10px 8px}
+.custom{margin-top:14px;background:var(--cream);border-radius:8px 12px 9px 11px;box-shadow:0 3px 0 rgba(59,47,74,.15);padding:0 12px}
+.custom summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;cursor:pointer;font:17px var(--display);color:var(--plum)}
+.custom summary::-webkit-details-marker{display:none}
+.custom summary em{font:500 12.5px var(--body);font-style:normal;color:var(--plum2);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom summary span{white-space:nowrap;flex:none}
+.custom summary span::after{content:" ▾";color:var(--coral)}
+.custom[open] summary span::after{content:" ▴"}
+.custom[open]{padding-bottom:12px}
+.custom .lbl:first-of-type{margin-top:2px}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tstats span{display:flex;flex-direction:column;align-items:center;background:rgba(255,246,230,.55);border-radius:8px;padding:7px 4px;font:500 11.5px var(--body);color:var(--plum2)}
+.tstats b{font:20px var(--display);font-weight:normal;color:var(--coral)}
+.tmenu .foot{text-align:center;margin-top:10px}
+body.an .tmenu .tset{background:#fff}
+/* phase banner */
+#pban{position:fixed;left:50%;margin-left:-140px;width:280px;z-index:27;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 14px 11px;background:var(--grain),var(--cream);border-top:6px solid var(--pc);border-radius:4px 4px 14px 14px;box-shadow:0 10px 22px rgba(59,47,74,.3);transform-origin:50% 0;text-align:center}
+#pban::before,#pban::after{content:"";position:absolute;top:-6px;width:22px;height:30px;background:var(--pc);filter:brightness(.88);z-index:-1}
+#pban::before{left:-12px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
+#pban::after{right:-12px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+#pban .pk{font:600 11.5px var(--body);color:var(--plum2);letter-spacing:.08em;text-transform:uppercase}
+#pban b{font:30px/1 var(--display);font-weight:normal;color:var(--plum);letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+#pban b i{font-style:normal;font-size:24px}
+#pban small{font:500 13.5px var(--body);color:var(--plum2)}
+#phase li.hit{animation:tabHit .45s var(--pop)}
+@keyframes tabHit{40%{transform:translateY(-3px) scale(1.18) rotate(-2deg)}}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
 .shake{animation:hshake .5s}
 @keyframes hshake{20%{transform:translateX(-8px) rotate(-1.5deg)}40%{transform:translateX(7px) rotate(1.2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -485,6 +529,7 @@ body.an .gorow{background:var(--grain),var(--cream)}
 
 <canvas id="c" aria-label="Ülke dioraması"></canvas>
 <div id="grain"></div>
+<div id="grade" aria-hidden="true"></div>
 <div id="labels"></div>
 <div id="hud" class="off">
   <div class="fisw"><div class="fis">
@@ -1132,6 +1177,7 @@ const World = (() => {
     W.hemi = new THREE.HemisphereLight(0xfff4e0, 0x9a8670, .64); S.add(W.hemi);
     W.sun = new THREE.DirectionalLight(0xfff0d8, .8); W.sun.position.set(-10, 22, 15); W.sun.castShadow = true;
     Object.assign(W.sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); W.sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); W.sun.shadow.bias = -.0005; W.sun.shadow.normalBias = .02; S.add(W.sun);
+    W.rim = new THREE.DirectionalLight(0xcfe3ff, .32); W.rim.position.set(12, 9, -20); S.add(W.rim);
     W.win = new THREE.MeshPhongMaterial({ color: 0x4a3c52, emissive: 0x000000, map: TEX, shininess: 0 });
     buildSea(); buildBackdrop(); buildHome(); buildBuildings(); buildHouses(); buildTrees(); buildCrowd(); buildCars(); buildBirds(); buildWalkers(); initParticles();
     resize(); addEventListener('resize', resize); bindPointer(); fold(); requestAnimationFrame(loop);
@@ -1140,7 +1186,20 @@ const World = (() => {
     W.sea = [];
     [[9.0, 11.7], [11.5, 15], [14.8, 19.6], [19.4, 28]].forEach(([a, b], i) => { const m = flatLayer(ringS(a, b, .03, i * 2.1, 16 + i * 5), .16, -.08 - i * .17, PAL.sea[i], S, { cast: false }); m.userData = { y0: m.position.y, ph: i * 1.3 }; W.sea.push(m); });
     const deep = new THREE.Mesh(new THREE.CircleGeometry(160, 48), PM(PAL.deep)); deep.rotation.x = -Math.PI / 2; deep.position.y = -.85; deep.receiveShadow = true; S.add(deep);
-    for (let i = 0; i < 2; i++) { const g = new THREE.Group(); card(polyS([[-.55, .18], [.55, .18], [.38, -.05], [-.38, -.05]]), i ? PAL.coral : PAL.cream, g); card(polyS([[0, .2], [0, 1.05], [.5, .25]]), i ? PAL.cream : PAL.mustard, g, .02, 0, -.02, .05); S.add(g); W.boats.push({ g, a: i * 2.4 + .6, r: 13 + i * 3.5, sp: .04 + i * .02 }); }
+    for (let i = 0; i < 4; i++) { const g = new THREE.Group(); card(polyS([[-.55, .18], [.55, .18], [.38, -.05], [-.38, -.05]]), [PAL.cream, PAL.coral, PAL.sea[3], PAL.mustard][i], g); card(polyS([[0, .2], [0, 1.05], [.5, .25]]), [PAL.mustard, PAL.cream, PAL.cream, PAL.coral][i], g, .02, 0, -.02, .05); S.add(g); W.boats.push({ g, a: i * 1.7 + .6, r: 12.5 + i * 2.6, sp: (.035 + (i % 2) * .02) * (i === 2 ? -1 : 1) }); }
+    // paper wave crests bobbing on the outer rings
+    W.waves = []; const crest = new THREE.Shape(); crest.moveTo(-.7, 0); crest.quadraticCurveTo(-.35, .32, 0, .1); crest.quadraticCurveTo(.35, .32, .7, 0); crest.lineTo(.55, 0); crest.quadraticCurveTo(.35, .16, 0, -.02); crest.quadraticCurveTo(-.35, .16, -.55, 0); crest.closePath();
+    for (let i = 0; i < 26; i++) { const g = new THREE.Group(), a = vr() * 6.28, r = 11.5 + vr() * 13; g.position.set(Math.cos(a) * r, -.12, Math.sin(a) * r); g.rotation.y = -a + Math.PI / 2; card(crest, 0xfffaf0, g, 0, 0, 0, .04, { cast: false }); S.add(g); W.waves.push({ g, ph: vr() * 6.28, sp: .6 + vr() * .5 }); }
+    // distant islets with a lighthouse and a palm
+    W.islets = [];
+    [[-24, -20, 2.4, 'light'], [27, -15, 1.8, 'palm'], [-31, 6, 1.5, 'palm'], [20, -30, 2.8, 'hut']].forEach(([x, z, r, kind], i) => {
+      const g = new THREE.Group(); g.position.set(x, -.2, z); S.add(g);
+      flatLayer(circleS(r), .3, .1, PAL.sand, g, { cast: false }); flatLayer(circleS(r * .72), .2, .22, PAL.meadow, g, { cast: false });
+      if (kind === 'light') { card(polyS([[-.32, 0], [.32, 0], [.2, 2.3], [-.2, 2.3]]), 0xfffaf0, g, 0, .2, 0, .3); card(rectS(.5, .28, 0, .7), PAL.tomato, g, 0, .2, .16, .05); card(rectS(.42, .28, 0, 1.5), PAL.tomato, g, 0, .2, .16, .05); card(polyS([[-.3, 2.3], [.3, 2.3], [0, 2.8]]), PAL.tomato, g, 0, .2, 0, .3); W.lampMat = new THREE.MeshLambertMaterial({ color: PAL.mustard, emissive: 0x000000 }); card(circleS(.16, 0, 2.42), PAL.mustard, g, 0, .2, .17, .04, { cast: false, mat: W.lampMat }); }
+      else if (kind === 'palm') { card(polyS([[-.07, 0], [.07, 0], [.14, 1.6], [0, 1.6]]), PAL.wood, g, 0, .2, 0, .1); for (let k = 0; k < 5; k++) { const f = new THREE.Group(); f.position.set(.07, 1.8, 0); f.rotation.z = -1.2 + k * .6; g.add(f); card(polyS([[0, 0], [.9, .15], [1.1, -.1], [.5, -.05]]), PAL.leaf, f, 0, 0, 0, .04, { cast: false }); } }
+      else { card(rectS(.9, .6), PAL.cream, g, 0, .2, 0, .5); card(polyS([[-.6, .6], [.6, .6], [0, 1.1]]), PAL.coral, g, 0, .2, 0, .55); card(polyS([[-.4, 0], [.4, 0], [0, 1.2]]), PAL.forest, g, .9, .2, -.3, .07); }
+      g.scale.setScalar(1.15); W.islets.push({ g, y0: -.2, ph: i * 1.7 }); pop(g, 40 + i * 3);
+    });
   }
   function buildBackdrop() {
     [0xcfd9c2, 0xb5c9b2, 0x9bb8a1].forEach((c, i) => { const w = 190, s = new THREE.Shape(); s.moveTo(-w / 2, -4); for (let x = -w / 2; x <= w / 2; x += 2.5) s.lineTo(x, 7 - i * 1.6 + Math.sin(x * .07 + i * 2) * 3.2 + Math.sin(x * .19 + i) * 1.3); s.lineTo(w / 2, -4); s.closePath(); const g = new THREE.Group(); g.position.set(0, -1, -62 + i * 6); S.add(g); card(s, c, g, 0, 0, 0, .4, { cast: false }); pop(g, 60 + i); });
@@ -1476,7 +1535,10 @@ const World = (() => {
     const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
     Tw.update(dt);
     W.sea.forEach(m => { m.position.y = m.userData.y0 + Math.sin(t * 1.1 + m.userData.ph) * .05; m.rotation.z = Math.sin(t * .25 + m.userData.ph) * .02; });
-    for (const bt of W.boats) { bt.a += dt * bt.sp; bt.g.position.set(Math.cos(bt.a) * bt.r, Math.sin(t * 2 + bt.a) * .1 - .05, Math.sin(bt.a) * bt.r); bt.g.rotation.z = Math.sin(t * 1.7 + bt.a) * .1; }
+    for (const bt of W.boats) { bt.a += dt * bt.sp; bt.g.position.set(Math.cos(bt.a) * bt.r, Math.sin(t * 2 + bt.a) * .1 - .05, Math.sin(bt.a) * bt.r); bt.g.rotation.y = Math.atan2(-Math.cos(bt.a), -Math.sin(bt.a)) + (bt.sp < 0 ? Math.PI : 0); bt.g.rotation.z = Math.sin(t * 1.7 + bt.a) * .1; }
+    for (const wv of W.waves) { const k = Math.sin(t * wv.sp + wv.ph); wv.g.position.y = -.14 + k * .06; wv.g.scale.set(.7 + (k + 1) * .25, Math.max(.05, (k + 1) * .5), 1); }
+    for (const il of W.islets) il.g.position.y = il.y0 + Math.sin(t * .8 + il.ph) * .04;
+    if (W.lampMat) W.lampMat.emissive.setRGB(W.eveT ? .9 : 0, W.eveT ? .6 + Math.sin(t * 3) * .2 : 0, 0);
     for (const c of W.cars) { c.a += dt * W.carSpeed * c.dir / c.r * 3; c.g.position.set(Math.cos(c.a) * c.r, GROUND + .06 + Math.abs(Math.sin(t * 9 + c.a * 5)) * .03, Math.sin(c.a) * c.r); c.g.scale.x = -Math.sin(c.a) * c.dir < 0 ? -1 : 1; }
     for (const b of W.birds) { b.a += dt * b.sp; b.g.position.set(Math.cos(b.a) * b.r, b.h + Math.sin(t * 1.5 + b.ph) * .4, Math.sin(b.a) * b.r); b.m.scale.y = .35 + Math.abs(Math.sin(t * 9 + b.ph)) * .9; b.g.rotation.z = Math.sin(t * 2 + b.ph) * .15; b.g.scale.x = Math.abs(b.g.scale.x) * (Math.sin(b.a) * b.sp > 0 ? -1 : 1); }
     W.walk.forEach((w, i) => { w.g.visible = !W.folded && i < W.walkN; if (!w.g.visible) return; w.a += dt * w.sp * w.dir; w.g.position.set(Math.cos(w.a) * w.r, GROUND + .06 + Math.abs(Math.sin(t * 8 + w.ph)) * .06, Math.sin(w.a) * w.r); w.g.scale.x = 1.15 * (-Math.sin(w.a) * w.dir < 0 ? -1 : 1); });
@@ -1639,7 +1701,24 @@ const Game = (() => {
   let toastT; function toast(msg, ms = 2600) { el.toast.textContent = msg; el.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.toast.classList.remove('on'), ms); }
   function flash(color, a = .45) { el.flash.style.transition = 'none'; el.flash.style.background = color; el.flash.style.opacity = a; requestAnimationFrame(() => requestAnimationFrame(() => { el.flash.style.transition = 'opacity .7s'; el.flash.style.opacity = 0; })); }
   function hudShake() { el.hud.classList.remove('shake'); void el.hud.offsetWidth; el.hud.classList.add('shake'); }
-  function setPhase(i) { curPhase = i; [...el.phase.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); }); coachClear(); if (G) coach(i); }
+  const PBAN = [['GÜNDEM', 'Masanda kararını bekleyen evraklar var', '📜', 'var(--mustard)'], ['BÜTÇE', 'Jetonları bakanlıklara dağıt', '🪙', 'var(--leaf)'], ['DİPLOMASİ', 'Komşunla tek hamlelik düello', '🤝', 'var(--rose)'], ['SONUÇ', 'Gazete turun özetini yazıyor', '🗞️', 'var(--sea)']];
+  function phaseBanner(i) {
+    const old = document.getElementById('pban'); if (old) old.remove();
+    const [t, sub, ic, col] = PBAN[i], b = document.createElement('div'); b.id = 'pban'; b.style.setProperty('--pc', col);
+    b.innerHTML = `<span class="pk">${i === 0 && G ? 'Tur ' + G.t + ' · ' : ''}${i + 1}/4</span><b><i>${ic}</i>${t}</b><small>${sub}</small>`;
+    const top = el.phase.getBoundingClientRect().bottom + 14; b.style.top = top + 'px'; document.body.appendChild(b); Sound.play('fwip');
+    if (REDUCED) { b.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1500 }).finished.then(() => b.remove(), () => b.remove()); return; }
+    const tab = el.phase.children[i].getBoundingClientRect(), br = b.getBoundingClientRect();
+    const dx = tab.left + tab.width / 2 - (br.left + br.width / 2), dy = tab.top + tab.height / 2 - (br.top + br.height / 2);
+    b.animate([
+      { transform: 'translateY(-60px) rotateX(80deg) scale(.8)', opacity: 0 },
+      { transform: 'translateY(6px) rotateX(-8deg) scale(1.04)', opacity: 1, offset: .14 },
+      { transform: 'translateY(0) rotateX(0) scale(1)', opacity: 1, offset: .22 },
+      { transform: 'translateY(0) rotate(-1deg) scale(1)', opacity: 1, offset: .74 },
+      { transform: `translate(${dx}px,${dy}px) scale(.22)`, opacity: .2 }
+    ], { duration: 2100, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' }).finished.then(() => { b.remove(); const tb = el.phase.children[i]; tb.classList.remove('hit'); void tb.offsetWidth; tb.classList.add('hit'); }, () => b.remove());
+  }
+  function setPhase(i) { curPhase = i; [...el.phase.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); }); coachClear(); if (!G) return; phaseBanner(i); setTimeout(() => { if (G && curPhase === i) coach(i); }, REDUCED ? 300 : 1800); }
   function chips(d) {
     if (!d) return ''; const out = [];
     for (const k in LBL) { const v = d[k]; if (!v || Math.abs(v) < .5) continue; const [n, vis, inv] = LBL[k]; const good = inv ? v < 0 : v > 0; out.push(`<span class="chip ${good ? 'up' : 'down'}" data-k="${k}">${n} ${vis ? (v > 0 ? '+' : '') + Math.round(v) : (v > 0 ? '▲' : '▼').repeat(Math.abs(v) >= 6 ? 2 : 1)}</span>`); }
@@ -1682,29 +1761,33 @@ const Game = (() => {
     G = null; hidePanel(); el.hud.classList.add('off'); document.body.classList.toggle('an', selLand === 'anadolu'); World.onTap = null; World.fold(); World.frame('title'); World.setEvening(false);
     if (!Sim.PERKS.find(p => p.id === selPerk && meta.legacy >= p.need)) selPerk = 'yok';
     el.ov.hidden = false; const run = loadRun();
-    el.ov.innerHTML = `<div class="ov title">
-      <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"></div>
-      <div class="ovtop"><span>bir açılır kitap</span><span>sürüm 2.7 · <button class="lnk" id="tSet">⚙️ ayarlar</button></span></div>
+    const curLand = selLand ? `${selLand === 'anadolu' ? '🌷 Anadolu' : ''}` : '🎲 Kurgusal ülke', curPerk = (Sim.PERKS.find(p => p.id === selPerk) || {}).n || 'Sade Başlangıç';
+    el.ov.innerHTML = `<div class="ov title tmenu">
+      <div class="hero"><img src="${TITLE_ART}" alt="Kâğıt kesik bir ülkede kurdele kesme töreni"><button class="tset" id="tSet" aria-label="Ayarlar">⚙️</button></div>
       <div class="logo" aria-label="Başkan Sensin"><span>BAŞKAN</span><span>SENSİN</span></div>
       <p class="tagline">Kurgusal bir ülke. Gerçek bir baş ağrısı.</p>
-      <div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Seçimi kazan, darbeden kaç</div></div>
-      <label class="lbl" for="seed">Ülke tohumu</label>
-      <div class="seedrow"><input id="seed" value="${randSeed()}" maxlength="24" autocomplete="off" spellcheck="false"><button class="btn ghost" id="reroll" aria-label="Rastgele tohum">🎲</button></div>
-      <div class="preview" id="prev"></div>
-      <div class="lbl">Ülke</div>
-      <div class="lands"><button class="land ${selLand ? '' : 'sel'}" data-land="">🎲<b>Kurgusal ülke</b><small>Tohumdan doğar, her seferinde farklı.</small></button>${(() => { const L = Sim.LANDS.anadolu, ok = landOk('anadolu'); return `<button class="land anadolu ${selLand === 'anadolu' ? 'sel' : ''} ${ok ? '' : 'locked'}" data-land="anadolu" ${ok ? '' : 'aria-disabled="true"'}>🌷<b>Anadolu</b><small>${ok ? 'Misafirperver, mehterli, kültür dolu.' : `🔒 ${L.need} miras puanı · ${Math.max(0, L.need - meta.legacy)} kaldı`}</small></button>`; })()}</div>
-      <div id="landInfo"></div>
-      <div class="lbl">Miras yeteneği <small>· ${meta.legacy} miras puanı</small></div>
-      <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
-      <div class="gorow">${run ? `<button class="btn wide" id="resume" style="background:var(--leaf);box-shadow:0 4px 0 #3f7a3a">Kaldığın yerden devam · ${esc(Sim.preview(run.seed).core)} · Tur ${run.turns.length + 1}</button>` : ''}
-      <div class="row"><button class="btn" id="go">Göreve Başla</button><button class="btn ghost" id="daily">Günün Ülkesi</button></div></div>
-      <p class="foot"><button class="lnk" id="tLB">🏆 Günün Ülkesi skor tablosu</button><br>En iyi skor: ${meta.best} · Tamamlanan görev: ${meta.runs} · Aynı tohum = aynı ülke, aynı kriz sırası.</p></div>`;
-    const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').innerHTML = `<small>Yöneteceğin ülke</small>${esc(c.full)}`; };
+      <div class="tbtns">
+        ${run ? `<button class="btn big resume" id="resume"><b>▶ Kaldığın yerden devam</b><small>${esc(Sim.preview(run.seed).core)} · Tur ${run.turns.length + 1}</small></button>` : ''}
+        <button class="btn big ${run ? 'ghost' : ''}" id="go"><b>Göreve Başla</b><small id="prev"></small></button>
+        <div class="row2"><button class="btn ghost" id="daily">📅 Günün Ülkesi</button><button class="btn ghost" id="tLB">🏆 Skorlar</button></div>
+      </div>
+      <details class="custom" id="custom"><summary><span>⚙ Ülkeni özelleştir</span><em id="csum">${curLand} · ${esc(curPerk)}</em></summary>
+        <label class="lbl" for="seed">Ülke tohumu <small>· aynı tohum = aynı ülke</small></label>
+        <div class="seedrow"><input id="seed" value="${randSeed()}" maxlength="24" autocomplete="off" spellcheck="false"><button class="btn ghost" id="reroll" aria-label="Rastgele tohum">🎲</button></div>
+        <div class="lbl">Ülke</div>
+        <div class="lands"><button class="land ${selLand ? '' : 'sel'}" data-land="">🎲<b>Kurgusal ülke</b><small>Tohumdan doğar, her seferinde farklı.</small></button>${(() => { const L = Sim.LANDS.anadolu, ok = landOk('anadolu'); return `<button class="land anadolu ${selLand === 'anadolu' ? 'sel' : ''} ${ok ? '' : 'locked'}" data-land="anadolu" ${ok ? '' : 'aria-disabled="true"'}>🌷<b>Anadolu</b><small>${ok ? 'Misafirperver, mehterli, kültür dolu.' : `🔒 ${L.need} miras puanı · ${Math.max(0, L.need - meta.legacy)} kaldı`}</small></button>`; })()}</div>
+        <div id="landInfo"></div>
+        <div class="lbl">Miras yeteneği <small>· ${meta.legacy} miras puanı</small></div>
+        <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
+      </details>
+      <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
+      <p class="foot">bir açılır kitap · sürüm 2.8</p></div>`;
+    const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand === 'anadolu' ? '🌷 Anadolu' : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = show => { const L = Sim.LANDS.anadolu; $('#landInfo').innerHTML = show ? `<div class="ruh"><b>🌷 Anadolu Ruhu</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true); toast(`Anadolu ${Sim.LANDS[l].need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; document.body.classList.toggle('an', l === 'anadolu'); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
     inp.oninput = upd; upd(); if (selLand) landInfo(true);
     $('#reroll').onclick = () => { inp.value = randSeed(); upd(); };
-    el.ov.querySelectorAll('.perk').forEach(b => b.onclick = () => { selPerk = b.dataset.id; el.ov.querySelectorAll('.perk').forEach(x => x.classList.toggle('sel', x === b)); });
+    el.ov.querySelectorAll('.perk').forEach(b => b.onclick = () => { selPerk = b.dataset.id; el.ov.querySelectorAll('.perk').forEach(x => x.classList.toggle('sel', x === b)); upd(); });
     $('#go').onclick = () => start(inp.value.trim() || randSeed());
     const rb = $('#resume'); if (rb) rb.onclick = () => start(null, run);
     $('#tSet').onclick = showSettings; $('#tLB').onclick = showLB;
