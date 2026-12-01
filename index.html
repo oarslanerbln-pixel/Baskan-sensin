@@ -1317,69 +1317,135 @@ const Sim = (() => {
 // SOUND — WebAudio synth sfx + tiny procedural music loop
 // =====================================================================
 const Sound = (() => {
-  let ctx = null, master, sfxG, musG, noiseBuf, muted = false, step = 0, nextT = 0, mood = 'calm', volM = 1, volS = 1;
+  // v3.7 audio: a small studio chain (instruments → reverb send + dry → compressor → master),
+  // soft procedural music per mood and land, gentle layered SFX, babble voices for characters.
+  let ctx = null, master, comp, sfxG, musG, verb, verbIn, noiseBuf, muted = false, step = 0, bar = 0, nextT = 0, mood = 'calm', land = null, volM = 1, volS = 1;
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
+  function impulse(sec = 2.6, decay = 3.2) { // stereo noise tail, darker as it fades
+    const len = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { const t = i / len, k = .35 + .6 * (1 - t); lp = lp * (1 - k) + (Math.random() * 2 - 1) * k; d[i] = lp * Math.pow(1 - t, decay); } }
+    return b;
+  }
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ctx.destination);
-    sfxG = ctx.createGain(); sfxG.gain.value = .9 * volS; sfxG.connect(master); musG = ctx.createGain(); musG.gain.value = .16 * volM; musG.connect(master);
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 1.1;
+    comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25;
+    comp.connect(master); master.connect(ctx.destination);
+    verb = ctx.createConvolver(); verb.buffer = impulse(); verbIn = ctx.createGain(); verbIn.gain.value = .9; const verbOut = ctx.createGain(); verbOut.gain.value = .55; verbIn.connect(verb); verb.connect(verbOut); verbOut.connect(comp);
+    sfxG = ctx.createGain(); sfxG.gain.value = .85 * volS; sfxG.connect(comp);
+    musG = ctx.createGain(); musG.gain.value = .42 * volM; const musLP = ctx.createBiquadFilter(); musLP.type = 'lowpass'; musLP.frequency.value = 5200; musG.connect(musLP); musLP.connect(comp);
     const len = ctx.sampleRate; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    nextT = ctx.currentTime + .15; setInterval(sched, 50);
+    nextT = ctx.currentTime + .2; setInterval(sched, 50);
     document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
   }
-  function tone(f0, f1, dur, type = 'square', vol = .15, delay = 0, dest) {
-    const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t);
-    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g); g.connect(dest || sfxG); o.start(t); o.stop(t + dur + .05);
+  // ---- building blocks ----
+  const out = (node, dest, send = 0) => { node.connect(dest || sfxG); if (send) { const g = ctx.createGain(); g.gain.value = send; node.connect(g); g.connect(verbIn); } };
+  function env(g, t, a, peak, dur) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
+  function tone(f0, f1, dur, type = 'sine', vol = .1, delay = 0, o = {}) {
+    const t = ctx.currentTime + delay, os = ctx.createOscillator(), g = ctx.createGain(); os.type = type; os.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) os.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur * (o.glide || 1));
+    env(g, t, o.a || .006, vol, dur); let n = os; if (o.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; os.connect(f); n = f; }
+    n.connect(g); out(g, o.dest, o.send); os.start(t); os.stop(t + dur + .05);
   }
-  function noise(dur, vol = .2, f0 = 1000, f1 = f0, delay = 0, q = 1, type = 'bandpass') {
-    const t = ctx.currentTime + delay, s = ctx.createBufferSource(); s.buffer = noiseBuf; const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+  function noise(dur, vol = .1, f0 = 1000, f1 = f0, delay = 0, q = 1, type = 'bandpass', o = {}) {
+    const t = ctx.currentTime + delay, src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = dur > 1; const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
     fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    s.connect(fl); fl.connect(g); g.connect(sfxG); s.start(t); s.stop(t + dur + .05);
+    const g = ctx.createGain(); env(g, t, o.a || .004, vol, dur); src.connect(fl); fl.connect(g); out(g, o.dest, o.send); src.start(t, Math.random() * .5); src.stop(t + dur + .05);
   }
+  // FM mallet (marimba / kalimba-like): fast-decaying modulation index gives the woody attack
+  function mallet(n, t, dur = .9, vol = .12, dest, send = .3, ratio = 4, idx = 2.2) {
+    const f = N(n), c = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    c.frequency.value = f; m.frequency.value = f * ratio; mg.gain.setValueAtTime(f * idx, t); mg.gain.exponentialRampToValueAtTime(f * .01, t + .18);
+    m.connect(mg); mg.connect(c.frequency); env(g, t, .004, vol, dur); c.connect(g); out(g, dest, send); c.start(t); m.start(t); c.stop(t + dur + .05); m.stop(t + dur + .05);
+  }
+  function pad(notes, t, dur, vol = .045, cut = 1100) {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(cut * .6, t); f.frequency.linearRampToValueAtTime(cut, t + dur * .5); f.Q.value = .4;
+    const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.9, dur * .3)); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.linearRampToValueAtTime(.0001, t + dur + .6);
+    f.connect(g); out(g, musG, .5);
+    notes.forEach(n => [-7, 7].forEach(cents => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(n); o.detune.value = cents; o.connect(f); o.start(t); o.stop(t + dur + .7); }));
+  }
+  // ---- SFX: soft, rounded, a little room on the nicer ones ----
   const sfx = {
-    click: () => tone(700, 900, .05, 'square', .05),
-    coin: () => { tone(N(88), N(88), .07, 'square', .07); tone(N(93), N(93), .2, 'square', .07, .06); },
-    drop: () => { tone(420, 140, .14, 'triangle', .25); noise(.08, .15, 2000, 800); },
-    card: () => noise(.2, .18, 3000, 600, 0, .7),
-    stamp: () => { noise(.09, .5, 900, 300, 0, .8, 'lowpass'); tone(140, 60, .14, 'sine', .4); },
-    good: () => [72, 76, 79, 84].forEach((n, i) => tone(N(n), N(n), .2, 'triangle', .14, i * .08)),
-    bad: () => { tone(N(62), N(55), .45, 'sawtooth', .07); tone(N(57), N(50), .5, 'sawtooth', .06, .12); },
-    whoosh: () => noise(.7, .22, 300, 3500, 0, 1.2),
-    boom: () => { noise(.9, .6, 900, 60, 0, .6, 'lowpass'); tone(110, 35, .7, 'sine', .5); },
-    pop: () => { noise(.25, .3, 2500, 300, 0, .7); tone(900, 200, .15, 'triangle', .08); },
-    alarm: () => { for (let i = 0; i < 4; i++) { tone(660, 990, .25, 'sawtooth', .06, i * .5); tone(990, 660, .25, 'sawtooth', .06, i * .5 + .25); } },
-    fanfare: () => [[67, 0], [72, .15], [76, .3], [79, .45], [84, .7]].forEach(([n, d], i) => { const L = i === 4 ? .9 : .18; tone(N(n), N(n), L, 'square', .07, d); tone(N(n - 12), N(n - 12), L, 'triangle', .12, d); }),
-    boo: () => { for (let i = 0; i < 5; i++) tone(190 - i * 9, 110, .7, 'sawtooth', .035, i * .07); noise(1.2, .12, 500, 300, 0, .5); },
-    tick: () => tone(1800, 1800, .02, 'square', .025),
-    drum: () => { for (let i = 0; i < 18; i++) noise(.08, .06 + i * .012, 300, 200, i * .11, .8, 'lowpass'); },
-    flip: () => noise(.14, .15, 1500, 4000, 0, 1),
-    page: () => noise(.4, .18, 700, 2600, 0, .6),
-    fwip: () => { noise(.16, .16, 700, 3800, 0, 1.3); tone(300, 620, .08, 'triangle', .04); }
+    click: () => { tone(1300, 900, .045, 'sine', .05); noise(.02, .025, 4000, 3000, 0, 2); },
+    tick: () => tone(2400, 2000, .02, 'triangle', .018),
+    coin: () => { [[88, 0], [93, .07]].forEach(([n, d]) => { tone(N(n), N(n), .55, 'sine', .07, d, { send: .25 }); tone(N(n) * 2.76, N(n) * 2.76, .25, 'sine', .02, d); }); },
+    drop: () => { tone(320, 120, .14, 'sine', .22); noise(.06, .05, 1800, 700, 0, 1.2); },
+    card: () => noise(.2, .1, 900, 3200, 0, .8),
+    flip: () => noise(.12, .08, 1600, 3800, 0, 1),
+    page: () => { noise(.22, .09, 700, 2400, 0, .7); noise(.18, .06, 1200, 3000, .12, .8); },
+    fwip: () => noise(.16, .08, 600, 3400, 0, 1.1),
+    whoosh: () => noise(.65, .13, 300, 2800, 0, .9, 'bandpass', { a: .15 }),
+    stamp: () => { tone(95, 48, .2, 'sine', .32); noise(.08, .16, 900, 250, 0, .7, 'lowpass', { send: .15 }); },
+    good: () => [74, 78, 81, 86].forEach((n, i) => mallet(n, ctx.currentTime + i * .075, 1.1, .1, sfxG, .35)),
+    bad: () => { [69, 65].forEach((n, i) => mallet(n, ctx.currentTime + i * .16, .9, .09, sfxG, .3, 3.5, 1.4)); tone(N(45), N(43), .7, 'sine', .08, .1); },
+    pop: () => { tone(380, 950, .08, 'sine', .08); noise(.05, .04, 3000, 1500, 0, 1.5); },
+    boom: () => { noise(1.8, .32, 500, 50, 0, .5, 'lowpass', { a: .03, send: .35 }); tone(68, 28, 1.1, 'sine', .3, .02); noise(.9, .1, 1600, 200, .08, .6, 'lowpass'); },
+    alarm: () => { for (let i = 0; i < 3; i++) { tone(660, 660, .22, 'triangle', .05, i * .5, { lp: 2400 }); tone(880, 880, .22, 'triangle', .05, i * .5 + .25, { lp: 2400 }); } },
+    fanfare: () => { const t = ctx.currentTime; [[62, 0], [66, .12], [69, .24], [74, .4]].forEach(([n, d], i) => { const L = i === 3 ? 1.4 : .35; [n, n - 12].forEach(m => tone(N(m), N(m), L, 'sawtooth', .045, d, { lp: 1800, a: .03, send: .35 })); }); [86, 90, 93].forEach((n, i) => mallet(n, t + .45 + i * .06, 1.2, .07, sfxG, .4)); noise(1.2, .05, 6000, 9000, .4, .5, 'highpass', { a: .2 }); },
+    boo: () => { for (let i = 0; i < 6; i++) tone(170 - i * 11, 110, .8, 'sawtooth', .025, i * .06, { lp: 700 }); noise(1.1, .07, 450, 300, 0, .6); },
+    drum: () => { for (let i = 0; i < 16; i++) { const d = i * (.13 - i * .004); tone(105, 70, .12, 'sine', .05 + i * .008, d); noise(.06, .02 + i * .004, 1800, 900, d, .8); } }
   };
-  const scales = { calm: [62, 65, 67, 69, 72, 74, 77], tense: [62, 63, 66, 67, 69, 70, 74] };
-  function note(n, t, dur, type, vol) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = N(n); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(musG); o.start(t); o.stop(t + dur + .05); }
+  // ---- babble voice: formant-filtered buzz, pitch and rhythm seeded by the speaker's name ----
+  const VOW = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870]];
+  function babble(name, syll = 7) {
+    if (!ctx || muted) return; let h = 7; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const base = 120 + (h % 140), t0 = ctx.currentTime + .05; let t = t0;
+    for (let i = 0; i < syll; i++) { h = (h * 1103515245 + 12345) >>> 0; const v = VOW[h % 5], d = .07 + (h % 5) * .012, f = base * (1 + ((h >> 4) % 7 - 3) * .045);
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (i === syll - 1 ? .85 : 1.04), t + d);
+      const g = ctx.createGain(); env(g, t, .012, .1, d + .03); v.forEach((fr, j) => { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fr * (1 + (base - 190) / 900); bp.Q.value = 6; const bg = ctx.createGain(); bg.gain.value = j ? .5 : 1; o.connect(bp); bp.connect(bg); bg.connect(g); });
+      out(g, sfxG, .12); o.start(t); o.stop(t + d + .06); t += d + .03 + ((h >> 9) % 3 === 0 ? .08 : 0); }
+  }
+  // ---- music: four-bar progressions per mood, a land flavour for melody and percussion ----
+  const PROG = {
+    calm: [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]],      // D – Bm – G – A
+    tense: [[62, 65, 69], [58, 62, 65], [53, 57, 60], [60, 64, 67]],     // Dm – B♭ – F – C
+    east: [[62, 65, 69], [60, 64, 67], [58, 62, 65], [57, 61, 64]] };    // Dm – C – B♭ – A (Andalusian cadence)
+  const MEL = { major: [62, 64, 66, 69, 71, 74, 76, 78, 81], minor: [62, 64, 65, 67, 69, 70, 72, 74, 77], east: [62, 63, 66, 67, 69, 70, 73, 74, 75] };
+  let pat = [];
+  function newPattern() { // a fresh, sparse melody rhythm every bar (seeded by the bar so it repeats every 8 bars)
+    let r = (bar % 8) * 9301 + 49297; const rnd = () => (r = (r * 233280 + 49297) % 233280) / 233280;
+    pat = Array.from({ length: 16 }, (_, i) => i % 4 === 0 ? rnd() < .75 : i % 2 === 0 ? rnd() < .35 : rnd() < .08);
+  }
   function sched() {
     if (!ctx || ctx.state !== 'running') return;
-    const sp = 60 / (mood === 'tense' ? 120 : 94) / 2;
+    const tense = mood === 'tense', eastern = land === 'anadolu' || land === 'col';
+    const bpm = tense ? 100 : 82, sp = 60 / bpm / 4;
     if (nextT < ctx.currentTime - .5) nextT = ctx.currentTime + .05;
-    while (nextT < ctx.currentTime + .25) {
-      const sc = scales[mood], s = step;
-      if (s % 4 === 0) note(sc[[0, 0, 3, 3, 4, 4, 2, 1][s >> 2]] - 24, nextT, .5, 'triangle', .5);
-      const mel = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 6, 4, 2, 1, 0];
-      if (s % 2 === 0 && (s * 7) % 5 !== 3) note(sc[mel[(s >> 1) % 16]] + (s >= 16 ? 12 : 0), nextT, .2, 'square', .06);
-      if (mood === 'tense' && s % 4 === 2) note(sc[0] - 12, nextT, .08, 'sawtooth', .05);
-      nextT += sp; step = (step + 1) % 32;
+    while (nextT < ctx.currentTime + .7) { // generous look-ahead: a busy phone can miss a timer tick without a gap in the music
+      const s = step, prog = tense ? PROG.tense : eastern ? PROG.east : PROG.calm, ch = prog[bar % 4];
+      if (s === 0) { newPattern(); pad(ch, nextT, sp * 16, tense ? .04 : .045, tense ? 1500 : 1000); }
+      // bass: roots on 1 and 3 (calm), pulsing eighths (tense)
+      if (tense ? s % 2 === 0 : (s === 0 || s === 8 || (s === 14 && bar % 2))) { const g = ctx.createGain(), o = ctx.createOscillator(), f = ctx.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = N(ch[0] - 24); f.type = 'lowpass'; f.frequency.value = 420; env(g, nextT, .01, tense ? .1 : .13, tense ? sp * 1.8 : sp * 6); o.connect(f); f.connect(g); g.connect(musG); o.start(nextT); o.stop(nextT + sp * 7); }
+      // melody: mallet on chord tones mostly, scale steps sometimes
+      if (pat[s]) { const sc = tense ? MEL.minor : eastern ? MEL.east : MEL.major, pick = (bar * 7 + s * 3) % 5; let n = pick < 3 ? ch[pick] + 12 : sc[(bar + s) % sc.length]; while (n < 69) n += 12; while (n > 83) n -= 12;
+        if (land === 'ada') mallet(n + 12, nextT, .7, .07, musG, .35, 7, 1.4); else mallet(n, nextT, tense ? .5 : 1, tense ? .08 : .09, musG, .35, eastern ? 3 : 4, eastern ? 3 : 2.2); }
+      // percussion: shaker on the offbeats; a frame drum (def / darbuka-like) for the eastern lands; soft kick when tense
+      if (s % 4 === 2) noise(.05, tense ? .035 : .022, 7000, 6000, nextT - ctx.currentTime, .7, 'highpass', { dest: musG });
+      if (eastern && !tense && (s === 0 || s === 6 || s === 10)) { tone(95, 70, .25, 'sine', s ? .08 : .12, nextT - ctx.currentTime, { dest: musG }); if (s) noise(.05, .04, 1400, 900, nextT - ctx.currentTime, 1.5, 'bandpass', { dest: musG }); }
+      if (tense && (s === 0 || s === 8)) tone(120, 42, .3, 'sine', .16, nextT - ctx.currentTime, { dest: musG });
+      nextT += sp; step = (step + 1) % 16; if (step === 0) bar++;
     }
   }
   return {
-    init, setMood: m => { mood = m; },
-    vol: (m, x) => { volM = m; volS = x; if (ctx) { musG.gain.value = .16 * m; sfxG.gain.value = .9 * x; } },
+    init, babble, setMood: m => { mood = m; }, setLand: l => { land = l || null; },
+    vol: (m, x) => { volM = m; volS = x; if (ctx) { musG.gain.value = .42 * m; sfxG.gain.value = .85 * x; } },
     play: k => { if (!ctx || muted) return; try { sfx[k] && sfx[k](); } catch (e) { } },
-    toggle: () => { muted = !muted; if (master) master.gain.value = muted ? 0 : .8; return muted; }
+    toggle: () => { muted = !muted; if (master) master.gain.value = muted ? 0 : 1.1; return muted; }
+  };
+})();
+
+// ---------- Narrator: the device's Turkish voice through the Web Speech API (optional, only if one exists) ----------
+const Voice = (() => {
+  let tr = null; const synth = window.speechSynthesis;
+  const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^tr/i.test(v.lang)); tr = vs.find(v => /Yelda|Google|Natural|Neural|Premium|Enhanced/i.test(v.name)) || vs[0] || null; };
+  if (synth) { pickVoice(); synth.addEventListener && synth.addEventListener('voiceschanged', pickVoice); }
+  const clean = h => String(h).replace(/<[^>]+>/g, ' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+  return {
+    available: () => !!tr,
+    speak(html) { if (!synth || !tr) return; try { synth.cancel(); const u = new SpeechSynthesisUtterance(clean(html)); u.voice = tr; u.lang = tr.lang; u.rate = 1.02; u.pitch = 1; synth.speak(u); } catch (e) { } },
+    stop() { try { synth && synth.cancel(); } catch (e) { } }
   };
 })();
 
@@ -2009,7 +2075,7 @@ const Game = (() => {
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, land: G.land || null, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
   const buzz = p => { if (meta.settings && meta.settings.haptic === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
-  const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true, gfx: 'auto' }, meta.settings || {}));
+  const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true, gfx: 'auto', voice: 'intro' }, meta.settings || {}));
   const THEME = { anadolu: 'an', ada: 'ada', col: 'col' }; // land → body class (UI palette)
   const setTheme = l => Object.entries(THEME).forEach(([k, c]) => document.body.classList.toggle(c, k === l));
   const GFX_NAME = { auto: 'Otomatik', low: 'Düşük', mid: 'Orta', high: 'Yüksek' };
@@ -2026,6 +2092,8 @@ const Game = (() => {
       <div class="srow"><span>🎞️ Hareket</span><div class="seg" data-k="calm"><button data-v="0">Tam</button><button data-v="1">Azaltılmış</button></div></div>
       <div class="srow"><span>🖼️ Grafik</span><div class="seg s4" data-k="gfx" data-str="1"><button data-v="auto">Oto</button><button data-v="low">Düşük</button><button data-v="mid">Orta</button><button data-v="high">Yüksek</button></div></div>
       <p class="hint" id="sGfx"></p>
+      <div class="srow"><span>🗣️ Anlatıcı</span><div class="seg s4" data-k="voice" data-str="1"><button data-v="off">Kapalı</button><button data-v="intro">Açılış</button><button data-v="all">Her kart</button></div></div>
+      <p class="hint">${Voice.available() ? 'Anlatıcı bu cihazın Türkçe sesini kullanır. Karakterler kendi mırıltılarıyla konuşur.' : 'Bu cihazda Türkçe anlatıcı sesi bulunamadı; karakterler yine de mırıltılarıyla konuşur.'}</p>
       <div class="srow"><span>📳 Titreşim</span><div class="seg" data-k="haptic"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
       <div class="srow"><span>🧪 Test: Anadolu açık</span><div class="seg" data-k="testLand"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
       <div class="srow"><span>🧭 Rehber</span><button class="btn ghost" id="sTour" style="min-height:38px;padding:6px 14px;font-size:15px">Yeniden göster</button></div>
@@ -2033,7 +2101,7 @@ const Game = (() => {
     const gfxHint = () => { const q = World.quality(); $('#sGfx').textContent = st.gfx === 'auto' ? `Otomatik: şu an ${GFX_NAME[q.level]}${q.fps ? ` · ${q.fps} kare/sn` : ''}. Telefon ısınırsa ya da takılırsa Düşük'ü seç.` : `${GFX_NAME[st.gfx]} kalite sabit.${q.fps ? ` ${q.fps} kare/sn` : ''}`; };
     const sync = () => { el.modal.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', sg.dataset.str ? b.dataset.v === st[sg.dataset.k] : (b.dataset.v === '1') === !!st[sg.dataset.k]))); gfxHint(); };
     sync();
-    el.modal.querySelectorAll('.seg button').forEach(b => b.onclick = () => { const sg = b.parentNode, k = sg.dataset.k; st[k] = sg.dataset.str ? b.dataset.v : b.dataset.v === '1'; if (k === 'gfx') { meta.gfxLearned = null; World.setQuality(st.gfx, null); } saveMeta(); applySettings(); sync(); Sound.play('click'); if (k === 'haptic') buzz(25); });
+    el.modal.querySelectorAll('.seg button').forEach(b => b.onclick = () => { const sg = b.parentNode, k = sg.dataset.k; st[k] = sg.dataset.str ? b.dataset.v : b.dataset.v === '1'; if (k === 'gfx') { meta.gfxLearned = null; World.setQuality(st.gfx, null); } if (k === 'voice' && st.voice === 'off') Voice.stop(); saveMeta(); applySettings(); sync(); Sound.play('click'); if (k === 'haptic') buzz(25); });
     $('#sTour').onclick = () => { meta.coached = []; saveMeta(); Sound.play('coin'); $('#sTour').textContent = 'Sonraki aşamada başlar ✓'; };
     $('#sMus').oninput = e => { st.music = +e.target.value; applySettings(); saveMeta(); };
     $('#sSfx').oninput = e => { st.sfx = +e.target.value; applySettings(); saveMeta(); }; $('#sSfx').onchange = () => Sound.play('coin');
@@ -2224,7 +2292,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.6</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.7</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2240,7 +2308,7 @@ const Game = (() => {
   function start(seed, saved, opt = {}) {
     const run = ++runSeq, perk = opt.daily ? 'yok' : selPerk, land = opt.daily ? null : selLand;
     Sound.init(); Sound.play('fwip'); setTheme(saved ? saved.land : land); G = saved ? Sim.replay(saved.seed, saved.perk, saved.turns, saved.land) : Sim.create(seed, perk, land);
-    TURNS = saved ? saved.turns.slice() : []; if (!saved) clearRun();
+    TURNS = saved ? saved.turns.slice() : []; if (!saved) clearRun(); Sound.setLand(G.land); Sound.setMood('calm');
     const ov = el.ov.querySelector('.ov'); if (ov) { ov.classList.add('out'); ov.style.pointerEvents = 'none'; }
     setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; }, 420);
     World.setCountry(G); World.frame('budget'); setTimeout(() => World.unfold(), 250); el.hud.classList.remove('off');
@@ -2274,9 +2342,12 @@ const Game = (() => {
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;
       const s = sheet(`<div class="card ${c.kind}">${EVENT_ART[c.id] ? `<div class="banner"><img src="${EVENT_ART[c.id]}" alt=""></div>` : ''}${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop">${c.rival != null && RIVAL_ART[G.rivals[c.rival].id] ? `<div class="art who"><img class="npcimg" src="${RIVAL_ART[G.rivals[c.rival].id]}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.npc && NPC[c.npc] ? `<div class="art who"><img class="npcimg" src="${NPC[c.npc].img}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.who && G.min[c.who] ? `<div class="art who">${portrait(G.min[c.who], c.who, 68, c.kind === 'coup' ? 5 : undefined)}<span class="emo">${c.art}</span></div>` : EVENT_ART[c.id] ? '' : `<div class="art">${c.art}</div>`}<div><h2>${esc(c.title)}</h2>${c.rival != null ? `<div class="npcn">${esc(G.rivals[c.rival].leader)} · ${esc(G.rivals[c.rival].name)}</div>` : c.npc && NPC[c.npc] ? `<div class="npcn">${NPC[c.npc].n} · ${NPC[c.npc].r}</div>` : c.who && G.min[c.who] ? `<div class="npcn">${esc(G.min[c.who].name)} · ${Sim.MINN[c.who]} Bakanı</div>` : ''}</div></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span><span class="hs">${hints(o)}</span></button>`).join('')}</div></div>`, 'card', false, UCK[c.kind]);
       if (c.kind === 'news' && c.delta) react(c.delta, 200);
+      const speaker = c.who && G.min[c.who] ? G.min[c.who].name : c.rival != null && G.rivals[c.rival] ? G.rivals[c.rival].leader : null;
+      if (speaker) setTimeout(() => Sound.babble(speaker, 8), 350);
+      if (SET().voice === 'all') setTimeout(() => Voice.speak(`${c.title}. ${s.querySelector('.card p') ? s.querySelector('.card p').textContent : ''}`), speaker ? 1300 : 400);
       if (c.kind === 'coup') { buzz([80, 40, 80, 40, 140]); Sound.play('alarm'); flash('#ff2030', .5); hudShake(); World.coup(); Sound.setMood('tense'); }
       s.querySelectorAll('.opt').forEach(b => b.onclick = async () => {
-        s.querySelectorAll('.opt').forEach(x => x.disabled = true); b.classList.add('picked'); Sound.play('stamp');
+        s.querySelectorAll('.opt').forEach(x => x.disabled = true); b.classList.add('picked'); Sound.play('stamp'); Voice.stop();
         const st = document.createElement('div'); st.className = 'mstamp'; st.textContent = c.kind === 'news' ? 'Görüldü' : c.kind === 'coup' ? 'Emir verildi!' : 'Onaylandı!'; s.appendChild(st);
         if (REC) REC.c.push(+b.dataset.i); buzz(12); const r = Sim.choose(G, c, +b.dataset.i); renderHUD(c.kind !== 'news'); await wait(480);
         if (c.kind === 'news') { res(); return; }
@@ -2532,9 +2603,12 @@ const Game = (() => {
       if (G.land) slides.splice(1, 0, `<div class="kind">${Sim.LANDS[G.land].spirit}</div><h2>${AN ? 'Gücünü geleneklerinden alırsın' : 'Bu topraklar sana özel'}</h2><div class="icab one">${Sim.LANDS[G.land].traits.map(([i, n, d], j) => `<div style="animation-delay:${j * .1}s"><span style="font-size:30px;width:46px;text-align:center">${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>`);
       if (first) slides.push(`<div class="kind">Görevin</div><h2>Üç dönem koltukta kal</h2><div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Gazeteyi oku, seçimi kazan</div></div><p class="hint">6 turda bir seçim var. Darbe, iflas ve devrimden uzak dur. İyi şanslar, Sayın Başkan.</p>`);
       let i = 0; el.ov.hidden = false; el.ov.classList.add('soft');
-      const done = () => { meta.introSeen = true; saveMeta(); el.ov.classList.remove('soft'); const ov = el.ov.querySelector('.ov'); if (ov) ov.classList.add('out'); setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; res(); }, 380); };
+      const done = () => { Voice.stop(); meta.introSeen = true; saveMeta(); el.ov.classList.remove('soft'); const ov = el.ov.querySelector('.ov'); if (ov) ov.classList.add('out'); setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; res(); }, 380); };
+      const sayIntro = SET().voice !== 'off', cabFrom = G.land ? 3 : 2; // ceremony, [land], cabinet cover, then the six minister cards
       const show = () => {
         Sound.play('fwip');
+        const mi = i - cabFrom; if (mi >= 0 && mi < 6) setTimeout(() => Sound.babble(G.min[Sim.MIN[mi].k].name, 6), 450);
+        if (sayIntro) setTimeout(() => { const sl = el.ov.querySelector('.islide'); if (sl) Voice.speak([...sl.querySelectorAll('h2, .plaque, p, .role, .facts div>span:last-child')].map(e => e.textContent).join('. ')); }, mi >= 0 && mi < 6 ? 1300 : 300);
         el.ov.innerHTML = `<div class="ov intro"><div class="islide" key="${i}">${slides[i]}</div><div class="inav"><button class="lnk" id="iSkip">Atla</button><span class="dots">${slides.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span><button class="btn" id="iNext">${i === slides.length - 1 ? 'Başla!' : 'İleri →'}</button></div></div>`;
         $('#iSkip').onclick = e => { e.stopPropagation(); done(); };
         el.ov.querySelector('.ov').onclick = e => { if (e.target.closest('#iSkip')) return; Sound.play('click'); if (++i >= slides.length) done(); else show(); };
