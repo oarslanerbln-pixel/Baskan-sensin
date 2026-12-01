@@ -682,6 +682,13 @@ body.calm #splash *{animation-duration:.01s!important;animation-delay:0s!importa
 :root body .fis,:root body .sheet{border-radius:16px}
 :root body .custom{border-radius:14px;box-shadow:inset 0 0 0 1px var(--ring)}
 :root body .ach,:root body .tstats span{border-radius:12px}
+/* button type: bold, upright, clean sans everywhere (no serif on controls) */
+:root body .btn,:root body .btn b,:root body .btn.big b,:root body .tbtns .row2 .btn,:root body .seedrow .btn{font-family:var(--body);font-weight:800;font-style:normal;letter-spacing:.005em}
+:root body .btn{font-size:18px}
+:root body .btn.big b{font-size:22px;font-weight:900}
+:root body .btn small,:root body .btn.big small{font-family:var(--body);font-weight:700;font-style:normal}
+:root body .opt,:root body .mv b,:root body .mchip b{font-family:var(--body);font-weight:700;font-style:normal}
+:root body .opt small{font-family:var(--body);font-weight:800}
 /* clean rounded edges instead of torn-paper ones */
 :root body{--deckle:inset(0 round 16px)}
 :root body .under{display:none}

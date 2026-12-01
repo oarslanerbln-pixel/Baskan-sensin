@@ -5,6 +5,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 ## [3.14.0] — 2026-12-01
 ### Değişti
 - **Premium butonlar:** ana butonlar metalik altın geçişli, ince kenarlı, yumuşak gölgeli; "Göreve Başla" üzerinde ara ara parlayan bir ışık süzülüyor. İkincil butonlar ince altın çerçeveli koyu cam görünümünde; basınca hafifçe içeri gömülüyor.
+- **Buton yazıları:** tüm buton, seçenek ve hamle yazıları kalın, düz ve temiz sans-serif (Nunito 800–900); butonlarda tırnaklı (serif) yazı kalmadı.
 - **Simetrik arayüz:** tüm kart, seçenek ve butonlarda tek tip yuvarlak köşe; yırtık kâğıt kenarları, eğik bantlar ve kaydırılmış alt katman kaldırıldı. Aşama sekmeleri (Olay · Bütçe · Diplomasi · Sonuç) ortalı, hap biçimli tek bir seçim çubuğu oldu; seçilen seçenek eğilmek yerine altınla parlıyor. Başlık ekranındaki dört buton eşit boy ve ortalı.
 - **Anadolu teması** premium düzene katıldı: koyu çini mavisi zemin, bakır-altın vurgu, fişlerin ve kitap kapağının altında İznik çini şeridi. Eğik (italik) yazılar kaldırıldı.
 
