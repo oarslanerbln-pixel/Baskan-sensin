@@ -2,6 +2,17 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.9.0] — 2026-12-01
+### Eklendi
+- **Hileye kapalı Günün Ülkesi skor tablosu.** Sunucu gerekmeden: simülasyon deterministik olduğu için tabloyu açan her tarayıcı, her skorun kayıtlı hamlelerini yeniden oynatır ve skoru kendisi hesaplar. Tutmayan skorlar gösterilmez ("doğrulanamayan N skor gizlendi"); doğrulananlarda ✓ işareti var.
+- **Günde bir resmi deneme:** günün ilk başlatılan oyunu resmi denemedir ve tabloya yalnızca o yazılır; sonraki oyunlar antrenman olarak oynanır. Tablodaki bir skor sonradan daha iyisiyle değiştirilemez.
+- Tabloda madalyalar, bitiş türü, tur ve düello zaferi; ilk 20'nin dışındaysan kendi sıran da görünür.
+- Duman testi, biten oyunun kayıtlı hamlelerinin aynı skora yeniden oynandığını denetliyor.
+- Doğrulayıcı, bir `//` yorumunun aynı satırdaki kodu yutmasını yakalıyor.
+
+### Not
+- Skor yazmak için oyunun oyuncularla **"Katkıda bulunan"** yetkisiyle paylaşılması gerekir; yalnızca görüntüleme yetkisi olanlar tabloyu okuyabilir ama yazamaz.
+
 ## [3.8.0] — 2026-12-01
 Denge sürümü (1000 oyunluk bot ölçümleriyle).
 

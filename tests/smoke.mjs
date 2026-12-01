@@ -88,6 +88,10 @@ while (steps++ < 1500) {
 const end = await page.evaluate(() => ({ t: window.BS.Game.G?.t, over: window.BS.Game.G?.over, book: !!document.querySelector('.book') }));
 if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: shots + '/9-book.png' }); }
 console.log('autoplay steps:', steps, 'end:', end);
+// Leaderboard anti-cheat rests on this: the stored action log of a finished run replays to the same score.
+const ver = await page.evaluate(() => { const { Sim, Game } = window.BS, G = Game.G, R = Sim.replay(G.seedStr, G.perk, Game.runLog(), G.land || null);
+  return { live: Sim.score(G), replay: Sim.score(R), over: [G.over, R.over], t: [G.t, R.t], ok: Sim.score(G) === Sim.score(R) && G.over === R.over && G.t === R.t }; });
+console.log('board replay check:', JSON.stringify(ver));
 // 3) Every land look builds, switches back and forth and renders without errors.
 const lands = await page.evaluate(async () => {
   const { Sim, World } = window.BS; const seen = [];
@@ -100,4 +104,4 @@ if (shots) await page.screenshot({ path: shots + '/10-lands.png' });
 console.log('land looks:', lands);
 console.log('errors:', errors.length ? errors : 'none');
 await browser.close();
-process.exit(det.same && det.diff && det.replay && det.an && end.book && !errors.length ? 0 : 1);
+process.exit(det.same && det.diff && det.replay && det.an && end.book && ver.ok && !errors.length ? 0 : 1);
