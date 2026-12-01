@@ -2,6 +2,14 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.3.0] — 2026-12-01
+### Eklendi
+- **Mercan Adaları'nın kendi görünümü:** turkuaz-güneş-dalga bayrağı; geniş kumsallı, koylu ada şekli; açık turkuaz lagün denizi; palmiyeler; çizgili plaj şemsiyeleri ve havlular; tekneli iskele; mercan resifleri ve tek palmiyeli üç küçük atol. Arayüz nane-turkuaz kâğıda ve mercan vurgulara geçiyor.
+- **Serapya'nın kendi görünümü:** kına şeritli, güneşli, kum tepeli altın bayrak; kum rengi toprak ve geniş kıyı; kaktüsler; adanın arkasında kâğıt kum tepeleri; palmiyeli vaha; kıyıda dolaşan üç develik kervan; sıcak gökyüzü ve gün batımı. Arayüz kum kâğıdına ve kına-terrakota vurgulara geçiyor.
+- Ülke görünümü tek tabloda (`LOOK`): bayrak, ada şekli, zemin, deniz, gökyüzü, bitki örtüsü, ev renkleri ve sahne süsleri. Yeni ülke eklemek için bir satır ve bir `buildDeco` dalı yeterli.
+- Duman testi her ülke görünümünü sırayla kuruyor ve aralarında geçiş yapıyor.
+- İçerik doğrulayıcı satır içi tüm `<script>` bloklarının derlenebildiğini de denetliyor.
+
 ## [3.2.0] — 2026-12-01
 ### Eklendi
 - **Grafik kalite ayarı** (Ayarlar → 🖼️ Grafik): Otomatik / Düşük / Orta / Yüksek.

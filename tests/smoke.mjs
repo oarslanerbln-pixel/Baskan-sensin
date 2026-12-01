@@ -88,6 +88,14 @@ while (steps++ < 1500) {
 const end = await page.evaluate(() => ({ t: window.BS.Game.G?.t, over: window.BS.Game.G?.over, book: !!document.querySelector('.book') }));
 if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: shots + '/9-book.png' }); }
 console.log('autoplay steps:', steps, 'end:', end);
+// 3) Every land look builds, switches back and forth and renders without errors.
+const lands = await page.evaluate(async () => {
+  const { Sim, World } = window.BS; const seen = [];
+  for (const l of ['ada', 'col', null, 'anadolu', 'col']) { World.setCountry(Sim.create('LOOK-' + l, 'yok', l)); World.unfold(); await new Promise(r => setTimeout(r, 1500)); seen.push(l || 'kurgusal'); }
+  return seen.join(' → ');
+});
+if (shots) await page.screenshot({ path: shots + '/10-lands.png' });
+console.log('land looks:', lands);
 console.log('errors:', errors.length ? errors : 'none');
 await browser.close();
 process.exit(det.same && det.diff && det.replay && det.an && end.book && !errors.length ? 0 : 1);

@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const strict = process.argv.includes('--strict');
@@ -140,6 +141,11 @@ for (const name of [...Object.keys(LANDS), 'rival_stories']) {
   const want = read(name).split('\n').filter(l => l.trim() && !l.trimStart().startsWith('//')).join('\n');
   if (m[1] !== want) err('index.html', `content "${name}" is stale: run python3 tools/build_content.py`);
 }
+// every inline <script> must at least compile (catches e.g. a // comment swallowing the rest of a one-line statement)
+[...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].forEach((m, i) => {
+  try { new Script(m[1], { filename: `index.html <script #${i + 1}>` }); }
+  catch (e) { const line = html.slice(0, m.index).split('\n').length; err('index.html', `<script #${i + 1}> (starts at line ${line}) does not compile: ${e.message}`); }
+});
 for (const f of ['events', 'npc', 'rivals']) if (!existsSync(resolve(root, 'assets', f))) err('assets', `missing assets/${f}`);
 
 // ---- report ----

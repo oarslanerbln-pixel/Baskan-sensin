@@ -53,7 +53,8 @@
 - ✅ v3.1 yeni ülkeler: 🏝️ Mercan Adaları (Halkın Sesi başarımıyla açılır) ve 🐪 Serapya (Barış Güvercini ile); her birinin 4 özelliği ve 5 özel kartı (`content/events_ada.js`, `content/events_col.js`). Akıllı bot üç dönem: kurgusal %43 · Anadolu %53 · Ada %58 · Serapya %61
 - ✅ v3.2 profesyonel altyapı: GitHub Actions CI (içerik doğrulama, denge eşikleri, duman testi), `tools/validate_content.mjs`, `package.json` betikleri, CHANGELOG
 - ✅ v3.2 grafik kalite ayarı: Otomatik / Düşük / Orta / Yüksek; otomatik mod kare hızına göre kademe düşürür ve cihazda hatırlar
-- Sıradaki: yeni ülkelere özel görsel (bayrak, ada şekli, renk teması), gerçek oyuncu telemetrisi (onaylanırsa)
+- ✅ v3.3 ülke görünümleri: Mercan Adaları (lagün, palmiye, plaj, iskele, atoller) ve Serapya (kum, kaktüs, kum tepeleri, vaha, kervan); her birine bayrak ve arayüz teması
+- Sıradaki: gerçek oyuncu telemetrisi (onaylanırsa)
 
 ## F2 — Günün Ülkesi + skor tablosu
 - Tohum = tarih; herkes aynı ülkeyi oynar
