@@ -2,6 +2,11 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.15.0] — 2026-12-01
+### Değişti
+- **Simetri turu (tüm ekranlar):** bütçe masasındaki bakanlık kartlarının yamuk köşe sekmesi yerine üstte ortalı ince renkli çizgi; "Hizmete Özel / Telgraf / Gizli" etiketleri eğik kâğıt yerine düz, büyük harfli hap rozet; sonuç damgaları, seçim sonucu ve tarih kitabındaki lakap düz ve kalın. Ayrıcalık, ülke ve "nasıl oynanır" kutuları eğilmiyor; tüm kutular aynı yuvarlak köşede.
+- Diplomasi hamle kartları eşit yükseklikte ve dikey ortalı; kullanılamayan hamle daha sade soluk görünüyor. Başarım ve galeri kartları premium çerçeveli.
+
 ## [3.14.0] — 2026-12-01
 ### Değişti
 - **Premium butonlar:** ana butonlar metalik altın geçişli, ince kenarlı, yumuşak gölgeli; "Göreve Başla" üzerinde ara ara parlayan bir ışık süzülüyor. İkincil butonlar ince altın çerçeveli koyu cam görünümünde; basınca hafifçe içeri gömülüyor.
