@@ -14,6 +14,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 - Müzik zamanlayıcısı 0,7 sn önden planlıyor; yoğun telefonlarda kesinti olmasın diye.
 
 ### Eklendi
+- **Komşu adalarının kendi görünümü:** 🦩 Kuzey Pelikanya pembe kumlu garnizon adası (gözetleme kuleleri, bayrak dizisi, flamingolar); 💎 Zümrüt Emirliği zümrüt zemin, altın gökdelen, palmiyeler; 🍉 Batı Karpuzya karpuz dilimi (kabuk, kırmızı iç, çekirdekler, Karpuz TV anteni); 🧊 Buzdağı Krallığı buz zemin, kristaller, karlı çamlar, penguen ve yüzen buz parçaları.
 - **Karakter sesleri:** bakan ve komşu kartları gelince konuşan kişi kendi "mırıltısıyla" konuşur (adından türetilen ses perdesi ve ritim).
 - **Anlatıcı** (Ayarlar → 🗣️): cihazda Türkçe ses varsa açılışı (varsayılan) ya da her kartı sesli okur. Seçim yapılınca susar.
 

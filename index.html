@@ -1682,20 +1682,38 @@ const World = (() => {
     const cols = [PAL.coral, PAL.sea[2], PAL.mustard, PAL.leaf, PAL.lilac, PAL.rose, 0x6a5a78, PAL.cream, PAL.tomato];
     for (let i = 0; i < 9; i++) { const g = new THREE.Group(); card(body, cols[i], g, 0, 0, 0, .05); g.scale.setScalar(1.15); g.visible = false; S.add(g); W.walk.push({ g, a: vr() * 6.28, r: i % 2 ? 3.2 : 4.3, dir: i % 2 ? 1 : -1, sp: .07 + vr() * .06, ph: vr() * 6 }); }
   }
+  // Each neighbour gets its own island: ground colours, trees and a few props that say who lives there.
+  const RIVAL_LOOK = {
+    pel: { sand: 0xf0c9b4, ground: 0xc9b07a, tree: 0x6f7f48, build(d) { // garrison: watchtowers, a row of parade flags, flamingos
+      [[-2.3, -.4], [2.2, -.9]].forEach(([x, z]) => { const t = new THREE.Group(); t.position.set(x, 0, z); d.add(t); card(rectS(.36, 1.7), 0x8a7a5a, t, 0, 0, 0, .3); card(polyS([[-.34, 1.7], [.34, 1.7], [0, 2.15]]), 0xe5484d, t, 0, 0, 0, .34); card(rectS(.16, .16, 0, 1.3), 0x2b2420, t, 0, 0, .16, .02, { cast: false }); });
+      for (let k = 0; k < 4; k++) { const f = new THREE.Group(); f.position.set(-1 + k * .55, 0, 1.9); d.add(f); card(rectS(.03, .8), PAL.plum, f, 0, 0, 0, .03); card(polyS([[0, .8], [.32, .72], [0, .6]]), [0xe5484d, 0xfff6e6][k % 2], f, 0, 0, 0, .02, { cast: false }); }
+      [[1.2, 1.6], [1.6, 1.3], [-2.1, 1.2]].forEach(([x, z], k) => { const f = new THREE.Group(); f.position.set(x, 0, z); f.scale.set(k % 2 ? -1 : 1, 1, 1); d.add(f); card(rectS(.03, .55, 0, 0), 0xf29bb0, f, 0, 0, 0, .03); const b = new THREE.Shape(); b.moveTo(-.22, .55); b.quadraticCurveTo(0, .78, .2, .6); b.lineTo(.05, .5); b.quadraticCurveTo(-.1, .45, -.22, .55); card(b, 0xf29bb0, f, 0, 0, 0, .05); card(polyS([[.18, .6], [.2, .98], [.26, 1.0], [.3, .94], [.24, .93], [.22, .62]]), 0xf29bb0, f, 0, 0, 0, .04); }); } },
+    zum: { sand: 0xf3dc9a, ground: 0x4fbf8f, noTrees: true, build(d) { // emirate: a golden tower and palms
+      const t = new THREE.Group(); t.position.set(2.0, 0, -.6); d.add(t); card(polyS([[-.32, 0], [.32, 0], [.22, 2.6], [0, 3.3], [-.22, 2.6]]), 0xd4af6a, t, 0, 0, 0, .3); card(rectS(.36, 2.2, 0, .2), 0x3a6b8a, t, 0, 0, .16, .02, { cast: false });
+      [[-2.2, .2], [-1.4, 1.6], [1.0, 1.7]].forEach(([x, z], k) => { const p = new THREE.Group(); p.position.set(x, 0, z); d.add(p); card(polyS([[-.05, 0], [.05, 0], [.11, 1.1], [.02, 1.1]]), PAL.wood, p, 0, 0, 0, .06); for (let f = 0; f < 5; f++) { const fr = new THREE.Group(); fr.position.set(.07, 1.14, 0); fr.rotation.z = -1.15 + f * .57; p.add(fr); card(polyS([[0, 0], [.62, .12], [.78, -.06], [.32, -.04]]), [0x2e8a5f, 0x3fae7a][f % 2], fr, 0, 0, 0, .03, { cast: false }); } }); } },
+    kar: { sand: 0x5a9a3c, ground: 0xe8505b, noTrees: true, build(d, g) { // a watermelon slice: rind ring, red flesh, black seeds, Karpuz TV mast
+      flatLayer(ringS(3.25, 3.55, .04, 2, 0), .05, .04, 0xf6f1c8, d, { cast: false });
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + (k % 2) * .2, r = 1.6 + (k % 3) * .55; if (Math.abs(Math.sin(a)) < .3 && Math.cos(a) > 0) continue; const sd = flatLayer(polyS([[0, -.12], [.07, 0], [0, .12], [-.07, 0]]), .02, .04, 0x1f1a1a, d, { cast: false }); sd.position.set(Math.cos(a) * r, sd.position.y, Math.sin(a) * r); sd.rotation.z = a; }
+      const m = new THREE.Group(); m.position.set(2.1, 0, -.8); d.add(m); card(polyS([[-.25, 0], [.25, 0], [.04, 2.4], [-.04, 2.4]]), 0x6a5a78, m, 0, 0, 0, .08); [.7, 1.3, 1.8].forEach(y => card(rectS(.36 - y * .1, .04, 0, y), 0x6a5a78, m, 0, 0, 0, .06)); card(circleS(.12, 0, 2.5), 0xe8505b, m, 0, 0, 0, .06, { cast: false }); } },
+    buz: { sand: 0xe8f2f8, ground: 0xcfe4f2, tree: 0x3f6e60, snowcap: true, build(d, g) { // ice: crystal shards, a penguin, floes in the water
+      [[-2.2, -.3, 1.2], [-1.7, .3, .8], [2.3, .6, 1], [1.9, 1.5, .7]].forEach(([x, z, h]) => card(polyS([[-.22 * h, 0], [.22 * h, 0], [.06, 1.3 * h], [-.04, 1.1 * h]]), 0xa8d8f0, d, x, 0, z, .2, { mat: PM(0xbfe6fa, { transparent: true, opacity: .9, shininess: 60, specular: 0x88aacc }) }));
+      const pg = new THREE.Group(); pg.position.set(.9, 0, 1.8); d.add(pg); card(polyS([[-.16, 0], [.16, 0], [.18, .3], [.1, .52], [-.1, .52], [-.18, .3]]), 0x23262e, pg, 0, 0, 0, .14); card(polyS([[-.09, .04], [.09, .04], [.1, .32], [-.1, .32]]), 0xffffff, pg, 0, 0, .08, .02, { cast: false }); card(polyS([[-.03, .38], [.03, .38], [0, .33]]), 0xf0b43c, pg, 0, 0, .08, .02, { cast: false });
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .4, fl = flatLayer(blob(.35 + (k % 3) * .12, .2, k), .1, -.42, 0xf4faff, g, { cast: false }); fl.position.x = Math.cos(a) * 4.9; fl.position.z = Math.sin(a) * 4.9; } } } };
   function setRivals(rivals) {
-    (W.rivalG || []).forEach(o => { S.remove(o.g); disposeTree(o.g); [o.castle, o.stand].forEach(x => { const k = pops.findIndex(p => p.o === x); if (k >= 0) pops.splice(k, 1); }); }); W.rivalG = [];
+    (W.rivalG || []).forEach(o => { S.remove(o.g); disposeTree(o.g); [o.castle, o.stand, o.deco].forEach(x => { const k = pops.findIndex(p => p.o === x); if (k >= 0) pops.splice(k, 1); }); }); W.rivalG = [];
     labels.filter(l => l.rv).forEach(l => l.el.remove()); for (let i = labels.length - 1; i >= 0; i--) if (labels[i].rv) labels.splice(i, 1);
     [[-15.5, -21], [0, -27], [15.5, -21]].forEach(([x, z], i) => {
       const rv = rivals[i], g = new THREE.Group(); g.position.set(x, 0, z); S.add(g);
-      flatLayer(blob(4.0, .07, i * 3), .25, .2, PAL.sand, g); flatLayer(blob(3.4, .06, i * 3 + 1), .22, .5, 0x8cc07a, g);
+      const RL = RIVAL_LOOK[rv.id] || {}; flatLayer(blob(4.0, .07, i * 3), .25, .2, RL.sand || PAL.sand, g); flatLayer(blob(3.4, .06, i * 3 + 1), .22, .5, RL.ground || 0x8cc07a, g);
       const c = new THREE.Group(); c.position.y = .5; g.add(c);
       card(crenel(2.2, 1.1, 4, .22), shadeHex(rv.color, .75), c, 0, 0, -.3); card(domeS(.6, 0, 1.1), rv.color, c, 0, 0, -.15, .1);
       const f = crenel(1.9, .95, 4, .2); holeArch(f, .45, .65, 0, 0); card(f, PAL.cream, c);
       card(rectS(.05, 1.1, 0, 1.6), PAL.plum, c, 0, 0, -.15, .04); card(polyS([[0, 2.65], [.7, 2.5], [0, 2.3]]), rv.color, c, 0, 0, -.15, .05);
-      [-1.6, 1.7].forEach((tx, j) => { const t = card(polyS([[-.05, 0], [.05, 0], [.05, .2], [.3, .2], [0, .9], [-.3, .2], [-.05, .2]]), PAL.leaf, g, tx, .5, .6 - j * .9, .06); t.scale.setScalar(1.3); });
+      if (!RL.noTrees) [-1.6, 1.7].forEach((tx, j) => { const t = card(polyS([[-.05, 0], [.05, 0], [.05, .2], [.3, .2], [0, .9], [-.3, .2], [-.05, .2]]), RL.tree || PAL.leaf, g, tx, .5, .6 - j * .9, .06); t.scale.setScalar(1.3); if (RL.snowcap) card(polyS([[-.16, .55], [.16, .55], [0, .9]]), 0xffffff, g, tx, .5, .6 - j * .9 + .04, .03, { cast: false }).scale.setScalar(1.3); });
+      const deco = new THREE.Group(); deco.position.y = .5; g.add(deco); if (RL.build) RL.build(deco, g); pop(deco, 34 + i);
       let stand = null; const art = RIVAL_ART[rv.id];
       if (art) { stand = new THREE.Group(); stand.position.set(2.0, .5, 1.3); g.add(stand); card(rectS(.1, 1.5, 0, 0), PAL.wood, stand, 0, 0, -.07, .06); card(circleS(1.12, 0, 2.45), PAL.cream, stand, 0, 0, -.03, .05); const tex = rivalTex[rv.id] || (rivalTex[rv.id] = new THREE.TextureLoader().load(art)); const disc = new THREE.Mesh(new THREE.CircleGeometry(1.06, 40), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); disc.position.set(0, 2.45, .01); stand.add(disc); pop(stand, 32 + i); }
-      W.rivalG.push({ g, castle: c, stand, top: new THREE.Vector3(x, 3.4, z) }); pop(c, 30 + i);
+      W.rivalG.push({ g, castle: c, stand, deco, top: new THREE.Vector3(x, 3.4, z) }); pop(c, 30 + i);
       addLabel('rv' + i, new THREE.Vector3(x, 3.9, z), `${rv.face} ${rv.name}`, true);
     });
   }
