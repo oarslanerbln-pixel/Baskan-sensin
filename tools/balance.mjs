@@ -62,10 +62,10 @@ if (ASSERT) {
   const pct = (row, k) => parseInt((out.res[row].ends || {})[k] || '0', 10);
   const RULES = [
     ['random', 'efsane', 0, 5, 'rastgele oyun üç dönem kazanmamalı'],
-    ['smart', 'efsane', 30, 65, 'akıllı oyun kurgusal ülkede ≈ %45'],
-    ['smart·anadolu', 'efsane', 35, 75, 'Anadolu biraz daha kolay'],
-    ['smart·ada', 'efsane', 35, 80, 'Mercan Adaları'],
-    ['smart·col', 'efsane', 35, 80, 'Serapya'],
+    ['smart', 'efsane', 32, 52, 'akıllı oyun kurgusal ülkede ≈ %40'],
+    ['smart·anadolu', 'efsane', 42, 64, 'açılan ülkeler ödül: ≈ %50'],
+    ['smart·ada', 'efsane', 42, 64, 'Mercan Adaları ≈ %50'],
+    ['smart·col', 'efsane', 42, 64, 'Serapya ≈ %50'],
   ];
   let bad = 0; console.log('\nDenge eşikleri:');
   for (const [row, k, lo, hi, why] of RULES) { const v = pct(row, k), ok = v >= lo && v <= hi; if (!ok) bad++; console.log(`  ${ok ? '✓' : '✖'} ${row.padEnd(14)} ${k} ${String(v).padStart(3)}%  hedef ${lo}–${hi}%  (${why})`); }
