@@ -1091,7 +1091,8 @@ const Sim = (() => {
     G.income = 4 + Math.floor(G.v.econ / 20) + (G.cash < 0 ? -1 : 0) + (G.land === 'ada' && G.t % 3 === 0 ? 1 : 0); G.tokens = G.income;
     for (const m of MIN) { const M = G.min[m.k]; M.demand = clamp(1 + ri(G.rng, 0, 1) + TRAITS[M.trait].d + (m.k === 'sav' && G.v.unrest > 60 ? 1 : 0), 1, 4); }
     if (G.t > 2 && cards.length < 2) { const cc = chainCard(G); if (cc) cards.push(cc); }
-    if (G.t > 1) { const ag = agendaCard(G); if (ag && !(ag.who && cards.some(c => c.kind === 'chain' && c.who === ag.who))) cards.push(ag); }
+    // agendaCard can have side effects (a coup protection used up, a minister replaced), so it always wins the slot over a chain card for the same minister
+    if (G.t > 1) { const ag = agendaCard(G); if (ag) { for (let j = cards.length - 1; j >= 0; j--) if (ag.who && cards[j].kind === 'chain' && cards[j].who === ag.who) cards.splice(j, 1); cards.push(ag); } }
     if (G.t > 2 && cards.length < 3) { const rc = rivalCard(G) || rivalStory(G); if (rc) cards.push(rc); }
     const okLand = e => !e.land || e.land === G.land; let pool = EV.filter(e => okLand(e) && !G.used.includes(e.id)); if (!pool.length) { G.used = []; pool = EV.filter(okLand); }
     const e = pick(G.rng, pool); G.used.push(e.id);
@@ -1117,6 +1118,7 @@ const Sim = (() => {
     }
     if (o.d) G.queue.push({ t: G.t + o.d.in, fx: o.d.fx, msg: o.d.msg, p: o.d.p, art: o.d.art });
     if (o.run) { const m = o.run(G); if (m) msgs.push(m); }
+    for (const r of G.rivals || []) r.rel = clamp(r.rel, -100, 100);
     const msg = msgs.filter(Boolean).join(' ');
     if (card.kind !== 'news') addLog(G, `${card.title}: "${o.l}"${msg ? ' — ' + msg : ''}`, card.kind, card.kind === 'coup' ? 6 : card.kind === 'agenda' || card.kind === 'rival' || card.kind === 'chain' ? 3 : 1);
     return { msg, good, delta: diff(b, snap(G)), pending: !!o.d };
@@ -1138,7 +1140,7 @@ const Sim = (() => {
     let s = MATRIX[card][mk], fl = '';
     if (mk === 'gozdagi') { v.rep -= G.land === 'anadolu' ? 2 : 5; if (v.mil < R.mil - 15) { s -= 2; fl = 'Tanklarımız geçit töreninde bozuldu. '; } else if (v.mil > R.mil + 15) { s += 1; fl = 'Ordumuz gerçekten korkutucu görünüyordu. '; } }
     if (mk === 'diplo' && G.land === 'anadolu' && R.rel >= 20) { s += 1; fl += 'Sofra kuruldu, yedi çeşit yemek çıktı; kimse hayır diyemedi. '; }
-    if (mk === 'diplo') { if (v.rep > 65) { s += 1; fl = 'Uluslararası itibarın masada ağır bastı. '; } else if (v.rep < 30) { s -= 1; fl = 'Kimse sözüne güvenmedi. '; } }
+    if (mk === 'diplo') { if (v.rep > 65) { s += 1; fl += 'Uluslararası itibarın masada ağır bastı. '; } else if (v.rep < 30) { s -= 1; fl += 'Kimse sözüne güvenmedi. '; } }
     if (mk === 'ekonomi') { if (v.econ > 65) { s += 1; fl = 'Güçlü ekonomi pazarlık gücü verdi. '; } else if (v.econ < 30) { s -= 1; fl = 'Kasadaki örümcekleri herkes gördü. '; } }
     if (mk === 'casus' && G.rng() < (1 - v.intel / 100) * .6 * (R.id === 'buz' ? 1.6 : 1) * (G.land === 'col' ? .5 : 1)) { s = -2; v.rep -= 6; fl = 'Ajanımız takma bıyığı düşünce yakalandı! '; }
     if (R.id === 'pel' && card === 'blof' && (mk === 'gozdagi' || mk === 'casus')) { s += 1; fl += 'Paşa\'nın blöfü patladı! '; }
@@ -1551,7 +1553,7 @@ const World = (() => {
     for (let i = 0; i < 9; i++) { const g = new THREE.Group(); card(body, cols[i], g, 0, 0, 0, .05); g.scale.setScalar(1.15); g.visible = false; S.add(g); W.walk.push({ g, a: vr() * 6.28, r: i % 2 ? 3.2 : 4.3, dir: i % 2 ? 1 : -1, sp: .07 + vr() * .06, ph: vr() * 6 }); }
   }
   function setRivals(rivals) {
-    (W.rivalG || []).forEach(o => { S.remove(o.g); const k = pops.findIndex(p => p.o === o.castle); if (k >= 0) pops.splice(k, 1); }); W.rivalG = [];
+    (W.rivalG || []).forEach(o => { S.remove(o.g); disposeTree(o.g); [o.castle, o.stand].forEach(x => { const k = pops.findIndex(p => p.o === x); if (k >= 0) pops.splice(k, 1); }); }); W.rivalG = [];
     labels.filter(l => l.rv).forEach(l => l.el.remove()); for (let i = labels.length - 1; i >= 0; i--) if (labels[i].rv) labels.splice(i, 1);
     [[-15.5, -21], [0, -27], [15.5, -21]].forEach(([x, z], i) => {
       const rv = rivals[i], g = new THREE.Group(); g.position.set(x, 0, z); S.add(g);
@@ -1562,7 +1564,7 @@ const World = (() => {
       card(rectS(.05, 1.1, 0, 1.6), PAL.plum, c, 0, 0, -.15, .04); card(polyS([[0, 2.65], [.7, 2.5], [0, 2.3]]), rv.color, c, 0, 0, -.15, .05);
       [-1.6, 1.7].forEach((tx, j) => { const t = card(polyS([[-.05, 0], [.05, 0], [.05, .2], [.3, .2], [0, .9], [-.3, .2], [-.05, .2]]), PAL.leaf, g, tx, .5, .6 - j * .9, .06); t.scale.setScalar(1.3); });
       let stand = null; const art = RIVAL_ART[rv.id];
-      if (art) { stand = new THREE.Group(); stand.position.set(2.0, .5, 1.3); g.add(stand); card(rectS(.1, 1.5, 0, 0), PAL.wood, stand, 0, 0, -.07, .06); card(circleS(1.12, 0, 2.45), PAL.cream, stand, 0, 0, -.03, .05); const tex = new THREE.TextureLoader().load(art); const disc = new THREE.Mesh(new THREE.CircleGeometry(1.06, 40), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); disc.position.set(0, 2.45, .01); stand.add(disc); pop(stand, 32 + i); }
+      if (art) { stand = new THREE.Group(); stand.position.set(2.0, .5, 1.3); g.add(stand); card(rectS(.1, 1.5, 0, 0), PAL.wood, stand, 0, 0, -.07, .06); card(circleS(1.12, 0, 2.45), PAL.cream, stand, 0, 0, -.03, .05); const tex = rivalTex[rv.id] || (rivalTex[rv.id] = new THREE.TextureLoader().load(art)); const disc = new THREE.Mesh(new THREE.CircleGeometry(1.06, 40), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); disc.position.set(0, 2.45, .01); stand.add(disc); pop(stand, 32 + i); }
       W.rivalG.push({ g, castle: c, stand, top: new THREE.Vector3(x, 3.4, z) }); pop(c, 30 + i);
       addLabel('rv' + i, new THREE.Vector3(x, 3.9, z), `${rv.face} ${rv.name}`, true);
     });
@@ -1579,6 +1581,11 @@ const World = (() => {
     list.forEach((p, i) => { const o = p.o; o.rotation.x = -Math.PI / 2 * .97; Tw.add(.1 + i * .075, () => { }).then(() => { if (i % 2 === 0) Sound.play('fwip'); return Tw.add(.8, k => { o.rotation.x = -(1 - spring(k)) * Math.PI / 2 * .97; }); }); });
     setTimeout(() => { W.cars.forEach(c => c.g.visible = true); W.birds.forEach(b => b.g.visible = true); labels.forEach(l => l.el.classList.remove('hide')); if (lastG) sync(lastG); }, 650);
   }
+  // Free GPU memory of a removed subtree. Materials from PM() are cached and shared, so only uncached ones are disposed.
+  const cachedMats = () => new Set(Object.values(mats));
+  function disposeTree(o) { const keep = cachedMats(); o.traverse(n => { if (n.geometry && !n.isInstancedMesh) n.geometry.dispose(); [].concat(n.material || []).forEach(m => { if (keep.has(m) || m === W.win || m === W.lampMat) return; if (m.map && m.map !== TEX && !Object.values(rivalTex).includes(m.map)) m.map.dispose(); m.dispose(); }); }); }
+  const rivalTex = {}; // portrait textures, loaded once per rival id
+
   // ---------- land looks: flag, island shape, ground, sea, sky, flora, scenery ----------
   const FLAGS = {
     anadolu(x) { x.fillStyle = '#d62828'; x.fillRect(0, 0, 160, 96); x.fillStyle = '#fff6e6'; x.save(); x.translate(80, 52); x.beginPath(); x.moveTo(-16, -4); x.quadraticCurveTo(-20, -30, -10, -34); x.lineTo(-5, -18); x.lineTo(0, -38); x.lineTo(5, -18); x.lineTo(10, -34); x.quadraticCurveTo(20, -30, 16, -4); x.quadraticCurveTo(0, 8, -16, -4); x.fill(); x.fillRect(-2, 2, 4, 26); x.beginPath(); x.ellipse(-9, 18, 9, 3.5, -.6, 0, 7); x.ellipse(9, 22, 9, 3.5, .6, 0, 7); x.fill(); x.restore(); },
@@ -1600,7 +1607,7 @@ const World = (() => {
     col: { sand: 0xe7bd72, meadow: 0xf0d08e, shape: () => blob(10.2, .05, 5.3, 64, 3, .03), patch: [0xe2b36a, 0xd9a45a, 0xeac17e], sea: [0x9fd0cf, 0x6cb4bf, 0x4a95ab, 0x387a92], deep: 0x2e6680, sky: 0xf8deae, dusk: 0xf0a47f, flora: 'cacti',
       houses: { walls: [0xfff1d8, 0xf3e0bd, 0xead2a3, 0xfaf0e0], roofs: [0xc8572e, 0xd9a45a, 0xb8763a, 0x7a2e1d] } } };
   const swapFace = (m, c) => { if (Array.isArray(m.material)) m.material[0] = PM(c); else m.material = PM(c); };
-  function clearDeco() { (W.deco || []).forEach(o => { S.remove(o); const i = pops.findIndex(p => p.o === o); if (i >= 0) pops.splice(i, 1); }); W.deco = []; W.caravan = []; }
+  function clearDeco() { (W.deco || []).forEach(o => { S.remove(o); disposeTree(o); const i = pops.findIndex(p => p.o === o); if (i >= 0) pops.splice(i, 1); }); W.deco = []; W.caravan = []; }
   const deco = (g, d) => { S.add(g); W.deco.push(g); pop(g, d); return g; };
   function buildDeco(land) {
     if (land === 'ada') {
@@ -1644,10 +1651,10 @@ const World = (() => {
     W.houses.recolor((it, i, j) => L.houses ? (j ? L.houses.roofs : L.houses.walls)[i % 4] : it.cols[j]);
     clearDeco(); buildDeco(land);
   }
-  function setCountry(G) { lastG = G; W.flag.material.color.setHex(G.country.color); applyLook(G.land);
+  function setCountry(G) { lastG = G; W.gen = (W.gen || 0) + 1; W.flag.material.color.setHex(G.country.color); applyLook(G.land);
     const ft = flagFor(G.land); if (ft) { W.flag.material.map = ft; W.flag.material.color.setHex(0xffffff); W.flag.material.needsUpdate = true; }
     else if (W.flag.material.map !== TEX) { W.flag.material.map = TEX; W.flag.material.needsUpdate = true; } setRivals(G.rivals); clearCoins(); for (const k in B) { B[k].base = 1; B[k].lvl = null; B[k].g.scale.setScalar(1); }
-    for (const k in W.monu) { S.remove(W.monu[k]); const i = pops.findIndex(p => p.o === W.monu[k]); if (i >= 0) pops.splice(i, 1); } W.monu = {}; fold(); }
+    for (const k in W.monu) { S.remove(W.monu[k]); disposeTree(W.monu[k]); const i = pops.findIndex(p => p.o === W.monu[k]); if (i >= 0) pops.splice(i, 1); } W.monu = {}; fold(); }
   const FR = { title: { az: -.42, r: 1.12, ty: 1, pol: 1.2 }, event: { az: .2, r: .82, ty: 2.1, pol: 1.12 }, budget: { az: 0, r: 1, ty: 1.5, pol: 1.02 }, result: { az: -.16, r: 1.04, ty: 1.3, pol: .96 } };
   function frame(n) { const f = FR[n]; if (!f) return; W.curFrame = n; cam.focus = null; cam.sway = n === 'title' ? 1 : 0; Object.assign(cam.goal, { az: f.az, r: cam.baseR * f.r, tx: 0, ty: f.ty, tz: 0, pol: f.pol }); }
   function focusHome() { frame('budget'); }
@@ -1759,7 +1766,7 @@ const World = (() => {
     for (const k in lv) { const b = B[k], target = .84 + lv[k] / 100 * .34, from = b.base; if (Math.abs(target - from) < .005) continue; Tw.add(.9, t => { b.base = from + (target - from) * spring(t); b.g.scale.setScalar(b.base); }); if (target > from + .025) setTimeout(() => fx('confetti', k, { n: 14 }), 300); }
     W.blinkRate = 1 + v.intel / 20;
     // discrete levels: construction / decline animations + label stars
-    let n = 0; for (const k in lv) { const b = B[k], L = 1 + Math.min(4, Math.floor(lv[k] / 20)); if (b.lvl != null) { if (L > b.lvl) { const kk = k, dl = 500 + n++ * 700; setTimeout(() => construct(kk), dl); if (L === 5) setTimeout(() => monument(kk), dl + 3600); } else if (L < b.lvl) decline(k); } else if (L === 5) monument(k, true); b.lvl = L; const l = labels.find(x => x.k === k); if (l) l.el.querySelector('.lv').textContent = '★' + L; }
+    let n = 0; for (const k in lv) { const b = B[k], L = 1 + Math.min(4, Math.floor(lv[k] / 20)); if (b.lvl != null) { if (L > b.lvl) { const kk = k, dl = 500 + n++ * 700; const gen = W.gen; setTimeout(() => gen === W.gen && construct(kk), dl); if (L === 5) setTimeout(() => gen === W.gen && monument(kk), dl + 3600); } else if (L < b.lvl) decline(k); } else if (L === 5) monument(k, true); b.lvl = L; const l = labels.find(x => x.k === k); if (l) l.el.querySelector('.lv').textContent = '★' + L; }
     // neighbours grow with their armies; labels show the relationship
     (G.rivals || []).forEach((r, i) => { const o = W.rivalG[i]; if (!o) return; const t = .75 + r.mil / 140; o.castle.scale.setScalar(t); const l = labels.find(x => x.k === 'rv' + i); if (l) l.el.querySelector('.tx').textContent = `${r.face} ${r.name}${r.ally ? ' 🤝' : r.rel < -20 ? ' 😠' : ''}`; });
   }
@@ -1874,7 +1881,8 @@ const World = (() => {
 // =====================================================================
 const Game = (() => {
   const el = { cine: $('#cine'), hud: $('#hud'), panel: $('#panel'), ov: $('#overlay'), modal: $('#modal'), toast: $('#toast'), flash: $('#flash'), phase: $('#phase'), coach: $('#coach') };
-  const RUN_KEY = 'baskan-sensin-run-v6'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
+  // RUN_KEY v7: v3.4 sim fixes (agenda vs chain cards, clamped relations) change replays
+  const RUN_KEY = 'baskan-sensin-run-v7'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
   const loadRun = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && r.seed && Array.isArray(r.turns) ? r : null; } catch (e) { return null; } };
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, land: G.land || null, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
@@ -2071,6 +2079,7 @@ const Game = (() => {
   function title() {
     G = null; hidePanel(); el.hud.classList.add('off'); setTheme(selLand); World.onTap = null; World.fold(); World.frame('title'); World.setEvening(false);
     if (!Sim.PERKS.find(p => p.id === selPerk && meta.legacy >= p.need)) selPerk = 'yok';
+    if (selLand && !landOk(selLand)) selLand = null;
     el.ov.hidden = false; const run = loadRun();
     const curLand = selLand ? `${Sim.LANDS[selLand].icon} ${Sim.LANDS[selLand].name}` : '🎲 Kurgusal ülke', curPerk = (Sim.PERKS.find(p => p.id === selPerk) || {}).n || 'Sade Başlangıç';
     el.ov.innerHTML = `<div class="ov title tmenu">
@@ -2093,7 +2102,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.3</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.4</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2103,19 +2112,21 @@ const Game = (() => {
     $('#go').onclick = () => start(inp.value.trim() || randSeed());
     const rb = $('#resume'); if (rb) rb.onclick = () => start(null, run);
     $('#tSet').onclick = showSettings; $('#tLB').onclick = showLB; $('#tGal').onclick = showGallery; $('#tAch').onclick = showAch;
-    $('#daily').onclick = () => start(dailySeed());
+    $('#daily').onclick = () => start(dailySeed(), null, { daily: true }); // same country for everyone: no land, no perk
   }
-  function start(seed, saved) {
-    Sound.init(); Sound.play('fwip'); setTheme((saved && saved.land) || selLand); G = saved ? Sim.replay(saved.seed, saved.perk, saved.turns, saved.land) : Sim.create(seed, selPerk, selLand);
+  let runSeq = 0; // each start() owns the delayed callbacks it schedules; a newer start() cancels them
+  function start(seed, saved, opt = {}) {
+    const run = ++runSeq, perk = opt.daily ? 'yok' : selPerk, land = opt.daily ? null : selLand;
+    Sound.init(); Sound.play('fwip'); setTheme(saved ? saved.land : land); G = saved ? Sim.replay(saved.seed, saved.perk, saved.turns, saved.land) : Sim.create(seed, perk, land);
     TURNS = saved ? saved.turns.slice() : []; if (!saved) clearRun();
-    const ov = el.ov.querySelector('.ov'); if (ov) ov.classList.add('out');
+    const ov = el.ov.querySelector('.ov'); if (ov) { ov.classList.add('out'); ov.style.pointerEvents = 'none'; }
     setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; }, 420);
     World.setCountry(G); World.frame('budget'); setTimeout(() => World.unfold(), 250); el.hud.classList.remove('off');
     ['sCash', 'sAppr', 'sSoft', 'sHard', 'sElec'].forEach(id => delete $('#' + id + ' b').dataset.v);
     renderHUD(); REPORT = World.stats(G);
     if (G.rule) setTimeout(() => toast(`${G.rule.i} Günün kuralı: ${G.rule.n}. ${G.rule.d}`, 4200), 900);
-    if (saved) { setTimeout(() => { World.fx('confetti', 'palace'); toast(`Tekrar hoş geldin! ${G.country.core} seni bekliyordu.`); }, 1500); setTimeout(runTurn, 2100); }
-    else setTimeout(async () => { await intro(); World.fx('confetti', 'palace'); runTurn(); }, 700);
+    if (saved) { setTimeout(() => { if (run !== runSeq) return; World.fx('confetti', 'palace'); toast(`Tekrar hoş geldin! ${G.country.core} seni bekliyordu.`); }, 1500); setTimeout(() => run === runSeq && runTurn(), 2100); }
+    else setTimeout(async () => { if (run !== runSeq) return; await intro(); if (run !== runSeq) return; World.fx('confetti', 'palace'); runTurn(); }, 700);
   }
 
   // ---- Turn loop ----
@@ -2261,7 +2272,9 @@ const Game = (() => {
         d.animate([{ transform: 'translate(0,-30px) rotate(0deg)' }, { transform: `translate(${dx}px,${H0 + 40}px) rotate(${rot}deg)` }], { duration: dur, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
       }
     } else {
+      const sheet = host.firstElementChild;
       for (let i = 0; i < 7; i++) setTimeout(() => {
+        if (host.hidden || host.firstElementChild !== sheet) return;
         const x = 40 + Math.random() * (W0 - 80), y = 120 + Math.random() * (H0 * .55), t = document.createElement('i'); t.className = 'ovtom'; t.style.left = x + 'px'; t.style.top = y + 'px'; host.appendChild(t);
         t.animate([{ transform: `translate(${(Math.random() - .5) * 200}px,${H0 - y + 60}px) scale(.5) rotate(0deg)` }, { transform: 'translate(0,0) scale(1.1) rotate(300deg)' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => {
           t.className = 'ovsplat'; t.style.rotate = (Math.random() * 360) + 'deg'; Sound.play('drop'); buzz(15);
@@ -2296,7 +2309,7 @@ const Game = (() => {
       }
       $('#vfill').style.width = e.vote + '%'; $('#vnum').textContent = '%' + e.vote.toFixed(1);
       $('#eline').textContent = e.won ? `Ülke genelinde %${e.vote}. ${won} il seni seçti.` : `Ülke genelinde %${e.vote}. Muhalefet kazandı.`;
-      $('#vres').innerHTML = `<span class="stamp big ${e.won ? 'good' : 'bad'}">${e.won ? 'KAZANDIN!' : 'KAYBETTİN'}</span><p>${e.won ? (e.final ? 'Üç dönem! Tarih kitapları senin için yeni bir cilt açıyor.' : 'Halk sana bir dönem daha verdi. Balayı başladı: Halk +5.') : 'Halk değişim istedi. Bay Karşıoğlu balkona çıktı, bıyığını sıvazlıyor. Valizler kapıda, kedi de geliyor.'}</p><button class="btn wide" id="eOk">${e.won && !e.final ? `${e.term + 1}. Döneme Başla` : 'Tarih Kitabını Aç'}</button>`;
+      $('#vres').innerHTML = `<span class="stamp big ${e.won ? 'good' : 'bad'}">${e.won ? 'KAZANDIN!' : 'KAYBETTİN'}</span><p>${e.won ? (e.final ? 'Üç dönem! Tarih kitapları senin için yeni bir cilt açıyor.' : 'Halk sana bir dönem daha verdi. Balayı başladı: Halk +3.') : 'Halk değişim istedi. Bay Karşıoğlu balkona çıktı, bıyığını sıvazlıyor. Valizler kapıda, kedi de geliyor.'}</p><button class="btn wide" id="eOk">${e.won && !e.final ? `${e.term + 1}. Döneme Başla` : 'Tarih Kitabını Aç'}</button>`;
       buzz(e.won ? [30, 40, 30] : [120, 60, 120]); if (e.won) { Sound.play('fanfare'); World.fireworks(7); World.fx('confetti', 'palace'); } else { Sound.play('boo'); World.shake(.7); World.fx('tomato', 'palace'); flash('#ff3b3b', .35); } ovRain(e.won);
       $('#eOk').onclick = () => { Sound.play('click'); el.ov.hidden = true; Sound.setMood('calm'); renderHUD(); res(); };
     });
@@ -2325,6 +2338,7 @@ const Game = (() => {
   function lbInit() { if (LB.ready) return LB.ready; const c = window.claude; if (!c || !c.use) return (LB.ready = Promise.resolve(false)); LB.ready = withTimeout(Promise.all([c.use('db'), c.use('user')]), 10000).then(r => { if (!r) return false; LB.db = r[0]; LB.user = r[1]; return !!(LB.db && LB.user); }).catch(() => false); return LB.ready; }
   async function lbSubmit(entry) {
     if (G && G.land && !landEarned(G.land)) return { ok: false, why: 'test' };
+    if (entry.land || entry.perk !== 'yok') return { ok: false, why: 'custom' }; // the board compares the same country only
     if (!await lbInit()) return { ok: false, why: 'none' };
     try { const id = await LB.user.id(); if (!id) return { ok: false, why: 'anon' }; const ref = LB.db.doc('scores/' + id); const cur = await ref.get(); const d = cur.exists ? cur.data() : null; if (d && d.day === entry.day && d.score >= entry.score) return { ok: true, kept: d.score }; await ref.set(entry); return { ok: true }; }
     catch (e) { return { ok: false, why: e && e.code }; }
@@ -2439,7 +2453,7 @@ const Game = (() => {
     { id: 'sevgi', i: '❤️', n: 'Halkın Sevgilisi', d: 'Halk desteğini %80\'e çıkar.', ok: () => G.hist.some(h => h.appr >= 80) },
     { id: 'anit', i: '🏛️', n: 'Anıtlar Şehri', d: 'Bir görevde 2 anıt dik.', ok: () => World.monuments().length >= 2 },
     { id: 'orumcek', i: '🕸️', n: 'Kasada Örümcek', d: 'İflas et. Herkesin başına gelir.', ok: () => G.over === 'iflas' },
-    { id: 'gunun', i: '📅', n: 'Günün Başkanı', d: 'Bir Günün Ülkesi görevini bitir.', ok: () => /^GUN-/.test(G.seedStr) },
+    { id: 'gunun', i: '📅', n: 'Günün Başkanı', d: 'Bir Günün Ülkesi görevini bitir.', ok: () => /^GUN-\d{4}-\d{2}-\d{2}$/.test(G.seedStr) && !G.land && G.perk === 'yok' },
     { id: 'gonul', i: '🌷', n: 'Gönüllerin Başkanı', d: 'Anadolu ile üç dönemi tamamla.', ok: () => G.land === 'anadolu' && G.over === 'efsane' },
     { id: 'adaefs', i: '🏝️', n: 'Ada Efsanesi', d: 'Mercan Adaları ile üç dönemi tamamla.', ok: () => G.land === 'ada' && G.over === 'efsane' },
     { id: 'colefs', i: '🐪', n: 'Serap Değil, Gerçek', d: 'Serapya ile üç dönemi tamamla.', ok: () => G.land === 'col' && G.over === 'efsane' }];
@@ -2454,7 +2468,7 @@ const Game = (() => {
     Sound.play('click'); const gal = meta.gallery || [];
     modal(`<div class="mtop"><h3>Başkanlar Galerisi</h3><button class="x" aria-label="Kapat">✕</button></div>
       ${gal.length ? `<p class="hint">Son ${gal.length} görevin tarih kitapları. Bir kitaba dokun: aynı ülkeyi yeniden yönet.</p><div class="gal">${gal.map((b, i) => `<button class="gbook e-${b.o}" data-i="${i}"><span class="gi">${END_ICON[b.o] || '📖'}</span><b>${esc(b.c)}</b><em>"${esc(b.e)}"</em><small>${b.sc} puan · ${b.t} tur</small></button>`).join('')}</div>` : '<p class="hint">Henüz kitap yok. İlk görevini bitirince tarih kitabın burada durur.</p>'}`);
-    el.modal.querySelectorAll('.gbook').forEach(bt => bt.onclick = () => { const b = gal[+bt.dataset.i]; el.modal.hidden = true; selLand = b.l || null; selPerk = Sim.PERKS.find(p => p.id === b.p && meta.legacy >= p.need) ? b.p : 'yok'; start(b.s); });
+    el.modal.querySelectorAll('.gbook').forEach(bt => bt.onclick = () => { const b = gal[+bt.dataset.i]; el.modal.hidden = true; selLand = b.l && landOk(b.l) ? b.l : null; selPerk = Sim.PERKS.find(p => p.id === b.p && meta.legacy >= p.need) ? b.p : 'yok'; start(b.s); });
   }
   function endGame() {
     hidePanel(); Sound.setMood('calm'); clearRun(); el.coach.hidden = true;
@@ -2485,8 +2499,8 @@ const Game = (() => {
       <p class="foot">Tohum <b>${esc(G.seedStr)}</b> ile aynı ülkeyi bir arkadaşın da oynayabilir.</p></div>`;
     if (G.over === 'efsane') { World.fireworks(10); Sound.play('fanfare'); } else Sound.play('page');
     if (G.seedStr === dailySeed()) {
-      const box = $('#lbbox'); const entry = { day: G.seedStr, land: G.land || '', score: sc, country: G.country.core, ep, wins: G.duelWins, turns: G.t, over: G.over, at: Date.now(), log: TURNS.concat(REC ? [REC] : []) };
-      lbSubmit(entry).then(async r => { if (!box) return; if (!r.ok) { box.textContent = r.why === 'test' ? '🧪 Test oyunu: skor tabloya yazılmadı.' : r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi (yalnızca görüntüleme izni olabilir).'; return; } const t = await lbTop(G.seedStr); const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept ? `Bugünkü rekorun ${r.kept} duruyor.` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
+      const box = $('#lbbox'); const entry = { day: G.seedStr, land: G.land || '', perk: G.perk, score: sc, country: G.country.core, ep, wins: G.duelWins, turns: G.t, over: G.over, at: Date.now(), log: TURNS.concat(REC ? [REC] : []) };
+      const day = entry.day; lbSubmit(entry).then(async r => { if (!box || !box.isConnected) return; if (!r.ok) { box.textContent = r.why === 'test' ? '🧪 Test oyunu: skor tabloya yazılmadı.' : r.why === 'custom' ? '🏆 Özel ülke ya da yetenekle oynandı: skor tabloya yazılmadı.' : r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi (yalnızca görüntüleme izni olabilir).'; return; } const t = await lbTop(day); if (!box.isConnected) return; const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept ? `Bugünkü rekorun ${r.kept} duruyor.` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
     }
     bookImage(ep, END[0], sc).then(u => { const im = $('#shareimg'); if (im && u) { im.src = u; im.hidden = false; $('#sharehint').hidden = false; } }).catch(() => { });
     $('#bCopy').onclick = () => { const ta = $('#ctext'); const ok = () => toast('Özet kopyalandı. Paylaş bakalım!'); try { navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); }); } catch (e) { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); } };

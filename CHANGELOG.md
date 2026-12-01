@@ -2,6 +2,24 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.4.0] — 2026-12-01
+Hata ayıklama sürümü: 3000 oyunluk fuzz testi ve hedefli yeniden üretme betikleriyle bulunan hatalar.
+
+### Düzeltildi
+- **Kaldığın yerden devam'a çift tıklama** iki tur döngüsü başlatıyordu: bir tur atlanıyor, kayıt oyunla uyuşmuyordu. Artık her `start()` kendi zamanlayıcılarına sahip; yenisi eskisini iptal ediyor.
+- **Darbe koruması (Mahalle Dayanışması / Darbe Sigortası) habersiz harcanıyordu:** koruma kullanılıp bakan değişiyor, ama bunu anlatan kart aynı bakanın zincir kartı yüzünden gösterilmiyordu. Zincir kartı da eski bakanın adıyla çıkıyordu. Artık gündem kartı öncelikli.
+- **Önceki oyunun anıt zamanlayıcıları** yeni oyunda anıt dikiyor, "Anıt" başarımını haksız yere açıyordu.
+- **Skor tablosu**, sonuç gelmeden "Yeni Görev"e basılınca hata veriyordu.
+- **GPU bellek sızıntısı:** her yeni oyunda komşu adaları, anıtlar ve sahne süsleri bellekten silinmiyor, komşu portreleri yeniden yükleniyordu. 12 oyunda geometri sayısı 163 → 505'e çıkıyordu; artık ≈ 197'de sabit.
+- **Komşu ilişkisi** bazı kartlarla ±100'ü aşabiliyordu; artık her seçimden sonra sınırlanıyor.
+- **Günün Ülkesi** artık gerçekten herkes için aynı ülke: seçili ülke ve miras yeteneği kullanılmıyor. Özel ülke ya da yetenekle oynanan oyunlar tabloya yazılmıyor, kayıtta yetenek de tutuluyor.
+- Seçim kazanınca yazan "Halk +5" gerçek etkiyle (+3) eşitlendi.
+- Kilitli bir ülke (test anahtarı kapatıldıktan sonra ya da Galeri'den) artık başlatılamıyor; "Günün Başkanı" başarımı rastgele `GUN-` tohumlarıyla açılmıyor.
+- Kaybedilen seçimin domatesleri sonraki ekrana sıçramıyor; Anadolu'nun sofra metni itibar metniyle ezilmiyor.
+
+### Not
+- Simülasyon düzeltmeleri kart sırasını etkilediği için kayıt anahtarı `run-v7` oldu: yarım kalmış eski bir oyun "devam" listesinde görünmez.
+
 ## [3.3.0] — 2026-12-01
 ### Eklendi
 - **Mercan Adaları'nın kendi görünümü:** turkuaz-güneş-dalga bayrağı; geniş kumsallı, koylu ada şekli; açık turkuaz lagün denizi; palmiyeler; çizgili plaj şemsiyeleri ve havlular; tekneli iskele; mercan resifleri ve tek palmiyeli üç küçük atol. Arayüz nane-turkuaz kâğıda ve mercan vurgulara geçiyor.
