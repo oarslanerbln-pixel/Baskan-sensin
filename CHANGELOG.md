@@ -2,6 +2,15 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.11.0] — 2026-12-01
+### Eklendi
+- **31 yeni kart (91 → 122).** 25 temel: Festivalde Finalist, Kahvehane Ayaklanması, Başkent Maratonu, Döviz Fırtınası, Kar Tatili (❄️ kar efekti), İnşaatta Antik Heykel, Fenomen Sarayda, Sınırda Dinozor, Gece Yarısı Oturumu, Şehir Ne Renk Olsun?, Seni Anlatan Oyun, Hamsi Kavgası, Yerli Elektrikli Otomobil, Kulis Söylentisi, Üniversite Sıralaması, Traktör Konvoyu, Sızdırılan Menü, Su Kesintisi, Karne Günü, Göktaşı Yağmuru, Bakanlık Asansörü, Sokak Müzisyenleri, Çöp Dağı, Yaz Saati Tartışması, Hediye Panda. Anadolu: Hasat İmecesi, Dev Ebru Tablosu. Mercan Adaları: Sörf Şampiyonası, Eski Deniz Feneri. Serapya: Kervan Yolu Festivali, Çöl Gözlemevi.
+- Yeni kartların bir kısmı komşu ilişkilerini (dinozor, hamsi, panda, çöp), NPC portrelerini ve gecikmeli sonuçları kullanıyor.
+
+### Değişti
+- Daha geniş deste krizleri seyrekleştirdiği için seçim formülündeki sabit oy bonusu 4,5'ten 3'e indi. Üç dönem (akıllı bot): kurgusal %43, Anadolu %56, Ada %54, Serapya %56; tek taraflı kart sayısı 1'de kaldı.
+- Kayıt anahtarı `run-v9` (deste değişti).
+
 ## [3.10.0] — 2026-12-01
 ### Düzeltildi
 - **Tur ortası yenileme açığı kapandı:** her karar (kart seçimi, bütçe onayı, düello hamlesi) verildiği anda kaydediliyor. Sayfa yenilenirse oyun aynı turdan devam eder; o turda verilmiş kararlar yeniden sorulmaz, kilitli olarak uygulanır. Kaybedilen bir darbe ya da kötü bir zar sonucu yenileyerek geri alınamaz.
