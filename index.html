@@ -80,6 +80,16 @@ body.cine #grade{opacity:1}
 .bl.mini .tx{max-width:0;opacity:0}
 .bl.mini .lv{font-size:10px}
 .bl.rv.mini{opacity:.8}
+.card{touch-action:pan-y;will-change:transform}
+.opt.lean{background:var(--paper3);box-shadow:0 0 0 2px var(--coral);transform:scale(1.02)}
+.swtag{position:absolute;top:10px;z-index:3;padding:6px 12px;border-radius:10px;font:800 14px var(--body);color:var(--cream);background:var(--coral);opacity:0;pointer-events:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.swtag.l{left:8px;transform:rotate(-6deg)} .swtag.r{right:8px;transform:rotate(6deg)}
+.swhint{text-align:center;margin:-4px 0 8px!important;font-size:12.5px!important}
+.vox{position:fixed;z-index:19;pointer-events:none;transform:translate(-50%,-100%);padding:6px 11px;border-radius:14px;font:800 13px/1.2 var(--body);white-space:nowrap;background:var(--cream);color:var(--plum);box-shadow:0 0 0 1.5px rgba(212,175,106,.55),0 6px 14px rgba(0,0,0,.3);animation:voxIn .45s var(--pop) both}
+.vox::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--cream)}
+.vox.good{box-shadow:0 0 0 1.5px var(--leaf),0 6px 14px rgba(0,0,0,.3)} .vox.bad{box-shadow:0 0 0 1.5px var(--tomato),0 6px 14px rgba(0,0,0,.3)}
+.vox.out{opacity:0;transform:translate(-50%,-130%);transition:.45s}
+@keyframes voxIn{0%{opacity:0;transform:translate(-50%,-60%) scale(.6)}100%{opacity:1;transform:translate(-50%,-100%) scale(1)}}
 .float{position:fixed;left:0;top:0;z-index:20;pointer-events:none;font:18px var(--display);white-space:nowrap;text-shadow:2px 0 var(--cream),-2px 0 var(--cream),0 2px var(--cream),0 -2px var(--cream),2px 2px var(--cream),-2px -2px var(--cream),0 4px 6px rgba(59,47,74,.35);animation:floatUp 1.7s var(--pop) forwards}
 .float.good{color:var(--leaf)} .float.bad{color:var(--tomato)} .float.gold{color:var(--coral)}
 @keyframes floatUp{0%{opacity:0;margin-top:10px;scale:.3;rotate:-10deg}18%{opacity:1;scale:1.2;rotate:4deg}100%{opacity:0;margin-top:-80px;scale:1;rotate:0deg}}
@@ -2115,7 +2125,8 @@ const World = (() => {
     requestAnimationFrame(loop);
   }
 
-  const api = { init, weather, setLabels, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
+  function housePos() { const vis = W.houses.items.filter(h => h.v > .9); const h = vis[Math.floor(Math.random() * vis.length)]; if (!h || W.folded) return null; const s = screenOf(new THREE.Vector3(h.x, GROUND + .95 * h.s, h.z)); return s.behind ? null : s; }
+  const api = { init, weather, housePos, setLabels, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
   return api;
 })();
 
@@ -2309,6 +2320,49 @@ const Game = (() => {
       }, delay + i * 170); i++;
     }
     const big = (d.appr || 0) <= -6 || (d.econ || 0) <= -6; if (big) { hudShake(); flash('#ff3b3b', .25); }
+    voices(d, delay + 500);
+  }
+  // Two-option cards can be decided with a swipe: the card tilts, the option on that side lights up,
+  // past the threshold it is chosen (the buttons keep working). Vertical scrolling is left to the sheet.
+  function enableSwipe(sh) {
+    const cardEl = sh.querySelector('.card'), btns = [...sh.querySelectorAll('.opt')]; if (!cardEl || btns.length !== 2) return;
+    const tag = document.createElement('div'); tag.className = 'swtag'; cardEl.appendChild(tag);
+    if ((meta.swipeHint || 0) < 3) { const h = document.createElement('p'); h.className = 'hint swhint'; h.textContent = '← Kartı sola ya da sağa kaydırarak da seçebilirsin →'; cardEl.querySelector('.opts').before(h); meta.swipeHint = (meta.swipeHint || 0) + 1; saveMeta(); }
+    let x0 = null, y0 = 0, dx = 0, drag = false, id = null; const TH = Math.min(110, innerWidth * .25);
+    const set = () => { cardEl.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; const side = dx < 0 ? 0 : 1, k = Math.min(1, Math.abs(dx) / TH);
+      btns.forEach((b, i) => b.classList.toggle('lean', i === side && k > .25)); const lbl = (btns[side].querySelector('span') || btns[side]).textContent.trim(); tag.textContent = dx < 0 ? '⬅ ' + lbl : lbl + ' ➡'; tag.className = 'swtag ' + (dx < 0 ? 'l' : 'r'); tag.style.opacity = k; };
+    const reset = () => { cardEl.style.transition = 'transform .35s var(--pop)'; dx = 0; cardEl.style.transform = ''; tag.style.opacity = 0; btns.forEach(b => b.classList.remove('lean')); setTimeout(() => cardEl.style.transition = '', 360); };
+    cardEl.addEventListener('pointerdown', e => { if (btns[0].disabled || e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; id = e.pointerId; });
+    cardEl.addEventListener('pointermove', e => { if (x0 == null || e.pointerId !== id) return; const mx = e.clientX - x0, my = e.clientY - y0;
+      if (!drag) { if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.4) { drag = true; try { cardEl.setPointerCapture(id); } catch (er) { } } else return; }
+      dx = mx; set(); });
+    const end = () => { if (x0 == null) return; x0 = null; if (!drag) return; drag = false;
+      if (Math.abs(dx) >= TH && !btns[0].disabled) { const b = btns[dx < 0 ? 0 : 1]; cardEl.style.transition = 'transform .25s ease-in, opacity .25s'; cardEl.style.transform = `translateX(${dx < 0 ? -40 : 40}px) rotate(${dx < 0 ? -3 : 3}deg)`; tag.style.opacity = 0; setTimeout(() => { cardEl.style.transform = ''; b.click(); }, 120); }
+      else reset(); };
+    cardEl.addEventListener('pointerup', end); cardEl.addEventListener('pointercancel', () => { x0 = null; drag = false; reset(); });
+  }
+  // Halkın sesi: two or three citizens answer every decision from the rooftops.
+  const VOX = {
+    apprUp: ['Yaşasın Başkan!', 'Helal olsun!', 'Bu işte bir iş var!', 'Oyum sana!', 'Sonunda!', 'Bravo!'],
+    apprDown: ['Yuh!', 'Bu ne şimdi?', 'Seçimde görüşürüz!', 'Hani söz vermiştin?', 'Olmaz böyle!'],
+    econUp: ['Dükkân doldu!', 'Maaşlar artar mı?', 'Kasa şıngırdıyor!'], econDown: ['Fiyatlar yine mi?', 'Cüzdan ağlıyor…'],
+    cashDown: ['Bütçe nereye gidiyor?', 'Vergimiz bu mu?'], healthUp: ['Hastane yenilenmiş!', 'Öksürük geçti!'], healthDown: ['Hapşu!', 'Sıra bitmiyor…'],
+    unrestUp: ['Meydana!', 'Sabrımız taştı!'], repUp: ['Dünya bizi konuşuyor!', 'Haberlerdeyiz!'], softUp: ['Dizimiz her yerde!'], techUp: ['Geleceğe!', 'Robotlar geliyor!'] };
+  const pickV = a => a[Math.floor(Math.random() * a.length)];
+  function voices(d, delay = 0) {
+    if (!d || REDUCED) return; const lines = [];
+    if ((d.appr || 0) >= 1.5) lines.push(['good', pickV(VOX.apprUp)]); else if ((d.appr || 0) <= -1.5) lines.push(['bad', pickV(VOX.apprDown)]);
+    if ((d.econ || 0) >= 2) lines.push(['good', pickV(VOX.econUp)]); else if ((d.econ || 0) <= -2) lines.push(['bad', pickV(VOX.econDown)]);
+    if ((d.health || 0) >= 2) lines.push(['good', pickV(VOX.healthUp)]); else if ((d.health || 0) <= -2) lines.push(['bad', pickV(VOX.healthDown)]);
+    if ((d.unrest || 0) >= 3) lines.push(['bad', pickV(VOX.unrestUp)]); if ((d.rep || 0) >= 2) lines.push(['good', pickV(VOX.repUp)]);
+    if ((d.soft || 0) >= 2) lines.push(['good', pickV(VOX.softUp)]); if ((d.tech || 0) >= 2) lines.push(['good', pickV(VOX.techUp)]); if ((d.cash || 0) <= -3) lines.push(['bad', pickV(VOX.cashDown)]);
+    const topY = (el.hud && el.hud.getBoundingClientRect().bottom || 0) + 40, botY = (el.panel.getBoundingClientRect().top || innerHeight) - 8;
+    lines.slice(0, 3).forEach(([mood, text], i) => setTimeout(() => {
+      const p = World.housePos(); if (!p || p.y < topY || p.y > botY) return;
+      const b = document.createElement('div'); b.className = 'vox ' + mood; b.textContent = text;
+      b.style.left = Math.min(Math.max(p.x, 70), innerWidth - 70) + 'px'; b.style.top = p.y + 'px'; document.body.appendChild(b);
+      setTimeout(() => b.classList.add('out'), 2100); setTimeout(() => b.remove(), 2600);
+    }, delay + i * 420));
   }
   function setStat(id, val, fmt) {
     const box = $('#' + id), b = box.querySelector('b'), old = b.dataset.v, f = fmt || (x => x); b.dataset.v = val;
@@ -2354,7 +2408,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.11</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.12</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2371,7 +2425,7 @@ const Game = (() => {
     const run = ++runSeq, perk = opt.daily ? 'yok' : selPerk, land = opt.daily ? null : selLand;
     let practice = false; if (opt.daily) { meta.daily = meta.daily || {}; practice = !!meta.daily[seed]; if (!practice) { meta.daily = { [seed]: 1 }; saveMeta(); } }
     Sound.init(); Sound.play('fwip'); setTheme(saved ? saved.land : land); G = saved ? Sim.replay(saved.seed, saved.perk, saved.turns, saved.land) : Sim.create(seed, perk, land);
-    TURNS = saved ? saved.turns.slice() : []; PENDING = saved && saved.cur ? saved.cur : null; if (!saved) clearRun(); Sound.setLand(G.land); Sound.setMood('calm');
+    TURNS = saved ? saved.turns.slice() : []; PENDING = saved && saved.cur ? saved.cur : null; apprTrail = []; if (!saved) clearRun(); Sound.setLand(G.land); Sound.setMood('calm');
     G.practice = saved ? !!saved.practice : practice; if (G.practice) setTimeout(() => toast('🏋️ Bugünkü resmi denemeni yaptın: bu oyun antrenman, skor tabloya yazılmaz.', 4200), 1200);
     const ov = el.ov.querySelector('.ov'); if (ov) { ov.classList.add('out'); ov.style.pointerEvents = 'none'; }
     setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; }, 420);
@@ -2384,6 +2438,14 @@ const Game = (() => {
   }
 
   // ---- Turn loop ----
+  // Series: approval rising (or falling) several turns in a row gets called out. Cosmetic only, no sim effect.
+  let apprTrail = [];
+  function streak() {
+    apprTrail.push(G.appr); if (apprTrail.length < 2) return;
+    let up = 0, down = 0; for (let i = apprTrail.length - 1; i > 0; i--) { const d = apprTrail[i] - apprTrail[i - 1]; if (d > .5 && !down) up++; else if (d < -.5 && !up) down++; else break; }
+    if (up === 3 || up === 5 || up === 8) { setTimeout(() => { toast(`🔥 ${up} tur üst üste halk desteği yükseliyor!`, 3200); World.fx('confetti', 'palace'); Sound.play('good'); buzz([20, 40, 20]); }, 400); }
+    else if (down === 3) setTimeout(() => { toast('⚠️ Halk desteği 3 turdur düşüyor. Meydanlar ısınıyor.', 3600); Sound.play('bad'); }, 400);
+  }
   // A resumed run continues mid-turn: choices already made this turn are re-applied, not offered again.
   // Every decision is saved the moment it is made (card, budget, move), so a reload cannot take one back.
   let PENDING = null;
@@ -2399,6 +2461,7 @@ const Game = (() => {
     await resultPhase(rep);
     if (!G.over) { TURNS.push(REC); saveRun(); }
     if (G.over) return endGame();
+    streak();
     if (G.t % 3 === 0) await bigPicture();
     runTurn();
   }
@@ -2414,6 +2477,7 @@ const Game = (() => {
       if (c.kind === 'news' && c.delta) react(c.delta, 200);
       const speaker = c.who && G.min[c.who] ? G.min[c.who].name : c.rival != null && G.rivals[c.rival] ? G.rivals[c.rival].leader : null;
       if (speaker) setTimeout(() => Sound.babble(speaker, 8), 350);
+      if (c.opts.length === 2 && c.kind !== 'news') enableSwipe(s);
       if (SET().voice === 'all') setTimeout(() => Voice.speak(`${c.title}. ${s.querySelector('.card p') ? s.querySelector('.card p').textContent : ''}`), speaker ? 1300 : 400);
       if (c.kind === 'coup') { buzz([80, 40, 80, 40, 140]); Sound.play('alarm'); flash('#ff2030', .5); hudShake(); World.coup(); Sound.setMood('tense'); }
       s.querySelectorAll('.opt').forEach(b => b.onclick = async () => {

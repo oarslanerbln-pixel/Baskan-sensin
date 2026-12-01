@@ -2,6 +2,12 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.12.0] — 2026-12-01
+### Eklendi
+- **Kaydırarak karar:** iki seçenekli kartlar parmakla sola (1. seçenek) ya da sağa (2. seçenek) kaydırılarak seçilebiliyor. Kart eğiliyor, o taraftaki seçenek altınla parlıyor ve adı kartın köşesinde beliriyor; eşiği geçmezsen kart yerine döner. Butonlar da çalışmaya devam ediyor. İlk üç kartta kısa bir ipucu çıkıyor.
+- **Halkın sesi:** her kararın ardından adadaki evlerin üstünde 2–3 vatandaş konuşma balonuyla tepki veriyor ("Yaşasın Başkan!", "Fiyatlar yine mi?", "Dünya bizi konuşuyor!"…); tepki, kararın neyi değiştirdiğine göre seçiliyor.
+- **Seri:** halk desteği 3, 5 ve 8 tur üst üste yükselince kutlama (konfeti, ses, titreşim); 3 tur üst üste düşerse uyarı. Yalnızca görsel; simülasyona etkisi yok.
+
 ## [3.11.0] — 2026-12-01
 ### Eklendi
 - **31 yeni kart (91 → 122).** 25 temel: Festivalde Finalist, Kahvehane Ayaklanması, Başkent Maratonu, Döviz Fırtınası, Kar Tatili (❄️ kar efekti), İnşaatta Antik Heykel, Fenomen Sarayda, Sınırda Dinozor, Gece Yarısı Oturumu, Şehir Ne Renk Olsun?, Seni Anlatan Oyun, Hamsi Kavgası, Yerli Elektrikli Otomobil, Kulis Söylentisi, Üniversite Sıralaması, Traktör Konvoyu, Sızdırılan Menü, Su Kesintisi, Karne Günü, Göktaşı Yağmuru, Bakanlık Asansörü, Sokak Müzisyenleri, Çöp Dağı, Yaz Saati Tartışması, Hediye Panda. Anadolu: Hasat İmecesi, Dev Ebru Tablosu. Mercan Adaları: Sörf Şampiyonası, Eski Deniz Feneri. Serapya: Kervan Yolu Festivali, Çöl Gözlemevi.
