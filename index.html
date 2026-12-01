@@ -74,6 +74,11 @@ body.cine #grade{opacity:1}
 .bl.hot{background:var(--mustard)}
 .bl.rv{font-size:10.5px;opacity:.92}
 .bl.hide{opacity:0}
+.bl .tx{display:inline-block;max-width:150px;overflow:hidden;vertical-align:bottom;transition:max-width .35s var(--pop),opacity .25s}
+.bl.mini{padding:3px 7px 3px 13px;gap:3px;filter:drop-shadow(0 1px 1.5px rgba(59,47,74,.25))}
+.bl.mini .tx{max-width:0;opacity:0}
+.bl.mini .lv{font-size:10px}
+.bl.rv.mini{opacity:.8}
 .float{position:fixed;left:0;top:0;z-index:20;pointer-events:none;font:18px var(--display);white-space:nowrap;text-shadow:2px 0 var(--cream),-2px 0 var(--cream),0 2px var(--cream),0 -2px var(--cream),2px 2px var(--cream),-2px -2px var(--cream),0 4px 6px rgba(59,47,74,.35);animation:floatUp 1.7s var(--pop) forwards}
 .float.good{color:var(--leaf)} .float.bad{color:var(--tomato)} .float.gold{color:var(--coral)}
 @keyframes floatUp{0%{opacity:0;margin-top:10px;scale:.3;rotate:-10deg}18%{opacity:1;scale:1.2;rotate:4deg}100%{opacity:0;margin-top:-80px;scale:1;rotate:0deg}}
@@ -1569,7 +1574,7 @@ const World = (() => {
       addLabel('rv' + i, new THREE.Vector3(x, 3.9, z), `${rv.face} ${rv.name}`, true);
     });
   }
-  function addLabel(k, pos, text, rv) { const el = document.createElement('div'); el.className = 'bl' + (rv ? ' rv' : ''); el.innerHTML = `<span class="tx">${text}</span>${rv ? '' : '<span class="lv"></span>'}<span class="n">0</span>`; $('#labels').appendChild(el); labels.push({ k, pos, el, rv }); }
+  function addLabel(k, pos, text, rv) { const el = document.createElement('div'); el.className = 'bl' + (rv ? ' rv' : ''); const [ic, ...rest] = text.split(' '); el.innerHTML = `<span class="ic">${ic}</span><span class="tx">${rest.join(' ')}</span>${rv ? '' : '<span class="lv"></span>'}<span class="n">0</span>`; $('#labels').appendChild(el); labels.push({ k, pos, el, rv }); applyLabels(); }
 
   // ---------- pop-up book choreography ----------
   function fold() {
@@ -1708,7 +1713,11 @@ const World = (() => {
   function floatAt(k, text, cls) { const s = screenPos(k); const el = document.createElement('div'); el.className = 'float ' + (cls || ''); el.textContent = text; el.style.transform = `translate(${s.x}px,${s.y}px) translate(-50%,-100%)`; document.body.appendChild(el); setTimeout(() => el.remove(), 1700); }
   function pulse(k) { const b = B[k]; if (!b) return; Tw.add(.75, t => { const s = Math.sin(t * Math.PI * 3) * Math.exp(-t * 3.5); b.g.scale.set(b.base * (1 + .12 * s), b.base * (1 - .16 * s), b.base); }).then(() => b.g.scale.setScalar(b.base)); }
   function shake(a) { cam.shake = Math.max(cam.shake, REDUCED ? a * .15 : a); }
-  function highlight(k) { for (const key in B) if (B[key].ring) B[key].ring.material.opacity = key === k ? .9 : 0; labels.forEach(l => l.el.classList.toggle('hot', l.k === k)); if (k) pulse(k); }
+  // Label density per phase: 'budget' = ministries in full (tokens land there), 'duel' = neighbours in full, anything else = compact chips.
+  let labelMode = 'calm';
+  function applyLabels() { labels.forEach(l => { const full = l.el.classList.contains('hot') || (l.rv ? labelMode === 'duel' : labelMode === 'budget') || labelMode === 'all'; if (l.el.classList.contains('mini') === full) { l.el.classList.toggle('mini', !full); l.w = 0; setTimeout(() => l.w = 0, 380); } }); }
+  function setLabels(mode) { labelMode = mode; applyLabels(); }
+  function highlight(k) { for (const key in B) if (B[key].ring) B[key].ring.material.opacity = key === k ? .9 : 0; labels.forEach(l => l.el.classList.toggle('hot', l.k === k)); applyLabels(); if (k) pulse(k); }
   function setCoins(k, n) {
     const b = B[k]; if (!b) return; while (b.coins.children.length > n) b.coins.remove(b.coins.children[b.coins.children.length - 1]);
     while (b.coins.children.length < n) { const i = b.coins.children.length, y = .04 + i * .09; const c = card(circleS(.22), PAL.mustard, b.coins, (i % 2) * .04, y, 0, .07); c.rotation.x = -Math.PI / 2; Tw.add(.5, t => c.position.y = y + 1.6 * (1 - ease.bounce(t))); }
@@ -1768,7 +1777,7 @@ const World = (() => {
     // discrete levels: construction / decline animations + label stars
     let n = 0; for (const k in lv) { const b = B[k], L = 1 + Math.min(4, Math.floor(lv[k] / 20)); if (b.lvl != null) { if (L > b.lvl) { const kk = k, dl = 500 + n++ * 700; const gen = W.gen; setTimeout(() => gen === W.gen && construct(kk), dl); if (L === 5) setTimeout(() => gen === W.gen && monument(kk), dl + 3600); } else if (L < b.lvl) decline(k); } else if (L === 5) monument(k, true); b.lvl = L; const l = labels.find(x => x.k === k); if (l) l.el.querySelector('.lv').textContent = '★' + L; }
     // neighbours grow with their armies; labels show the relationship
-    (G.rivals || []).forEach((r, i) => { const o = W.rivalG[i]; if (!o) return; const t = .75 + r.mil / 140; o.castle.scale.setScalar(t); const l = labels.find(x => x.k === 'rv' + i); if (l) l.el.querySelector('.tx').textContent = `${r.face} ${r.name}${r.ally ? ' 🤝' : r.rel < -20 ? ' 😠' : ''}`; });
+    (G.rivals || []).forEach((r, i) => { const o = W.rivalG[i]; if (!o) return; const t = .75 + r.mil / 140; o.castle.scale.setScalar(t); const l = labels.find(x => x.k === 'rv' + i); if (l) { l.el.querySelector('.ic').textContent = r.face + (r.ally ? '🤝' : r.rel < -20 ? '😠' : ''); l.el.querySelector('.tx').textContent = r.name; } });
   }
   function construct(k) {
     const b = B[k]; if (!b || W.folded) return; const g = new THREE.Group(); g.position.copy(b.g.position); S.add(g);
@@ -1867,11 +1876,16 @@ const World = (() => {
     W.win.emissive.setRGB(.95 * W.eve, .72 * W.eve, .32 * W.eve);
     updParticles(dt); updCam(dt, t); R.render(S, C);
     const lw = innerWidth, fresh = (W.lwT = (W.lwT || 0) + dt) > 2; if (fresh || W.topY == null) { W.lwT = 0; const ph = document.getElementById('phase'), hud = document.getElementById('hud'); W.topY = hud && !hud.classList.contains('off') && ph ? ph.getBoundingClientRect().bottom : 0; }
-    for (const l of labels) { const s = screenOf(l.pos); l.el.style.visibility = s.behind || s.y - 24 < W.topY ? 'hidden' : 'visible'; if (fresh || !l.w) l.w = l.el.offsetWidth || 80; const hw = l.w / 2 + 6, x = lw > hw * 2 ? Math.min(Math.max(s.x, hw), lw - hw) : s.x; l.el.style.transform = `translate(${x}px,${s.y}px) translate(-50%,-100%)`; }
+    const placed = [];
+    for (const l of labels) { const s = screenOf(l.pos); l.hid = s.behind || s.y - 24 < W.topY; if (fresh || !l.w) l.w = l.el.offsetWidth || 80; const hw = l.w / 2 + 6; l.sx = lw > hw * 2 ? Math.min(Math.max(s.x, hw), lw - hw) : s.x; l.sy = s.y; }
+    labels.slice().sort((a, b) => b.sy - a.sy).forEach(l => { if (l.hid) return; const hw = l.w / 2 + 2, H = 23; let y = l.sy;
+      for (let pass = 0; pass < 4; pass++) { const hit = placed.find(p => Math.abs(p.x - l.sx) < p.hw + hw && Math.abs(p.y - y) < H); if (!hit) break; y = hit.y - H; }
+      placed.push({ x: l.sx, y, hw }); l.sy = y; });
+    for (const l of labels) { const hid = l.hid || l.sy - 24 < W.topY; l.el.style.visibility = hid ? 'hidden' : 'visible'; l.el.style.transform = `translate(${l.sx}px,${l.sy}px) translate(-50%,-100%)`; }
     requestAnimationFrame(loop);
   }
 
-  const api = { init, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
+  const api = { init, setLabels, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
   return api;
 })();
 
@@ -2037,7 +2051,7 @@ const Game = (() => {
       { transform: `translate(${dx}px,${dy}px) scale(.22)`, opacity: .2 }
     ], { duration: 2100, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' }).finished.then(() => { b.remove(); const tb = el.phase.children[i]; tb.classList.remove('hit'); void tb.offsetWidth; tb.classList.add('hit'); }, () => b.remove());
   }
-  function setPhase(i) { curPhase = i; [...el.phase.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); }); coachClear(); if (!G) return; phaseBanner(i); setTimeout(() => { if (G && curPhase === i) coach(i); }, REDUCED ? 300 : 1800); }
+  function setPhase(i) { curPhase = i; World.setLabels(i === 1 ? 'budget' : i === 2 ? 'duel' : 'calm'); [...el.phase.children].forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); }); coachClear(); if (!G) return; phaseBanner(i); setTimeout(() => { if (G && curPhase === i) coach(i); }, REDUCED ? 300 : 1800); }
   function chips(d) {
     if (!d) return ''; const out = [];
     for (const k in LBL) { const v = d[k]; if (!v || Math.abs(v) < .5) continue; const [n, vis, inv] = LBL[k]; const good = inv ? v < 0 : v > 0; out.push(`<span class="chip ${good ? 'up' : 'down'}" data-k="${k}">${n} ${vis ? (v > 0 ? '+' : '') + Math.round(v) : (v > 0 ? '▲' : '▼').repeat(Math.abs(v) >= 6 ? 2 : 1)}</span>`); }

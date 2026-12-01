@@ -2,6 +2,11 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [Yayınlanmadı]
+### Değişti
+- **Bina etiketleri artık adayı kapatmıyor:** bütçe aşamasında bakanlık etiketleri tam (ad, yıldız, jeton), diplomaside komşu etiketleri tam, diğer aşamalarda yalnızca simge ve yıldızdan oluşan küçük rozetler. Vurgulanan bina her zaman tam etiket gösterir.
+- Üst üste binen etiketler ekranda otomatik olarak aralanıyor.
+
 ## [3.4.0] — 2026-12-01
 Hata ayıklama sürümü: 3000 oyunluk fuzz testi ve hedefli yeniden üretme betikleriyle bulunan hatalar.
 
