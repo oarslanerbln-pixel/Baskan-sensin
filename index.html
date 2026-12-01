@@ -347,6 +347,9 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!impo
 .lbt td{padding:7px 4px;border-bottom:1px dashed rgba(59,47,74,.18)} .lbt td:first-child{font:16px var(--display);color:var(--coral);width:32px}
 .lbt td:last-child{text-align:right;font:17px var(--display)} .lbt small{display:block;color:var(--plum2);font-size:11.5px}
 .lbt tr.me{background:#fdf0c6}
+.lbt .vok{display:inline-block;font:800 10px var(--body);color:var(--leaf);margin-left:2px;vertical-align:1px}
+.lbt tr.gap td{text-align:center;color:var(--muted);padding:2px}
+.lbrule{margin:2px 0 10px;padding:9px 12px;border-radius:10px;background:var(--paper2);font:600 13.5px/1.4 var(--body)}
 .lands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .land{text-align:left;background:var(--cream);border:0;border-radius:6px 10px 7px 9px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 0 rgba(59,47,74,.15);font-size:20px;transition:transform .25s var(--pop)}
 .land b{font:15px var(--display)} .land small{font:400 11.5px/1.3 var(--body);color:var(--plum2)}
@@ -2091,9 +2094,11 @@ const World = (() => {
 const Game = (() => {
   const el = { cine: $('#cine'), hud: $('#hud'), panel: $('#panel'), ov: $('#overlay'), modal: $('#modal'), toast: $('#toast'), flash: $('#flash'), phase: $('#phase'), coach: $('#coach') };
   // RUN_KEY v8: v3.8 balance (lands, ambition coups, card values) changes replays
-  const RUN_KEY = 'baskan-sensin-run-v8'; let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
+  const RUN_KEY = 'baskan-sensin-run-v8';
+  let REPORT = null, curPhase = -1, bpBusy = false; let REC = null, TURNS = [];
+  const runLog = () => TURNS.concat(REC ? [REC] : []); // what the daily board would store; used by tests
   const loadRun = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && r.seed && Array.isArray(r.turns) ? r : null; } catch (e) { return null; } };
-  const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, land: G.land || null, turns: TURNS })); } catch (e) { } };
+  const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, land: G.land || null, practice: !!G.practice, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
   const buzz = p => { if (meta.settings && meta.settings.haptic === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
   const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true, gfx: 'auto', voice: 'intro' }, meta.settings || {}));
@@ -2313,7 +2318,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.8</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.9</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2328,8 +2333,10 @@ const Game = (() => {
   let runSeq = 0; // each start() owns the delayed callbacks it schedules; a newer start() cancels them
   function start(seed, saved, opt = {}) {
     const run = ++runSeq, perk = opt.daily ? 'yok' : selPerk, land = opt.daily ? null : selLand;
+    let practice = false; if (opt.daily) { meta.daily = meta.daily || {}; practice = !!meta.daily[seed]; if (!practice) { meta.daily = { [seed]: 1 }; saveMeta(); } }
     Sound.init(); Sound.play('fwip'); setTheme(saved ? saved.land : land); G = saved ? Sim.replay(saved.seed, saved.perk, saved.turns, saved.land) : Sim.create(seed, perk, land);
     TURNS = saved ? saved.turns.slice() : []; if (!saved) clearRun(); Sound.setLand(G.land); Sound.setMood('calm');
+    G.practice = saved ? !!saved.practice : practice; if (G.practice) setTimeout(() => toast('🏋️ Bugünkü resmi denemeni yaptın: bu oyun antrenman, skor tabloya yazılmaz.', 4200), 1200);
     const ov = el.ov.querySelector('.ov'); if (ov) { ov.classList.add('out'); ov.style.pointerEvents = 'none'; }
     setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; }, 420);
     World.setCountry(G); World.frame('budget'); setTimeout(() => World.unfold(), 250); el.hud.classList.remove('off');
@@ -2553,25 +2560,44 @@ const Game = (() => {
   async function lbSubmit(entry) {
     if (G && G.land && !landEarned(G.land)) return { ok: false, why: 'test' };
     if (entry.land || entry.perk !== 'yok') return { ok: false, why: 'custom' }; // the board compares the same country only
+    if (G && G.practice) return { ok: false, why: 'practice' };
     if (!await lbInit()) return { ok: false, why: 'none' };
-    try { const id = await LB.user.id(); if (!id) return { ok: false, why: 'anon' }; const ref = LB.db.doc('scores/' + id); const cur = await ref.get(); const d = cur.exists ? cur.data() : null; if (d && d.day === entry.day && d.score >= entry.score) return { ok: true, kept: d.score }; await ref.set(entry); return { ok: true }; }
+    // one official attempt a day: the first finished run stands, a better replay later never replaces it
+    try { const id = await LB.user.id(); if (!id) return { ok: false, why: 'anon' }; const ref = LB.db.doc('scores/' + id); const cur = await ref.get(); const d = cur.exists ? cur.data() : null; if (d && d.day === entry.day) return { ok: true, kept: d.score }; await ref.set(entry); return { ok: true }; }
     catch (e) { return { ok: false, why: e && e.code }; }
+  }
+  // Anti-cheat without a server: the sim is deterministic, so any viewer can replay an entry's action log
+  // and recompute its score. A forged score needs a real playthrough that produces it.
+  const lbChecked = new Map();
+  function lbVerify(r, day) {
+    const key = r.id + '|' + r.day + '|' + r.score; if (lbChecked.has(key)) return lbChecked.get(key);
+    let ok = false;
+    try { if (r.day === day && !r.land && r.perk === 'yok' && Array.isArray(r.log) && r.log.length <= 40) { const R = Sim.replay(day, 'yok', r.log, null); ok = !!R.over && Sim.score(R) === r.score && R.t === r.turns && R.over === r.over; } } catch (e) { ok = false; }
+    lbChecked.set(key, ok); return ok;
   }
   async function lbTop(day) {
     if (!await lbInit()) return null;
-    try { const snap = await withTimeout(LB.db.collection('scores').where('day', '==', day).limit(500).get(), 10000); if (!snap) return { error: 'timeout' }; const rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(r => typeof r.score === 'number').sort((a, b) => b.score - a.score);
-      let me = null; try { me = await LB.user.id(); } catch (e) { } let names = {}; try { names = await LB.user.profiles(rows.slice(0, 20).map(r => r.id)) || {}; } catch (e) { } return { rows, me, names }; }
+    try { const snap = await withTimeout(LB.db.collection('scores').where('day', '==', day).limit(500).get(), 10000); if (!snap) return { error: 'timeout' };
+      const all = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(r => typeof r.score === 'number');
+      const rows = all.filter(r => lbVerify(r, day)).sort((a, b) => b.score - a.score || a.at - b.at), rejected = all.length - rows.length;
+      let me = null; try { me = await LB.user.id(); } catch (e) { } let names = {}; try { names = await LB.user.profiles(rows.slice(0, 20).map(r => r.id).concat(me ? [me] : [])) || {}; } catch (e) { } return { rows, me, names, rejected }; }
     catch (e) { return { error: e && e.code }; }
   }
   function lbTable(res) {
     if (!res) return '<p class="hint">Skor tablosu bu görünümde kullanılamıyor. Giriş yapmış ve sayfaya erişimi olan kişiler görebilir.</p>';
     if (res.error) return '<p class="hint">Skor tablosuna şu an ulaşılamıyor. Biraz sonra tekrar dene.</p>';
-    if (!res.rows.length) return '<p class="hint">Bugün henüz kimse oynamadı. İlk sen ol!</p>';
-    return `<table class="lbt">${res.rows.slice(0, 20).map((r, i) => `<tr class="${r.id === res.me ? 'me' : ''}"><td>${i + 1}</td><td>${esc((res.names[r.id] && res.names[r.id].name) || (r.id === res.me ? 'Sen' : 'Bir başkan'))}<small>${r.land === 'anadolu' ? '🌷 ' : ''}${esc(r.country || '')} · "${esc(r.ep || '')}" · ${Number(r.turns) || 0} tur</small></td><td>${Math.round(r.score)}</td></tr>`).join('')}</table>`;
+    if (!res.rows.length) return '<p class="hint">Bugün henüz kimse oynamadı. İlk sen ol!</p>' + (res.rejected ? `<p class="hint">Doğrulanamayan ${res.rejected} skor gizlendi.</p>` : '');
+    const END = { efsane: '🏆', secim: '🗳️', iflas: '💸', darbe: '🚨', devrim: '🔥' };
+    const row = (r, i) => `<tr class="${r.id === res.me ? 'me' : ''}"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td>${esc((res.names[r.id] && res.names[r.id].name) || (r.id === res.me ? 'Sen' : 'Bir başkan'))} <span class="vok" title="Hamleler yeniden oynatılarak doğrulandı">✓</span><small>"${esc(r.ep || '')}" · ${END[r.over] || ''} ${Number(r.turns) || 0} tur · ${Number(r.wins) || 0} düello zaferi</small></td><td>${Math.round(r.score)}</td></tr>`;
+    const mine = res.me ? res.rows.findIndex(r => r.id === res.me) : -1;
+    return `<table class="lbt">${res.rows.slice(0, 20).map(row).join('')}${mine >= 20 ? `<tr class="gap"><td colspan="3">⋯</td></tr>${row(res.rows[mine], mine)}` : ''}</table>
+      <p class="hint">${res.rows.length} başkan · tüm skorlar hamleleri yeniden oynatılarak doğrulandı${res.rejected ? ` · doğrulanamayan ${res.rejected} skor gizlendi` : ''}.</p>`;
   }
   async function showLB() {
     Sound.init(); Sound.play('click'); const day = dailySeed();
-    modal(`<div class="mtop"><h3>🏆 Günün Ülkesi</h3><button class="x" aria-label="Kapat">✕</button></div><p class="hint">${esc(Sim.preview(day).full)} · herkes aynı ülkeyi oynar.</p><div id="lbBody"><p class="hint">Yükleniyor…</p></div>`);
+    const used = (meta.daily || {})[day], rule = Sim.dailyRule(day);
+    modal(`<div class="mtop"><h3>🏆 Günün Ülkesi</h3><button class="x" aria-label="Kapat">✕</button></div><p class="hint"><b>${esc(Sim.preview(day).full)}</b> · herkes aynı ülkeyi, aynı kuralla oynar${rule ? ` · ${rule.i} ${esc(rule.n)}` : ''}.</p>
+      <p class="lbrule">${used ? '✅ Bugünkü resmi denemeni kullandın. Yeniden oynayabilirsin ama skor tabloya yazılmaz; yarın yeni ülke!' : '🎯 Günde <b>bir resmi deneme</b> var: ilk bitirdiğin oyun tabloya yazılır.'}</p><div id="lbBody"><p class="hint">Yükleniyor…</p></div>`);
     const res = await lbTop(day); const b = $('#lbBody'); if (b) b.innerHTML = lbTable(res);
   }
   // "Big picture": cinematic tour of ministries + neighbours, then a progress report.
@@ -2723,7 +2749,7 @@ const Game = (() => {
     if (G.over === 'efsane') { World.fireworks(10); Sound.play('fanfare'); } else Sound.play('page');
     if (G.seedStr === dailySeed()) {
       const box = $('#lbbox'); const entry = { day: G.seedStr, land: G.land || '', perk: G.perk, score: sc, country: G.country.core, ep, wins: G.duelWins, turns: G.t, over: G.over, at: Date.now(), log: TURNS.concat(REC ? [REC] : []) };
-      const day = entry.day; lbSubmit(entry).then(async r => { if (!box || !box.isConnected) return; if (!r.ok) { box.textContent = r.why === 'test' ? '🧪 Test oyunu: skor tabloya yazılmadı.' : r.why === 'custom' ? '🏆 Özel ülke ya da yetenekle oynandı: skor tabloya yazılmadı.' : r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi (yalnızca görüntüleme izni olabilir).'; return; } const t = await lbTop(day); if (!box.isConnected) return; const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept ? `Bugünkü rekorun ${r.kept} duruyor.` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
+      const day = entry.day; lbSubmit(entry).then(async r => { if (!box || !box.isConnected) return; if (!r.ok) { box.textContent = r.why === 'test' ? '🧪 Test oyunu: skor tabloya yazılmadı.' : r.why === 'custom' ? '🏆 Özel ülke ya da yetenekle oynandı: skor tabloya yazılmadı.' : r.why === 'practice' ? '🏋️ Antrenman oyunu: skor tabloya yazılmadı.' : r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi: tabloya yazmak için oyunun seninle "Katkıda bulunan" olarak paylaşılması gerekir.'; return; } const t = await lbTop(day); if (!box.isConnected) return; const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept != null ? `Bugünkü resmi skorun ${r.kept} (ilk deneme geçerli).` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
     }
     bookImage(ep, END[0], sc).then(u => { const im = $('#shareimg'); if (im && u) { im.src = u; im.hidden = false; $('#sharehint').hidden = false; } }).catch(() => { });
     $('#bCopy').onclick = () => { const ta = $('#ctext'); const ok = () => toast('Özet kopyalandı. Paylaş bakalım!'); try { navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); }); } catch (e) { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); } };
@@ -2761,7 +2787,7 @@ const Game = (() => {
     sp.onclick = () => { if (stage === 0 && !sp.classList.contains('done')) { stage = 1; sp.classList.add('done'); return; } open(); };
     setTimeout(() => { if (stage === 0) { stage = 1; sp.classList.add('done'); } }, 4400);
   }
-  return { init, get G() { return G; } };
+  return { init, get G() { return G; }, runLog: () => runLog() };
 })();
 
 if (typeof THREE === 'undefined') {

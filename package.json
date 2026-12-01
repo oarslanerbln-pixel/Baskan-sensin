@@ -1,6 +1,6 @@
 {
   "name": "baskan-sensin",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "private": true,
   "description": "Mobile-first low-poly 3D country-management strategy game (Turkish UI). Single-file Three.js build.",
   "type": "module",
