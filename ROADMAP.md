@@ -38,10 +38,11 @@
 - ✅ v2.5 dengesi: iktidar yorgunluğu (dönem başına −8 oy), %55 üstünde halk desteğinde azalan getiri, seçimde ekonomi/itibar katkısına tavan. Hedefler: akıllı oyun ≈ %50 üç dönem, Anadolu ≈ %70, rastgele ≈ %0
 - ✅ 12 yeni olay kartı (toplam 37 temel + 8 Anadolu)
 - ✅ Olay destesi `content/events.js` + `content/events_anadolu.js` dosyalarında; `python3 tools/build_content.py` index.html'e gömer. 73 temel + 8 Anadolu = 81 kart
-- Sıradaki: ülke tipine göre alt desteler, kart başına seçilme/sonuç istatistiği (denge botuna ekle)
+- ✅ `--cards`: kart başına ikilem farkı (en iyi − ikinci en iyi seçenek değeri). v2.7'de tek taraflı kart 13 → 8
+- Sıradaki: ülke tipine göre alt desteler; bot değerlemesine bakan sadakati ve komşu ilişkisini ekle
 - **Denge botu:** Sim'i başsız (Node) koşturup binlerce tohumda politika karşılaştırması; CSV → grafik. (Smoke testteki naive/smart tablosunun büyümüş hâli)
 - Bakan kişilik derinliği: bakanlar arası ittifak/kavga, kabine değiştirme kartları
-- Onboarding: ilk tur yönlendirmeli öğretici
+- ✅ Onboarding: aşama başına adım adım rehber (hedef öğeyi parlatır, 'Rehberi kapat', Ayarlar → Rehber → Yeniden göster)
 
 ## F2 — Günün Ülkesi + skor tablosu
 - Tohum = tarih; herkes aynı ülkeyi oynar

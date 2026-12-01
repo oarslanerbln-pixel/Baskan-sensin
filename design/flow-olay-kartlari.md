@@ -43,5 +43,28 @@ Characters are simple paper-doll figures with dot eyes, no realistic faces. Warm
 | 24 | Generallerin İsteği | `Generals in a tailor's shop trying on uniforms covered in comically many medal pockets.` |
 | 25 | Deprem | `A small town after a mild earthquake, a few cracked houses, builders with ladders, neighbours helping each other.` |
 
+## Yeni kartlar (v2.6) — öncelikli 15 sahne
+Aynı stil bloğu ve yasaklar geçerli. Dosya adına kart kimliğini (`id`) yazarsan eşleştirme hızlanır, şart değil.
+
+| # | id | Kart | Komut (stil bloğundan önce) |
+|---|---|---|---|
+| 26 | robot | Robot Belediye Başkanı | `A boxy friendly robot wearing a mayor's sash at a small-town desk, a queue of puzzled villagers holding complaint papers, a speech bubble with an error symbol.` |
+| 27 | harita | Kayıp Hazine Haritası | `Archaeologists digging in a museum courtyard around a big X mark, an old treasure map pinned to a board, a chest half out of the ground.` |
+| 28 | trafik | Trafik Felci | `A gridlocked city avenue of tiny paper cars, a tortoise calmly overtaking them in the bike lane, frustrated drivers leaning out of windows.` |
+| 29 | ekmek | Ekmek Kuyruğu | `A long queue in front of a cosy bakery at dawn, people chatting and swapping recipes, a baker handing out warm loaves.` |
+| 30 | mucit | Genç Mucit | `A proud 12-year-old inventor holding an umbrella with a tiny wind turbine and a cable charging a phone, rain falling, amazed adults watching.` |
+| 31 | peynir | Peynir Krizi | `Cheese makers protesting at a palace gate with giant wheels of white cheese, a salt shaker towering over them like a monument.` |
+| 32 | maden | Parlayan Taş | `A glowing crystal stone in a mountain cave lighting up the faces of excited geologists and nervous villagers with lanterns.` |
+| 33 | sel | Nehir Taştı | `A flooded village street, people rescuing each other in small rowboats, ducks happily swimming between the houses.` |
+| 34 | sarki | Şarkı Yarışması | `A glittering song-contest stage with a singer in an over-the-top sequinned costume, spotlights and confetti, a scoreboard without text.` |
+| 35 | emekli | Emekliler Meydanda | `Retired grandparents protesting peacefully on a town square with folding chairs, thermoses and knitting, holding blank placards.` |
+| 36 | demiryolu | Hızlı Tren Hattı | `A sleek high-speed train zooming past fields, a minister running after it on the platform holding his hat.` |
+| 37 | roket | Uzaylı İddiası | `A farmer and a cow staring at perfect crop circles in a cornfield at night, a small tractor parked suspiciously nearby.` |
+| 38 | yerel | Yerel Seçim Sürprizi | `A donkey wearing a mayor's sash standing proudly on a village stage, villagers cheering and clapping.` |
+| 39 | orman | Orman Yangını | `Volunteers passing water buckets in a human chain towards a forest fire on a hill, a water plane flying overhead.` |
+| 40 | sokak | Sokak Hayvanları | `Friendly street dogs in a city square, kids and adults adopting them, a small shelter with colourful kennels.` |
+
+Not: Gerçek bayrak, gerçek siyasetçi, takım forması ve yazı istemiyoruz. "Şarkı Yarışması" sahnesinde de gerçek bir yarışmanın logosu ya da sahnesi istemiyoruz.
+
 ## Teslim
 Görselleri tek bir zip olarak sohbete yükle; dosya adları önemli değil, görselleri içeriğinden tanırım. Bir kısmı bile gelse yerleştirmeye başlarım: gelen kartlar illüstrasyonla, gelmeyenler şimdiki emoji düzeniyle görünür.

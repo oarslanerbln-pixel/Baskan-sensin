@@ -1,10 +1,11 @@
 // Balance bot: plays thousands of headless runs with different policies and prints outcome stats.
-// Usage: node tools/balance.mjs [--n 400] [--three /path/to/three.min.js]
+// Usage: node tools/balance.mjs [--n 400] [--three /path/to/three.min.js] [--cards]
+//   --cards: per-event report of which option the smart policy picks (finds one-sided cards)
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { readFileSync } from 'node:fs';
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const N = +arg('--n', 400), threePath = arg('--three');
+const N = +arg('--n', 400), threePath = arg('--three'), CARDS = process.argv.includes('--cards');
 const html = readFileSync(arg('--html', 'index.html'), 'utf8');
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl'] });
 const page = await browser.newPage();
@@ -28,8 +29,9 @@ const out = await page.evaluate(N => {
         const pri = G.v.unrest > 55 ? ['sag', 'egi', 'eko'] : G.appr < 45 ? ['sag', 'egi', 'eko'] : ['eko', 'sag', 'dis', 'ist']; let i = 0; while (left-- > 0) G.alloc[pri[i++ % pri.length]]++; },
       move: G => ['diplo', 'ekonomi', 'casus', 'gozdagi', 'geri'].find(k => Sim.canAfford(G, k)) },
     hawk: { card: c => 0, alloc: G => { for (let i = 0; i < G.tokens; i++) G.alloc[i % 2 ? 'sav' : 'eko']++; }, move: G => ['gozdagi', 'ekonomi', 'geri'].find(k => Sim.canAfford(G, k)) } };
+  const pick = {};
   const play = (seed, pol, land) => { const G = Sim.create(seed, 'yok', land); let elec = 0; const votes = [];
-    while (!G.over && G.t < 40) { const { cards } = Sim.beginTurn(G); for (const c of cards) { Sim.choose(G, c, pol.card(c)); if (G.over) break; } if (G.over) break; pol.alloc(G); const rep = Sim.resolve(G, pol.move(G)); if (rep && rep.election) { votes.push(rep.election.vote); if (rep.election.won) elec++; } }
+    while (!G.over && G.t < 40) { const { cards } = Sim.beginTurn(G); for (const c of cards) { const ci = pol.card(c); if (pol === P.smart && c.kind === 'event') { const e = pick[c.id] || (pick[c.id] = { title: c.title, n: 0, opts: c.opts.map(o => ({ l: o.l, k: 0, v: +optVal(o).toFixed(1) })) }); e.n++; e.opts[ci].k++; } Sim.choose(G, c, ci); if (G.over) break; } if (G.over) break; pol.alloc(G); const rep = Sim.resolve(G, pol.move(G)); if (rep && rep.election) { votes.push(rep.election.vote); if (rep.election.won) elec++; } }
     return { t: G.t, over: G.over || 'cap', score: Sim.score(G), term: G.term, elec, appr: G.appr, votes }; };
   const avgV = (rs, i) => { const a = rs.map(x => x.votes[i]).filter(x => x != null); return a.length ? +(a.reduce((p, q) => p + q, 0) / a.length).toFixed(1) : null; };
   const stat = rs => { const n = rs.length, by = {}; rs.forEach(x => by[x.over] = (by[x.over] || 0) + 1); const sc = rs.map(x => x.score).sort((a, b) => a - b);
@@ -37,7 +39,14 @@ const out = await page.evaluate(N => {
   const res = {}; const seeds = Array.from({ length: N }, (_, i) => 'BAL' + i);
   for (const [name, pol] of Object.entries(P)) res[name] = stat(seeds.map(s => play(s, pol, null)));
   res['smart·anadolu'] = stat(seeds.map(s => play(s, P.smart, 'anadolu')));
-  return res;
+  return { res, pick };
 }, N);
-for (const [k, v] of Object.entries(out)) console.log(k.padEnd(15), JSON.stringify(v));
+for (const [k, v] of Object.entries(out.res)) console.log(k.padEnd(15), JSON.stringify(v));
+if (CARDS) {
+  // "Dilemma gap": value of best option minus second best. Large gap = no real decision.
+  const rows = Object.entries(out.pick).map(([id, e]) => { const v = e.opts.map(o => o.v).sort((a, b) => b - a); return { id, ...e, gap: +(v[0] - v[1]).toFixed(1) }; }).sort((a, b) => b.gap - a.gap);
+  const flat = rows.filter(r => r.gap >= 8);
+  console.log(`\nKart analizi: ${rows.length} kart · ortanca ikilem farkı ${rows[rows.length >> 1].gap} · fark ≥ 8 olan (tek taraflı) ${flat.length} kart`);
+  for (const r of flat) console.log(`  ${r.id.padEnd(11)} fark ${String(r.gap).padStart(4)}  ` + r.opts.map(o => `${o.l.slice(0, 20)} (${o.v})`).join(' | '));
+}
 await browser.close();
