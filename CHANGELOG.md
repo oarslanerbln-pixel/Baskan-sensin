@@ -2,8 +2,13 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
-## [Yayınlanmadı]
+## [3.5.0] — 2026-12-01
 ### Değişti
+- **Premium arayüz: "Gece Mavisi & Altın".** Krem kâğıt yerine lacivert paneller, fildişi yazı, altın vurgular; başlıklar ve rakamlar Playfair Display serif. Kâğıt kesik kimliği (yırtık kenarlar, katmanlar) korunuyor; renkli bantlar altın varak şeritlere, renkli alt katmanlar ince altın katmana dönüştü.
+- **Logo** sadeleşti: iki satır (fildişi + altın), tek yumuşak gölge, altında ince altın çizgi; üst üste binen renkli gölgeler kaldırıldı.
+- Küçük başlıklardaki el yazısı fırça fontu yerine italik serif.
+- Ülke temaları da koyu: Mercan Adaları gece turkuazı + mercan, Serapya koyu kahve + altın. Anadolu kendi mermer temasını koruyor.
+- Rakibin kapalı kartları, sinematik çerçeve, ana menü sayaçları ve seçili hamleler yeni paletle uyumlu.
 - **Bina etiketleri artık adayı kapatmıyor:** bütçe aşamasında bakanlık etiketleri tam (ad, yıldız, jeton), diplomaside komşu etiketleri tam, diğer aşamalarda yalnızca simge ve yıldızdan oluşan küçük rozetler. Vurgulanan bina her zaman tam etiket gösterir.
 - Üst üste binen etiketler ekranda otomatik olarak aralanıyor.
 

@@ -24,7 +24,7 @@ The country is a pop-up book made of coloured paper stock. Stacked paper island 
 
 Animation: the book unfolds at game start; the city grows outward with the economy; funded buildings squash and stretch; each phase has its own camera framing; every turn moves from morning to evening (windows light up); coups bring stick-puppet tanks; diplomacy moves fly as paper birds, jets and coins.
 
-UI: deckled paper sheets on coloured underlays, washi tape, stickers, sticky-note toasts, tea-glass loyalty meters, a textbook-style history book. Fonts: Lilita One, Fredoka, Caveat Brush.
+UI (v3.5, "Gece Mavisi & Altın"): midnight-navy deckled paper panels with ivory ink and gold-leaf accents, gold-foil tape, serif headings and numbers (Playfair Display), body text in Baloo 2. Each unlockable land retints the panels (Mercan Adaları: night teal + coral, Serapya: espresso + gold); Anadolu keeps its marble theme. Building labels collapse to icon + stars outside the budget phase.
 
 `design/stil-katalogu.html` holds the 15 explored styles (#07 was chosen).
 
