@@ -2,6 +2,21 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.8.0] — 2026-12-01
+Denge sürümü (1000 oyunluk bot ölçümleriyle).
+
+### Değişti
+- **Açılan ülkeler artık ödül ama kolay mod değil.** Üç dönem kazanma (akıllı bot): Mercan Adaları %58 → %55, Serapya %61 → %55, Anadolu %54; kurgusal ülke %39.
+  - Mercan Adaları: turizm sezonu 3 yerine **4 turda bir** (+1 jeton); ordu biraz daha zayıf, ekonomi ve sağlık bonusu küçüldü.
+  - Serapya: daha düşük sağlıkla başlıyor (−14), ekonomi bonusu küçüldü; sağlık %45'in altındayken öfke daha hızlı artıyor.
+  - Anadolu: imece öfke yavaşlatması %8'den %5'e indi.
+- **İktidar hırsı:** hırslı bir Savunma ya da İstihbarat bakanı, sadakati %45'in altındayken ordu ya da istihbarat çok güçlüyse (64+) darbe denemesine kalkışabilir. Nadir bir olay olarak kalıyor.
+- **Tek taraflı kartlar 8'den 1'e indi:** Sınır Kedisi, Öğretmen Grevi, BaşkanCoin, Futbol Finali, Gece Kütüphanesi, Emekliler, Viral Dans ve Altın Heykel'in seçenekleri gerçek bir ikileme dönüştü (Altın Heykel bilinçli bir tuzak olarak hâlâ biraz tek taraflı).
+- Denge eşikleri sıkılaştırıldı: kurgusal ülke %32–52, açılan ülkeler %42–64.
+
+### Not
+- Simülasyon değiştiği için kayıt anahtarı `run-v8` oldu: yarım kalmış eski oyunlar devam listesinde görünmez.
+
 ## [3.7.0] — 2026-12-01
 ### Değişti
 - **Yeni ses motoru.** Kare dalga chiptune yerine küçük bir stüdyo zinciri: enstrümanlar → yankı (üretilmiş oda yankısı) + kuru ses → sıkıştırıcı → ana çıkış.
