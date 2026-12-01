@@ -2,11 +2,12 @@
 // Usage: node tests/smoke.mjs [--three /path/to/three.min.js] [--shots dir]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const threePath = arg('--three'), shots = arg('--shots');
+const LOCAL_THREE = 'node_modules/three/build/three.min.js';
+const threePath = arg('--three') || (existsSync(LOCAL_THREE) ? LOCAL_THREE : null), shots = arg('--shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const html = readFileSync(resolve('index.html'), 'utf8');
 
@@ -87,6 +88,14 @@ while (steps++ < 1500) {
 const end = await page.evaluate(() => ({ t: window.BS.Game.G?.t, over: window.BS.Game.G?.over, book: !!document.querySelector('.book') }));
 if (shots) { await page.waitForTimeout(400); await page.screenshot({ path: shots + '/9-book.png' }); }
 console.log('autoplay steps:', steps, 'end:', end);
+// 3) Every land look builds, switches back and forth and renders without errors.
+const lands = await page.evaluate(async () => {
+  const { Sim, World } = window.BS; const seen = [];
+  for (const l of ['ada', 'col', null, 'anadolu', 'col']) { World.setCountry(Sim.create('LOOK-' + l, 'yok', l)); World.unfold(); await new Promise(r => setTimeout(r, 1500)); seen.push(l || 'kurgusal'); }
+  return seen.join(' → ');
+});
+if (shots) await page.screenshot({ path: shots + '/10-lands.png' });
+console.log('land looks:', lands);
 console.log('errors:', errors.length ? errors : 'none');
 await browser.close();
 process.exit(det.same && det.diff && det.replay && det.an && end.book && !errors.length ? 0 : 1);

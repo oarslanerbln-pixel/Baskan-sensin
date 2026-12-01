@@ -1,0 +1,24 @@
+{
+  "name": "baskan-sensin",
+  "version": "3.5.0",
+  "private": true,
+  "description": "Mobile-first low-poly 3D country-management strategy game (Turkish UI). Single-file Three.js build.",
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build_content.py",
+    "validate": "node tools/validate_content.mjs",
+    "test": "npm run validate && npm run test:smoke",
+    "test:smoke": "node tests/smoke.mjs",
+    "balance": "node tools/balance.mjs --n 1000",
+    "balance:check": "node tools/balance.mjs --n 300 --assert",
+    "balance:cards": "node tools/balance.mjs --n 300 --cards",
+    "serve": "npx --yes http-server -p 8080 -c-1 ."
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.128.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

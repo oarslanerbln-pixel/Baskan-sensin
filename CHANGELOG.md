@@ -1,0 +1,86 @@
+# Değişiklik Günlüğü
+
+Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
+
+## [3.5.0] — 2026-12-01
+### Değişti
+- **Premium arayüz: "Gece Mavisi & Altın".** Krem kâğıt yerine lacivert paneller, fildişi yazı, altın vurgular; başlıklar ve rakamlar Playfair Display serif. Kâğıt kesik kimliği (yırtık kenarlar, katmanlar) korunuyor; renkli bantlar altın varak şeritlere, renkli alt katmanlar ince altın katmana dönüştü.
+- **Logo** sadeleşti: iki satır (fildişi + altın), tek yumuşak gölge, altında ince altın çizgi; üst üste binen renkli gölgeler kaldırıldı.
+- Küçük başlıklardaki el yazısı fırça fontu yerine italik serif.
+- Ülke temaları da koyu: Mercan Adaları gece turkuazı + mercan, Serapya koyu kahve + altın. Anadolu kendi mermer temasını koruyor.
+- Rakibin kapalı kartları, sinematik çerçeve, ana menü sayaçları ve seçili hamleler yeni paletle uyumlu.
+- **Bina etiketleri artık adayı kapatmıyor:** bütçe aşamasında bakanlık etiketleri tam (ad, yıldız, jeton), diplomaside komşu etiketleri tam, diğer aşamalarda yalnızca simge ve yıldızdan oluşan küçük rozetler. Vurgulanan bina her zaman tam etiket gösterir.
+- Üst üste binen etiketler ekranda otomatik olarak aralanıyor.
+
+## [3.4.0] — 2026-12-01
+Hata ayıklama sürümü: 3000 oyunluk fuzz testi ve hedefli yeniden üretme betikleriyle bulunan hatalar.
+
+### Düzeltildi
+- **Kaldığın yerden devam'a çift tıklama** iki tur döngüsü başlatıyordu: bir tur atlanıyor, kayıt oyunla uyuşmuyordu. Artık her `start()` kendi zamanlayıcılarına sahip; yenisi eskisini iptal ediyor.
+- **Darbe koruması (Mahalle Dayanışması / Darbe Sigortası) habersiz harcanıyordu:** koruma kullanılıp bakan değişiyor, ama bunu anlatan kart aynı bakanın zincir kartı yüzünden gösterilmiyordu. Zincir kartı da eski bakanın adıyla çıkıyordu. Artık gündem kartı öncelikli.
+- **Önceki oyunun anıt zamanlayıcıları** yeni oyunda anıt dikiyor, "Anıt" başarımını haksız yere açıyordu.
+- **Skor tablosu**, sonuç gelmeden "Yeni Görev"e basılınca hata veriyordu.
+- **GPU bellek sızıntısı:** her yeni oyunda komşu adaları, anıtlar ve sahne süsleri bellekten silinmiyor, komşu portreleri yeniden yükleniyordu. 12 oyunda geometri sayısı 163 → 505'e çıkıyordu; artık ≈ 197'de sabit.
+- **Komşu ilişkisi** bazı kartlarla ±100'ü aşabiliyordu; artık her seçimden sonra sınırlanıyor.
+- **Günün Ülkesi** artık gerçekten herkes için aynı ülke: seçili ülke ve miras yeteneği kullanılmıyor. Özel ülke ya da yetenekle oynanan oyunlar tabloya yazılmıyor, kayıtta yetenek de tutuluyor.
+- Seçim kazanınca yazan "Halk +5" gerçek etkiyle (+3) eşitlendi.
+- Kilitli bir ülke (test anahtarı kapatıldıktan sonra ya da Galeri'den) artık başlatılamıyor; "Günün Başkanı" başarımı rastgele `GUN-` tohumlarıyla açılmıyor.
+- Kaybedilen seçimin domatesleri sonraki ekrana sıçramıyor; Anadolu'nun sofra metni itibar metniyle ezilmiyor.
+
+### Not
+- Simülasyon düzeltmeleri kart sırasını etkilediği için kayıt anahtarı `run-v7` oldu: yarım kalmış eski bir oyun "devam" listesinde görünmez.
+
+## [3.3.0] — 2026-12-01
+### Eklendi
+- **Mercan Adaları'nın kendi görünümü:** turkuaz-güneş-dalga bayrağı; geniş kumsallı, koylu ada şekli; açık turkuaz lagün denizi; palmiyeler; çizgili plaj şemsiyeleri ve havlular; tekneli iskele; mercan resifleri ve tek palmiyeli üç küçük atol. Arayüz nane-turkuaz kâğıda ve mercan vurgulara geçiyor.
+- **Serapya'nın kendi görünümü:** kına şeritli, güneşli, kum tepeli altın bayrak; kum rengi toprak ve geniş kıyı; kaktüsler; adanın arkasında kâğıt kum tepeleri; palmiyeli vaha; kıyıda dolaşan üç develik kervan; sıcak gökyüzü ve gün batımı. Arayüz kum kâğıdına ve kına-terrakota vurgulara geçiyor.
+- Ülke görünümü tek tabloda (`LOOK`): bayrak, ada şekli, zemin, deniz, gökyüzü, bitki örtüsü, ev renkleri ve sahne süsleri. Yeni ülke eklemek için bir satır ve bir `buildDeco` dalı yeterli.
+- Duman testi her ülke görünümünü sırayla kuruyor ve aralarında geçiş yapıyor.
+- İçerik doğrulayıcı satır içi tüm `<script>` bloklarının derlenebildiğini de denetliyor.
+
+## [3.2.0] — 2026-12-01
+### Eklendi
+- **Grafik kalite ayarı** (Ayarlar → 🖼️ Grafik): Otomatik / Düşük / Orta / Yüksek.
+  - Düşük: 1× piksel yoğunluğu, gölge yok, yarı parçacık, 30 kare/sn sınırı (pil ve ısınma için).
+  - Orta: 1,5× piksel, 1024 gölge haritası. Yüksek: 2× piksel, 2048 gölge haritası.
+  - Otomatik: telefonda Orta, diğer cihazlarda Yüksek başlar; kare hızı art arda iki ölçümde düşük kalırsa bir kademe iner ve bunu cihazda hatırlar.
+- **İçerik doğrulayıcı** (`tools/validate_content.mjs`): her kartı şemaya göre denetler (benzersiz kimlik, bilinen etki anahtarları, olasılık aralıkları, gecikmeli etki biçimi, bakan anahtarları, NPC portresi, metin uzunluğu, `undefined` sızıntısı), komşu hikâyelerinin dostluk ve kriz dallarını çalıştırır, `index.html`'in `content/` ile güncel olduğunu doğrular.
+- **Denge eşikleri** (`balance.mjs --assert`): rastgele oyun üç dönem ≤ %5, akıllı oyun %30–65, açılabilir ülkeler %35–80, düelloda tek hamle payı ≤ %60.
+- **Sürekli entegrasyon** (`.github/workflows/ci.yml`): içerik doğrulama, denge eşikleri ve swiftshader ile tam oyun duman testi; ekran görüntüleri artefakt olarak saklanır.
+- `package.json` betikleri (`npm test`, `npm run build`, `npm run balance:check` …) ve sabitlenmiş geliştirme bağımlılıkları (three 0.128.0, Playwright). Testler artık CDN'e bağlı değil.
+
+### Değişti
+- Bıyıkoğlu komşu hikâyesinde 36 karakterlik bir seçenek etiketi kısaltıldı (dar ekranda taşıyordu; doğrulayıcı yakaladı).
+
+## [3.1.0] — 2026-12-01
+- İki açılabilir ülke: 🏝️ Mercan Adaları ve 🐪 Serapya; her birine 4 özellik ve 5 özel kart.
+
+## [3.0.0] — 2026-12-01
+- Açılış introsu, absürt ülke isimleri, 13 başarım, Başkanlar Galerisi, Günün Ülkesi'ne günlük kural.
+
+## [2.9.0] — 2026-12-01
+- Düello 2.0 (her hamlenin karşılığı var) ve komşu hikâye zincirleri.
+
+## [2.8.0] — 2026-12-01
+- Ana menü yenilendi, canlı deniz, aşama afişleri.
+
+## [2.7.0] — 2026-12-01
+- Adım adım rehber, kart başına ikilem analizi, Flow komut şablonları.
+
+## [2.6.0] — 2026-11-30
+- Olay destesi `content/` klasörüne taşındı; 36 yeni kart (toplam 81).
+
+## [2.5.0] — 2026-11-29
+- Denge botu, seçim ve halk desteği ayarı, 12 yeni olay.
+
+## [2.4.0] — 2026-11-29
+- Türkçe karakterleri tam fontlar, küçük telefon yerleşimi.
+
+## [2.3.0] — 2026-11-29
+- Jeton inişinde HUD sayaçları, seçim gecesi konfeti ve domatesler, başa baş yarışta kalp atışı.
+
+## [2.2.0] — 2026-11-29
+- Animasyon cilası: kart geçişleri, uçan kazanımlar, para yayları, canlı ada.
+
+## [2.1.0] — 2026-11-29
+- Anadolu arayüz teması (Hamam Mermeri + Altın Mozaik).

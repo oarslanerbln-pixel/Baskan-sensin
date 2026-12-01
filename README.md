@@ -24,19 +24,31 @@ The country is a pop-up book made of coloured paper stock. Stacked paper island 
 
 Animation: the book unfolds at game start; the city grows outward with the economy; funded buildings squash and stretch; each phase has its own camera framing; every turn moves from morning to evening (windows light up); coups bring stick-puppet tanks; diplomacy moves fly as paper birds, jets and coins.
 
-UI: deckled paper sheets on coloured underlays, washi tape, stickers, sticky-note toasts, tea-glass loyalty meters, a textbook-style history book. Fonts: Lilita One, Fredoka, Caveat Brush.
+UI (v3.5, "Gece Mavisi & Altın"): midnight-navy deckled paper panels with ivory ink and gold-leaf accents, gold-foil tape, serif headings and numbers (Playfair Display), body text in Baloo 2. Each unlockable land retints the panels (Mercan Adaları: night teal + coral, Serapya: espresso + gold); Anadolu keeps its marble theme. Building labels collapse to icon + stars outside the budget phase.
 
 `design/stil-katalogu.html` holds the 15 explored styles (#07 was chosen).
 
-## Test
+## Geliştirme
 ```bash
-NODE_PATH=$(npm root -g) node tests/smoke.mjs --three path/to/three.min.js --shots /tmp/shots
+npm ci                       # three 0.128.0 + Playwright (testler CDN'e bağlı değil)
+npm run validate             # kart şeması + index.html'in content/ ile güncelliği
+npm run build                # content/*.js → index.html (tek dosya kalır)
+npm run balance:check        # 300 tohum × 6 politika, denge eşikleri
+npm run test:smoke           # determinizm + swiftshader ile baştan sona tam oyun
+npm test                     # validate + smoke
+npm run serve                # http://localhost:8080
 ```
-The test checks determinism (same seed + same choices give the same history), prints a balance table for naive and smart bot policies, and auto-plays a full run through to the history book with zero console errors. `--three` serves a local three.js copy when the CDN is unreachable.
+İlk kez Chromium gerekiyorsa: `npx playwright install chromium`.
+
+Her push ve PR'da GitHub Actions (`.github/workflows/ci.yml`) aynı adımları koşturur; duman testinin ekran görüntüleri iş akışı artefaktı olarak saklanır. Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında.
+
+### Grafik kalitesi
+Ayarlar → 🖼️ Grafik: Otomatik / Düşük / Orta / Yüksek. Otomatik mod kare hızını ölçer ve takılmada bir kademe iner (`World.setQuality`, `World.quality()`).
 
 See [ROADMAP.md](ROADMAP.md).
 
 ## İçerik düzenleme
 - Olay kartları `content/events.js` (temel) ve `content/events_anadolu.js` (Anadolu) dosyalarındadır; alan açıklamaları dosyanın başında.
 - Düzenledikten sonra `python3 tools/build_content.py` çalıştır: kartlar `index.html` içine gömülür (oyun tek dosya kalır).
-- Denge kontrolü: `node tools/balance.mjs --n 1000 --three <three.min.js>` (rastgele / akıllı / şahin / Anadolu politikalarıyla 1000 oyun).
+- Ardından `npm run validate`: bilinmeyen etki anahtarı, yinelenen kimlik, aralık dışı olasılık, eksik mesaj, uzun etiket gibi hataları satır satır bildirir.
+- Denge kontrolü: `npm run balance` (1000 oyun) · eşik denetimi `npm run balance:check` · tek taraflı kartlar `npm run balance:cards`.
