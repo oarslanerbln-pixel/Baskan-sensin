@@ -2,6 +2,22 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.7.0] — 2026-12-01
+### Değişti
+- **Yeni ses motoru.** Kare dalga chiptune yerine küçük bir stüdyo zinciri: enstrümanlar → yankı (üretilmiş oda yankısı) + kuru ses → sıkıştırıcı → ana çıkış.
+- **Müzik:** sıcak pad akorları, marimba benzeri tokmak melodisi, yumuşak bas, hafif shaker. Her 8 ölçüde tekrar eden, ölçü başına değişen seyrek melodi.
+  - Kurgusal ülke: majör, D – Bm – G – A.
+  - Düello (gergin): minör, nabız gibi bas ve yumuşak davul.
+  - Anadolu ve Serapya: Endülüs kadansı (Dm – C – B♭ – A), hicaz renkli melodi ve def/darbuka benzeri vuruş.
+  - Mercan Adaları: bir oktav yukarıda, kalimba benzeri parlak tını.
+- **Efektler** yumuşatıldı: kâğıt hışırtısı, zil gibi para, tahta tık, yankılı başarı arpeji, gerçekçi gök gürültüsü, akor ve zillerle zafer fanfarı.
+- Müzik zamanlayıcısı 0,7 sn önden planlıyor; yoğun telefonlarda kesinti olmasın diye.
+
+### Eklendi
+- **Komşu adalarının kendi görünümü:** 🦩 Kuzey Pelikanya pembe kumlu garnizon adası (gözetleme kuleleri, bayrak dizisi, flamingolar); 💎 Zümrüt Emirliği zümrüt zemin, altın gökdelen, palmiyeler; 🍉 Batı Karpuzya karpuz dilimi (kabuk, kırmızı iç, çekirdekler, Karpuz TV anteni); 🧊 Buzdağı Krallığı buz zemin, kristaller, karlı çamlar, penguen ve yüzen buz parçaları.
+- **Karakter sesleri:** bakan ve komşu kartları gelince konuşan kişi kendi "mırıltısıyla" konuşur (adından türetilen ses perdesi ve ritim).
+- **Anlatıcı** (Ayarlar → 🗣️): cihazda Türkçe ses varsa açılışı (varsayılan) ya da her kartı sesli okur. Seçim yapılınca susar.
+
 ## [3.6.0] — 2026-12-01
 ### Değişti
 - **Yeni açılış sunumu:** altın mühürlü "Tebrikler, Başkan oldun!" tören ekranı ve plakada ülke adı; ardından kabine ara ekranı ve **her bakan için tek tek büyük kart** (portre, ad, bakanlık, görevi, karakteri, sadakat çubuğu, "Kabine · 1 / 6" sayacı). Sonra ülke özellikleri, komşular ve kurallar.
