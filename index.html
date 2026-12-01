@@ -689,6 +689,24 @@ body.calm #splash *{animation-duration:.01s!important;animation-delay:0s!importa
 :root body .btn small,:root body .btn.big small{font-family:var(--body);font-weight:700;font-style:normal}
 :root body .opt,:root body .mv b,:root body .mchip b{font-family:var(--body);font-weight:700;font-style:normal}
 :root body .opt small{font-family:var(--body);font-weight:800}
+/* v3.15 symmetry pass: straight stamps and badges, centred accents, one type family on controls */
+:root body .mchip::before{left:14px;right:14px;top:0;width:auto;height:3px;border-radius:0 0 3px 3px;background:var(--mc,var(--coral));opacity:.9}
+:root body .cls{transform:none;top:14px;font:800 10.5px var(--body);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:var(--mustard);background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px var(--ring)}
+:root body .stamp{transform:none;font:900 18px var(--body);letter-spacing:.04em;padding:6px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.3)}
+:root body .elec .stamp.big{font-size:28px}
+:root body .book .ep{transform:none;font:800 15px var(--body);background:var(--goldg);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 10px rgba(0,0,0,.3)}
+:root body .outcome{border-radius:12px;box-shadow:inset 0 0 0 1px var(--ring)}
+:root body .mv{min-height:58px;justify-content:center}
+:root body .mv:disabled{opacity:.38;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+:root body .mv .rep{transform:none;border-radius:999px}
+:root body .ach.on{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0)),var(--paper3);box-shadow:inset 0 0 0 1px var(--ring2)}
+:root body .gbook{border-radius:12px}
+:root body .chip{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+:root body .mchip:active{transform:scale(.97)}
+:root body .mchip.hot{transform:translateY(-3px)}
+:root body .how div{transform:none!important;border-radius:12px}
+:root body .perk,:root body .land,:root body .preview{border-radius:12px}
+:root body .perk.sel,:root body .land.sel{transform:scale(1.02)}
 /* clean rounded edges instead of torn-paper ones */
 :root body{--deckle:inset(0 round 16px)}
 :root body .under{display:none}
@@ -2464,7 +2482,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.14</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.15</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
