@@ -48,7 +48,9 @@
 - Ölçüm: denge botu + 300 oyunluk içerik analizi. Sorunlar: düelloda %84 tek hamle, komşu kartları %1,3, zayıf meta ilerleme
 - ✅ Düello 2.0: her hamlenin bir karşılığı var (tablo yeniden dengelendi), aynı hamle 3. kez −1, gergin komşuya gözdağı +1, açık kartta "karşılığı" ipucu. Diplomasi payı %84 → %46
 - ✅ Komşu hikâyeleri (`content/rival_stories.js`): her lidere 3 bölüm, 3. bölüm ilişkiye göre davet ya da kriz. Komşu kartı payı %1,3 → %18
-- Sıradaki: meta ilerleme (Başkanlar Galerisi, başarımlar, yeni ülke tipleri, günlük kural), gerçek oyuncu telemetrisi (onaylanırsa), grafik kalite ayarı
+- ✅ v3.0 meta: 13 başarım (+3 miras), Başkanlar Galerisi (son 12 kitap, dokun → aynı ülke), Günün Ülkesi'ne tohumdan belirlenen günlük kural (6 kural)
+- ✅ v3.0 açılış introsu (defne çelengi, üç satır, harf harf logo, yemin mührü, açılan kapılar) ve absürt ülke isimleri
+- Sıradaki: yeni ülke tipleri (kendi desteleriyle), gerçek oyuncu telemetrisi (onaylanırsa), grafik kalite ayarı
 
 ## F2 — Günün Ülkesi + skor tablosu
 - Tohum = tarih; herkes aynı ülkeyi oynar

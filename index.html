@@ -523,6 +523,57 @@ body.an .tmenu .tset{background:#fff}
 .rc .front .ctr{font:600 10.5px var(--body);font-style:normal;color:var(--plum2);margin-top:2px}
 .mv{position:relative}
 .mv .rep{position:absolute;top:-8px;right:6px;font:600 10.5px var(--body);font-style:normal;background:var(--tomato);color:#fff;border-radius:8px;padding:1px 6px;transform:rotate(3deg)}
+/* v3.0 meta */
+.btn.dly{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.btn.dly small,.tbtns .row2 .btn small{font:600 11px var(--body);opacity:.75}
+.achs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ach{display:flex;flex-direction:column;gap:2px;background:var(--paper3);border-radius:8px;padding:9px 10px;opacity:.6}
+.ach.on{background:#fff3cf;opacity:1;box-shadow:0 2px 0 rgba(240,180,60,.5)}
+.ach i{font-style:normal;font-size:22px}.ach b{font:15px var(--display);font-weight:normal}.ach small{font:500 12px/1.3 var(--body);color:var(--plum2)}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gbook{position:relative;text-align:left;border:0;display:flex;flex-direction:column;gap:3px;min-height:128px;padding:12px 10px 10px 16px;border-radius:3px 10px 10px 3px;background:var(--grain),#f7e7c9;color:var(--plum);box-shadow:inset 7px 0 0 var(--bk,var(--coral)),3px 4px 0 rgba(59,47,74,.18)}
+.gbook:active{transform:translateY(2px)}
+.gbook .gi{font-size:22px}.gbook b{font:15px/1.15 var(--display);font-weight:normal}.gbook em{font:16px/1.1 var(--hand);color:var(--coral)}.gbook small{font:500 11.5px var(--body);color:var(--plum2);margin-top:auto}
+.gbook.e-efsane{--bk:var(--mustard)}.gbook.e-secim{--bk:var(--sea)}.gbook.e-iflas{--bk:var(--plum2)}.gbook.e-darbe,.gbook.e-devrim{--bk:var(--tomato)}
+.achnew{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.achnew span{display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:8px;background:#fff3cf;border-radius:8px;padding:8px 10px;animation:popUp .6s var(--pop) backwards}
+.achnew i{grid-row:span 2;font-style:normal;font-size:26px}.achnew b{font:16px var(--display);font-weight:normal}.achnew small{font:500 12px var(--body);color:var(--plum2)}
+/* opening intro */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;cursor:pointer;color:#f3e2c4;overflow:hidden}
+#splash .door{position:absolute;top:0;bottom:0;width:50.5%;background:radial-gradient(ellipse at 100% 45%,#3d2f5c 0,#241a37 70%),#241a37;transition:transform 1.1s cubic-bezier(.7,0,.25,1);box-shadow:inset 0 0 0 1px rgba(233,196,106,.08)}
+#splash .door::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.5;mix-blend-mode:overlay}
+#splash .door.l{left:0;border-right:1px solid rgba(233,196,106,.35)}
+#splash .door.r{right:0;background:radial-gradient(ellipse at 0 45%,#3d2f5c 0,#241a37 70%),#241a37}
+#splash.open .door.l{transform:translateX(-102%) perspective(900px) rotateY(18deg)}
+#splash.open .door.r{transform:translateX(102%) perspective(900px) rotateY(-18deg)}
+#splash .sc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;transition:opacity .5s,transform .9s}
+#splash.open .sc{opacity:0;transform:scale(1.08)}
+#splash .emb{width:min(170px,42vw);height:auto;margin-bottom:14px;overflow:visible}
+#splash .ring{fill:none;stroke:#e9c46a;stroke-width:1.6;stroke-dasharray:553;stroke-dashoffset:553;animation:drawS 1.4s .05s ease-out forwards}
+#splash .lf{fill:#e9c46a;opacity:0;transform-box:fill-box;transform-origin:center;animation:leafIn .5s var(--pop) forwards}
+#splash .star{fill:none;stroke:#e9c46a;stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:330;stroke-dashoffset:330;animation:drawS 1s .8s ease-out forwards,starFill .6s 1.7s forwards}
+@keyframes drawS{to{stroke-dashoffset:0}}
+@keyframes leafIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes starFill{to{fill:#e9c46a}}
+#splash .ln{margin:2px 0;font:500 clamp(16px,4.6vw,20px)/1.3 var(--body);letter-spacing:.06em;opacity:0;animation:lnIn .7s ease-out forwards}
+@keyframes lnIn{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:.85;transform:none;filter:none}}
+#splash .slogo{margin:18px 0 0;display:flex;flex-direction:column;align-items:center;line-height:.95}
+#splash .slogo .w{font:clamp(44px,13vw,68px) var(--display);letter-spacing:.06em;color:#f6d98a;text-shadow:0 2px 0 #b8841f,0 8px 22px rgba(0,0,0,.45)}
+#splash .slogo .w span{display:inline-block;opacity:0;animation:letIn .55s var(--pop) forwards}
+@keyframes letIn{from{opacity:0;transform:translateY(26px) rotate(8deg) scale(.6)}to{opacity:1;transform:none}}
+#splash .tap{margin-top:26px;font:600 13px var(--body);letter-spacing:.28em;text-transform:uppercase;color:#e9c46a;opacity:0;animation:lnIn .6s 4.2s forwards,tapP 1.8s 4.8s ease-in-out infinite}
+@keyframes tapP{50%{opacity:.35}}
+#splash.done .ln,#splash.done .slogo .w span,#splash.done .lf{animation:none;opacity:1;transform:none;filter:none}
+#splash.done .ln{opacity:.85}
+#splash.done .ring,#splash.done .star{animation:none;stroke-dashoffset:0}#splash.done .star{fill:#e9c46a}
+#splash.done .tap{animation:tapP 1.8s ease-in-out infinite;opacity:1}
+#splash .seal{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;display:grid;place-items:center;font:22px/1.05 var(--display);letter-spacing:.08em;color:#7a1f14;background:radial-gradient(circle,#d9483b 0,#b3342a 62%,#8f251c 100%);box-shadow:0 0 0 6px rgba(217,72,59,.35),0 14px 30px rgba(0,0,0,.45);opacity:0;transform:scale(2.6) rotate(-25deg);pointer-events:none}
+#splash.sealed .seal{animation:sealIn .45s .25s cubic-bezier(.2,1.6,.4,1) forwards}
+#splash.sealed .tap{opacity:0;animation:none}
+@keyframes sealIn{to{opacity:1;transform:scale(1) rotate(-12deg)}}
+#splash.shake .sc{animation:spShake .35s}
+@keyframes spShake{25%{transform:translate(-5px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-2px,2px)}}
+body.calm #splash *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.3s!important}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
 .shake{animation:hshake .5s}
 @keyframes hshake{20%{transform:translateX(-8px) rotate(-1.5deg)}40%{transform:translateX(7px) rotate(1.2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -792,10 +843,13 @@ const Sim = (() => {
   }
   const addLog = (G, text, kind, w = 1) => G.log.push({ t: G.t, term: G.term, text, kind, w });
   function genCountry(r) {
-    const a = ['Kar', 'Zum', 'Pel', 'Tun', 'Os', 'Bal', 'Mir', 'Fes', 'Lak', 'Dor', 'Ner', 'Vel', 'Gur', 'Sim'], b = ['avya', 'istan', 'onya', 'ezya', 'ara', 'enya', 'urya', 'ovia'];
-    const pre = ['Birleşik', 'Demokratik', 'Büyük', 'Federal', 'Halk', 'Muhteşem'], suf = ['Cumhuriyeti', 'Federasyonu', 'Cumhuriyeti', 'Birliği'];
-    const core = pick(r, a) + pick(r, b); const colors = [0x2f6fde, 0xe0a100, 0xd9480f, 0x0ca678, 0xc2255c, 0x7048e8];
-    return { core, full: `${pick(r, pre)} ${core} ${pick(r, suf)}`, color: pick(r, colors) };
+    // Five rng draws, as before, so seeds keep producing the same game.
+    const core = pick(r, ['Patatesistan', 'Lahmacunya', 'Simitya', 'Turşulandiya', 'Mantıstan', 'Pırasalya', 'Çaydanlıkya', 'Terlikistan', 'Pestilya', 'Kaymakonya', 'Fasulyestan', 'Ananasya', 'Lahanovya', 'Karnabaharya', 'Peynirlandiya', 'Mandalinya', 'Sakızistan', 'Kaktüsya', 'Pijamalya', 'Şemsiyestan', 'Kokoreçya', 'Midyestan', 'Yorganistan', 'Patlıcanya']);
+    const twist = pick(r, ['', '', '', ' ve Çevresi', ' Adaları', ' Ovası', ' (Yeni)', ' ve Biraz da Ötesi']);
+    const pre = pick(r, ['Pek Muhterem', 'Fazlasıyla Demokratik', 'Ebedi ve Ezeli', 'Gayet Federal', 'Büyük ve Biraz Küçük', 'Bağımsız', 'Muhteşem', 'Birleşik', 'Sonsuz Pazartesi']);
+    const suf = pick(r, ['Cumhuriyeti', 'Federasyonu', 'Birliği', 'Krallığı']);
+    const colors = [0x2f6fde, 0xe0a100, 0xd9480f, 0x0ca678, 0xc2255c, 0x7048e8];
+    return { core, full: `${pre} ${core}${twist} ${suf}`, color: pick(r, colors) };
   }
   function newMinister(G, k, exclude) {
     const tr = pick(G.rng, Object.keys(TRAITS)); const pool = NAMES[k].filter(n => n !== exclude);
@@ -803,6 +857,14 @@ const Sim = (() => {
   }
   function replaceMin(G, k) { G.min[k] = newMinister(G, k, G.min[k].name); const M = G.min[k]; return `Yeni ${MINN[k]} Bakanı: ${M.name} (${TRAITS[M.trait].n}).`; }
 
+  const RULES = [
+    { id: 'kemer', n: 'Kemer Sıkma Günü', i: '🪢', d: 'Hazine 3 eksik başlar; ekonomi biraz güçlü.', fx: G => { G.cash -= 3; G.v.econ += 6; } },
+    { id: 'gergin', n: 'Gergin Komşular', i: '🌩️', d: 'Bütün komşularla ilişkiler bozuk başlar.', fx: G => G.rivals.forEach(R => R.rel -= 25) },
+    { id: 'balayi', n: 'Balayı Dönemi', i: '💐', d: 'Halk desteği +10 başlar, ama itibar düşük.', fx: G => { G.appr += 10; G.v.rep -= 8; } },
+    { id: 'burokrasi', n: 'Bürokrasi Bayramı', i: '📎', d: 'Bakanlar −15 sadakatle başlar; istikrar yüksek.', fx: G => { for (const k in G.min) G.min[k].loy -= 15; G.v.stab += 8; } },
+    { id: 'casus', n: 'Casuslar Kenti', i: '🕵️', d: 'İstihbarat çok güçlü, yumuşak güç az.', fx: G => { G.v.intel += 25; G.soft = Math.max(0, G.soft - 2); } },
+    { id: 'bolluk', n: 'Bolluk Yılı', i: '🌾', d: 'Ekonomi uçuşta, ama halk huzursuz.', fx: G => { G.v.econ += 15; G.v.unrest += 12; } }];
+  const dailyRule = seed => /^GUN-/.test(String(seed)) ? RULES[Math.abs(hashStr(String(seed) + '#rule')) % RULES.length] : null;
   function create(seedStr, perk = 'yok', land = null) {
     const rng = makeRng(hashStr(String(seedStr)));
     const G = { seedStr: String(seedStr), rng, t: 0, term: 1, perk, appr: 55, cash: 3, soft: 2, hard: 2, queue: [], log: [], used: [], hist: [], duelWins: 0, duelLosses: 0, coupShield: perk === 'sigorta', over: null, alloc: {}, tokens: 0 };
@@ -814,6 +876,7 @@ const Sim = (() => {
     G.rivals = shuffle(rng, RIVALS.slice()).slice(0, 3).map(r => ({ ...r, mil: ri(rng, 40, 70), rel: ri(rng, -10, 10) }));
     if (perk === 'kasa') G.cash += 3; if (perk === 'karizma') G.appr += 8;
     if (land && LANDS[land]) { const L = LANDS[land]; G.land = land; G.country = { core: L.core, full: L.full, color: L.color }; G.appr += 1; G.v.mil += 6; G.v.rep += 2; G.soft += 1; G.nazar = true; }
+    const rule = dailyRule(G.seedStr); if (rule) { G.rule = rule; rule.fx(G); clampAll(G); }
     G.missionsDone = 0; newMission(G);
     G.hist.push(snap(G)); addLog(G, `${G.country.full} kuruldu. Sen başkansın. Kimse tam olarak nasıl olduğunu bilmiyor.`, 'start', 2);
     return G;
@@ -1136,7 +1199,7 @@ const Sim = (() => {
   function replay(seed, perk, turns, land) { const G = create(seed, perk, land); for (const T of turns) { const { cards } = beginTurn(G); for (let i = 0; i < cards.length && !G.over; i++) choose(G, cards[i], (T.c || [])[i] || 0); if (G.over) break; Object.assign(G.alloc, T.a || {}); resolve(G, T.m || 'geri'); if (G.over) break; } return G; }
   function score(G) { const v = G.v; return Math.max(0, Math.round((G.missionsDone || 0) * 40 + G.appr * 2 + v.econ + v.rep + v.tech + v.health + v.stab + G.duelWins * 15 + (G.term - 1) * 150 + G.t * 8 + (G.over === 'efsane' ? 300 : 0))); }
 
-  return { MATRIX, TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, PERS, LANDS, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
+  return { dailyRule, MATRIX, TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, PERS, LANDS, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
 })();
 
 // =====================================================================
@@ -1859,7 +1922,8 @@ const Game = (() => {
       <div class="tbtns">
         ${run ? `<button class="btn big resume" id="resume"><b>▶ Kaldığın yerden devam</b><small>${esc(Sim.preview(run.seed).core)} · Tur ${run.turns.length + 1}</small></button>` : ''}
         <button class="btn big ${run ? 'ghost' : ''}" id="go"><b>Göreve Başla</b><small id="prev"></small></button>
-        <div class="row2"><button class="btn ghost" id="daily">📅 Günün Ülkesi</button><button class="btn ghost" id="tLB">🏆 Skorlar</button></div>
+        <div class="row2"><button class="btn ghost dly" id="daily">📅 Günün Ülkesi<small>${(() => { const r = Sim.dailyRule(dailySeed()); return r ? r.i + ' ' + r.n : ''; })()}</small></button><button class="btn ghost" id="tLB">🏆 Skorlar</button></div>
+        <div class="row2"><button class="btn ghost" id="tGal">📚 Galeri <small>${(meta.gallery || []).length}</small></button><button class="btn ghost" id="tAch">🏅 Başarımlar <small>${Object.keys(meta.ach || {}).length}/${ACH.length}</small></button></div>
       </div>
       <details class="custom" id="custom"><summary><span>⚙ Ülkeni özelleştir</span><em id="csum">${curLand} · ${esc(curPerk)}</em></summary>
         <label class="lbl" for="seed">Ülke tohumu <small>· aynı tohum = aynı ülke</small></label>
@@ -1871,7 +1935,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 2.9</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.0</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand === 'anadolu' ? '🌷 Anadolu' : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = show => { const L = Sim.LANDS.anadolu; $('#landInfo').innerHTML = show ? `<div class="ruh"><b>🌷 Anadolu Ruhu</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true); toast(`Anadolu ${Sim.LANDS[l].need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; document.body.classList.toggle('an', l === 'anadolu'); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -1880,7 +1944,7 @@ const Game = (() => {
     el.ov.querySelectorAll('.perk').forEach(b => b.onclick = () => { selPerk = b.dataset.id; el.ov.querySelectorAll('.perk').forEach(x => x.classList.toggle('sel', x === b)); upd(); });
     $('#go').onclick = () => start(inp.value.trim() || randSeed());
     const rb = $('#resume'); if (rb) rb.onclick = () => start(null, run);
-    $('#tSet').onclick = showSettings; $('#tLB').onclick = showLB;
+    $('#tSet').onclick = showSettings; $('#tLB').onclick = showLB; $('#tGal').onclick = showGallery; $('#tAch').onclick = showAch;
     $('#daily').onclick = () => start(dailySeed());
   }
   function start(seed, saved) {
@@ -1891,6 +1955,7 @@ const Game = (() => {
     World.setCountry(G); World.frame('budget'); setTimeout(() => World.unfold(), 250); el.hud.classList.remove('off');
     ['sCash', 'sAppr', 'sSoft', 'sHard', 'sElec'].forEach(id => delete $('#' + id + ' b').dataset.v);
     renderHUD(); REPORT = World.stats(G);
+    if (G.rule) setTimeout(() => toast(`${G.rule.i} Günün kuralı: ${G.rule.n}. ${G.rule.d}`, 4200), 900);
     if (saved) { setTimeout(() => { World.fx('confetti', 'palace'); toast(`Tekrar hoş geldin! ${G.country.core} seni bekliyordu.`); }, 1500); setTimeout(runTurn, 2100); }
     else setTimeout(async () => { await intro(); World.fx('confetti', 'palace'); runTurn(); }, 700);
   }
@@ -2204,11 +2269,39 @@ const Game = (() => {
     g.fillStyle = '#e2674f'; g.font = '40px "BS Display", sans-serif'; g.textAlign = 'right'; g.fillText('BAŞKAN SENSİN', 970, 1228); g.textAlign = 'left';
     return c.toDataURL('image/png');
   }
+  const ACH = [
+    { id: 'ilk', i: '🪪', n: 'İlk Yemin', d: 'Bir görevi sonuna kadar götür.', ok: () => true },
+    { id: 'secim', i: '🗳️', n: 'Halkın Sesi', d: 'Bir seçim kazan.', ok: () => G.term >= 2 },
+    { id: 'efsane', i: '👑', n: 'Efsane Başkan', d: 'Üç dönemi tamamla.', ok: () => G.over === 'efsane' },
+    { id: 'darbesiz', i: '🕊️', n: 'Darbe Nedir?', d: 'Hiç darbe girişimi yaşamadan üç dönemi tamamla.', ok: () => G.over === 'efsane' && !G.log.some(l => l.kind === 'coup') },
+    { id: 'duello', i: '🤝', n: 'Barış Güvercini', d: 'Bir görevde 5 diplomasi düellosu kazan.', ok: () => G.duelWins >= 5 },
+    { id: 'muttefik', i: '🫂', n: 'Dostlar Meclisi', d: 'Bir görevde 2 müttefik edin.', ok: () => G.rivals.filter(r => r.ally).length >= 2 },
+    { id: 'roman', i: '📗', n: 'Komşu Romanı', d: 'Bir komşunun hikâyesini sonuna kadar yaşa.', ok: () => G.rivals.some(r => (r.story || 0) >= 3) },
+    { id: 'kasa', i: '💰', n: 'Altın Kasa', d: 'Görevi 12+ hazineyle bitir.', ok: () => G.cash >= 12 },
+    { id: 'sevgi', i: '❤️', n: 'Halkın Sevgilisi', d: 'Halk desteğini %80\'e çıkar.', ok: () => G.hist.some(h => h.appr >= 80) },
+    { id: 'anit', i: '🏛️', n: 'Anıtlar Şehri', d: 'Bir görevde 2 anıt dik.', ok: () => World.monuments().length >= 2 },
+    { id: 'orumcek', i: '🕸️', n: 'Kasada Örümcek', d: 'İflas et. Herkesin başına gelir.', ok: () => G.over === 'iflas' },
+    { id: 'gunun', i: '📅', n: 'Günün Başkanı', d: 'Bir Günün Ülkesi görevini bitir.', ok: () => /^GUN-/.test(G.seedStr) },
+    { id: 'gonul', i: '🌷', n: 'Gönüllerin Başkanı', d: 'Anadolu ile üç dönemi tamamla.', ok: () => G.land === 'anadolu' && G.over === 'efsane' }];
+  function checkAch() { meta.ach = meta.ach || {}; const neu = ACH.filter(a => !meta.ach[a.id] && a.ok()); neu.forEach(a => meta.ach[a.id] = Date.now()); return neu; }
+  function showAch() {
+    Sound.play('click'); const got = meta.ach || {};
+    modal(`<div class="mtop"><h3>Başarımlar · ${Object.keys(got).length}/${ACH.length}</h3><button class="x" aria-label="Kapat">✕</button></div><p class="hint">Her başarım +3 miras puanı verir.</p>
+      <div class="achs">${ACH.map(a => `<div class="ach ${got[a.id] ? 'on' : ''}"><i>${got[a.id] ? a.i : '🔒'}</i><b>${a.n}</b><small>${a.d}</small></div>`).join('')}</div>`);
+  }
+  const END_ICON = { secim: '🗳️', darbe: '🪖', devrim: '🔥', iflas: '🕸️', efsane: '👑' };
+  function showGallery() {
+    Sound.play('click'); const gal = meta.gallery || [];
+    modal(`<div class="mtop"><h3>Başkanlar Galerisi</h3><button class="x" aria-label="Kapat">✕</button></div>
+      ${gal.length ? `<p class="hint">Son ${gal.length} görevin tarih kitapları. Bir kitaba dokun: aynı ülkeyi yeniden yönet.</p><div class="gal">${gal.map((b, i) => `<button class="gbook e-${b.o}" data-i="${i}"><span class="gi">${END_ICON[b.o] || '📖'}</span><b>${esc(b.c)}</b><em>"${esc(b.e)}"</em><small>${b.sc} puan · ${b.t} tur</small></button>`).join('')}</div>` : '<p class="hint">Henüz kitap yok. İlk görevini bitirince tarih kitabın burada durur.</p>'}`);
+    el.modal.querySelectorAll('.gbook').forEach(bt => bt.onclick = () => { const b = gal[+bt.dataset.i]; el.modal.hidden = true; selLand = b.l || null; selPerk = Sim.PERKS.find(p => p.id === b.p && meta.legacy >= p.need) ? b.p : 'yok'; start(b.s); });
+  }
   function endGame() {
     hidePanel(); Sound.setMood('calm'); clearRun(); el.coach.hidden = true;
-    const sc = Sim.score(G), lp = Math.max(1, Math.floor(sc / 60)); const before = meta.legacy; meta.legacy += lp; const unlocked = before < Sim.LANDS.anadolu.need && meta.legacy >= Sim.LANDS.anadolu.need; meta.runs++; const best = sc > meta.best; meta.best = Math.max(meta.best, sc); saveMeta();
+    const sc = Sim.score(G), lp = Math.max(1, Math.floor(sc / 60)); const before = meta.legacy; meta.legacy += lp; const unlocked = before < Sim.LANDS.anadolu.need && meta.legacy >= Sim.LANDS.anadolu.need; meta.runs++; const best = sc > meta.best; meta.best = Math.max(meta.best, sc); const newAch = checkAch(); meta.legacy += newAch.length * 3; saveMeta();
     const END = { secim: ['Sandıkta Veda', 'Halk seni sevgiyle (ve biraz da alkışla) uğurladı.'], darbe: ['Saray Baskını', 'Bir sabah uyandın ve saray artık senin değildi.'], devrim: ['Halk Ayaklanması', 'Meydanlar doldu, saray boşaldı.'], iflas: ['Kasada Örümcek', 'Hazine bomboştu; alacaklılar kapıyı çaldı.'], efsane: ['Efsanevi Üç Dönem', 'Üç seçim, sayısız kriz, tek bir başkan.'] }[G.over] || ['Son', ''];
-    const ep = epithet(), terms = {}; G.log.forEach(l => (terms[l.term] = terms[l.term] || []).push(l));
+    const ep = epithet(), terms = {};
+    meta.gallery = [{ s: G.seedStr, c: G.country.full, e: ep, sc, t: G.t, o: G.over, l: G.land || null, p: G.perk, d: Date.now() }, ...(meta.gallery || [])].slice(0, 12); saveMeta(); G.log.forEach(l => (terms[l.term] = terms[l.term] || []).push(l));
     const chap = Object.keys(terms).map(t => ({ t: Math.min(+t, Sim.MAX_TERMS), items: terms[t].slice().sort((a, b) => b.w - a.w).slice(0, 5).sort((a, b) => a.t - b.t) }));
     const hs = G.hist.map(h => h.appr), w = 300, hgt = 56, pts = hs.map((v, i) => `${(i / Math.max(1, hs.length - 1) * w).toFixed(1)},${(hgt - 4 - v / 100 * (hgt - 8)).toFixed(1)}`).join(' ');
     const txt = `📖 ${G.country.full} Tarihi — Cilt I\nBaşkan: Sayın Sen · Lakap: "${ep}"\nSon: ${END[0]} (${G.t} tur)\n` + chap.map(c => `\n${c.t}. Dönem\n` + c.items.map(i => `• ${i.text}`).join('\n')).join('\n') + `\n\nSkor: ${sc} · Diplomasi zaferi: ${G.duelWins} · Tohum: ${G.seedStr}\n#BaşkanSensin`;
@@ -2222,6 +2315,7 @@ const Game = (() => {
       ${G.over === 'secim' && G.lastVote > 44 ? `<p class="nm">Kıl payı! %${G.lastVote} aldın; ${(50 - G.lastVote).toFixed(1)} puan daha yetecekti.</p>` : ''}
       <div class="bstats"><div><b>${sc}</b><small>Skor${best ? ' · rekor!' : ''}</small></div><div><b>${G.duelWins}</b><small>Düello zaferi</small></div><div><b>+${lp}</b><small>Miras puanı</small></div></div>
       ${(() => { const nx = Sim.PERKS.find(p => p.need > meta.legacy); return nx ? `<div class="nextp">Sonraki yetenek: <b>${nx.n}</b> · ${nx.need - meta.legacy} puan kaldı<i><b style="width:${Math.round(meta.legacy / nx.need * 100)}%"></b></i></div>` : '<div class="nextp">Tüm yetenekler açıldı. Efsanesin.</div>'; })()}
+      ${newAch.length ? `<div class="achnew">${newAch.map(a => `<span><i>${a.i}</i><b>${a.n}</b><small>Yeni başarım · +3 miras</small></span>`).join('')}</div>` : ''}
       ${unlocked ? '<p class="nm" style="background:#dcefcf;color:#2f6b2a">🌷 Yeni ülke açıldı: <b>Anadolu</b>! Açılış ekranından seçebilirsin.</p>' : ''}
       <div class="nextp">🎯 Tamamlanan dönem hedefi: ${G.missionsDone || 0}</div>${G.seedStr === dailySeed() ? '<div class="nextp" id="lbbox">🏆 Günün tablosuna gönderiliyor…</div>' : ''}</div></div>
       <img class="shareimg" id="shareimg" alt="Paylaşılabilir tarih kartı" hidden><p class="hint" id="sharehint" style="text-align:center" hidden>Görseli kaydetmek için üzerine basılı tut.</p>
@@ -2246,7 +2340,28 @@ const Game = (() => {
     $('#bSet').onclick = showSettings; applySettings();
     World.onMonument = (k, name) => { toast(`🏛️ Anıt dikildi: ${name}!`, 3500); buzz([30, 30, 30]); };
     $('#bBig').onclick = () => { if ([0, 1, 3].includes(curPhase) && el.ov.hidden) bigPicture(); else toast('Büyük resme bu aşamada bakamazsın.'); };
-    title();
+    title(); splash();
+  }
+  // ---- Opening intro: gold laurel, three lines, logo, oath stamp, doors open ----
+  function splash() {
+    if (navigator.webdriver) return;
+    const leaves = side => Array.from({ length: 10 }, (_, k) => { const th = (252 - k * 11.5) * Math.PI / 180, rr = k % 2 ? 66 : 76, x0 = 100 + rr * Math.cos(th), y = 100 - rr * Math.sin(th), r0 = 180 - th * 180 / Math.PI + (k % 2 ? -28 : 28), x = side > 0 ? 200 - x0 : x0, r = side > 0 ? -r0 : r0; return `<g transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"><ellipse class="lf" style="animation-delay:${(.15 + k * .07).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.6" ry="10.5"/></g>`; }).join('');
+    const word = (w, d) => [...w].map((ch, k) => `<span style="animation-delay:${(d + k * .06).toFixed(2)}s">${ch}</span>`).join('');
+    const sp = document.createElement('div'); sp.id = 'splash'; sp.setAttribute('role', 'dialog'); sp.setAttribute('aria-label', 'Açılış');
+    sp.innerHTML = `<div class="door l"></div><div class="door r"></div><div class="sc">
+      <svg class="emb" viewBox="0 0 200 200" aria-hidden="true"><circle class="ring" cx="100" cy="100" r="88"/><g class="lv">${leaves(1)}${leaves(-1)}</g><path class="star" d="M100 62 L109 89 L138 89 L114 106 L123 134 L100 117 L77 134 L86 106 L62 89 L91 89 Z"/></svg>
+      <p class="ln" style="animation-delay:1.1s">Bir ülke kâğıttan.</p><p class="ln" style="animation-delay:1.8s">Krizleri gerçek.</p><p class="ln" style="animation-delay:2.5s">Koltuk boş.</p>
+      <h1 class="slogo" aria-label="Başkan Sensin"><span class="w">${word('BAŞKAN', 3.2)}</span><span class="w">${word('SENSİN', 3.55)}</span></h1>
+      <p class="tap">Dokun ve yemin et</p><div class="seal" aria-hidden="true">YEMİN<br>EDİLDİ</div></div>`;
+    document.body.appendChild(sp);
+    let stage = 0; const open = () => {
+      if (stage === 2) return; stage = 2; Sound.init(); Sound.play('drum'); buzz([40, 30, 60]);
+      sp.classList.add('done', 'sealed'); setTimeout(() => { Sound.play('stamp'); sp.classList.add('shake'); }, 260);
+      setTimeout(() => { Sound.play('fanfare'); sp.classList.add('open'); }, 1050);
+      setTimeout(() => sp.remove(), 2300);
+    };
+    sp.onclick = () => { if (stage === 0 && !sp.classList.contains('done')) { stage = 1; sp.classList.add('done'); return; } open(); };
+    setTimeout(() => { if (stage === 0) { stage = 1; sp.classList.add('done'); } }, 4400);
   }
   return { init, get G() { return G; } };
 })();
