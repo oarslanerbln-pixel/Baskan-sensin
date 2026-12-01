@@ -20,7 +20,9 @@ const LANDS = { events: null, events_anadolu: 'anadolu', events_ada: 'ada', even
 const NPCS = new Set(readdirSync(resolve(root, 'assets/npc')).map(f => basename(f, '.webp')));
 const CARD_KEYS = new Set(['id', 'art', 'title', 'text', 'opts', 'npc', 'land', 'who', 'kind', 'rival', 'wx']);
 const WEATHER = new Set(['storm', 'rain', 'sand', 'heat', 'snow', 'quake']);
-const OPT_KEYS = new Set(['l', 'fx', 'd', 'ch', 'loy', 'loyAll', 'run']);
+const OPT_KEYS = new Set(['l', 'fx', 'd', 'ch', 'loy', 'loyAll', 'run', 'build']);
+// lasting landmarks a decision can leave on the island: the keys of World's MARKS table in index.html
+const MARKS = new Set([...(readFileSync(resolve(root, 'index.html'), 'utf8').match(/const MARKS = \{([^}]*)\}/) || ['', ''])[1].matchAll(/(\w+):/g)].map(m => m[1]));
 const LIMITS = { title: 32, label: 34, text: 190 }; // what fits a 360 px phone card without wrapping badly
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
@@ -71,6 +73,7 @@ function checkOpt(where, o) {
   }
   if (o.loyAll !== undefined && !isNum(o.loyAll)) err(where, 'loyAll must be a number');
   if (o.run !== undefined && typeof o.run !== 'function') err(where, 'run must be a function');
+  if (o.build !== undefined && !MARKS.has(o.build)) err(where, `build "${o.build}" is not a landmark (${[...MARKS].join(', ')})`);
 }
 function checkCard(where, c, { land, mock } = {}) {
   if (!c || typeof c !== 'object') return err(where, 'card must be an object');
