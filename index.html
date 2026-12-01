@@ -519,6 +519,10 @@ body.an .tmenu .tset{background:#fff}
 #pban small{font:500 13.5px var(--body);color:var(--plum2)}
 #phase li.hit{animation:tabHit .45s var(--pop)}
 @keyframes tabHit{40%{transform:translateY(-3px) scale(1.18) rotate(-2deg)}}
+/* duel 2.0 */
+.rc .front .ctr{font:600 10.5px var(--body);font-style:normal;color:var(--plum2);margin-top:2px}
+.mv{position:relative}
+.mv .rep{position:absolute;top:-8px;right:6px;font:600 10.5px var(--body);font-style:normal;background:var(--tomato);color:#fff;border-radius:8px;padding:1px 6px;transform:rotate(3deg)}
 #flash{position:fixed;inset:0;z-index:28;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
 .shake{animation:hshake .5s}
 @keyframes hshake{20%{transform:translateX(-8px) rotate(-1.5deg)}40%{transform:translateX(7px) rotate(1.2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -649,14 +653,14 @@ const Sim = (() => {
   const MOVES = {
     diplo: { n: 'Diplomasi Zirvesi', i: '🕊️', cost: { soft: 2 }, d: '2 yumuşak güç' },
     gozdagi: { n: 'Gözdağı', i: '✈️', cost: { hard: 2 }, d: '2 sert güç · itibar yakar' },
-    ekonomi: { n: 'Ekonomik Hamle', i: '💰', cost: { cash: 2 }, d: '2 hazine' },
+    ekonomi: { n: 'Ekonomik Hamle', i: '💰', cost: { cash: 1 }, d: '1 hazine' },
     casus: { n: 'Gizli Operasyon', i: '🕵️', cost: { intel: 8 }, d: 'İstihbarat ağı −8 · riskli' },
     geri: { n: 'Sessiz Kal', i: '🤐', cost: {}, d: 'Bedava · genelde kötü fikir' }
   };
   const MATRIX = {
-    tehdit: { diplo: 0, gozdagi: 2, ekonomi: -1, casus: 1, geri: -1 }, teklif: { diplo: 2, gozdagi: -2, ekonomi: 1, casus: 0, geri: 0 },
-    blof: { diplo: -1, gozdagi: 2, ekonomi: 0, casus: 2, geri: -1 }, propaganda: { diplo: 2, gozdagi: 0, ekonomi: 0, casus: 1, geri: -1 },
-    ambargo: { diplo: 1, gozdagi: 1, ekonomi: 2, casus: 0, geri: -2 }
+    tehdit: { diplo: -1, gozdagi: 2, ekonomi: 0, casus: 1, geri: -1 }, teklif: { diplo: 2, gozdagi: -2, ekonomi: 1, casus: 0, geri: 0 },
+    blof: { diplo: -1, gozdagi: 1, ekonomi: 0, casus: 2, geri: 0 }, propaganda: { diplo: 1, gozdagi: 0, ekonomi: -1, casus: 2, geri: -1 },
+    ambargo: { diplo: 0, gozdagi: 1, ekonomi: 2, casus: -1, geri: -2 }
   };
   const OUT = { 2: 'Kesin zafer! Rakip masadan sessizce kalktı.', 1: 'Masadan kazançlı kalktın.', 0: 'Kimse kazanmadı. Çaylar soğudu.', '-1': 'Bu turu onlar aldı.', '-2': 'Ağır yenilgi. Dış basın günlerce dalga geçecek.' };
   const PERKS = [
@@ -872,6 +876,89 @@ const Sim = (() => {
     return { kind: 'chain', who: a.k, chainName: C.n, step: stage + 1, ...st, opts: st.opts.map(o => Object.assign({}, o, { run: G => { const m = o.run ? o.run(G) : ''; if (stage >= 2 || !G.chain) G.chain = null; else { G.chain.stage = stage + 1; G.chain.next = G.t + (o.gap || 3); } return m; } })) };
   }
   // Relationship thresholds turn diplomacy into lasting consequences.
+  const rel = (R, n, msg) => { R.rel = clamp(R.rel + n, -100, 100); return msg; };
+  const RSTORY = {
+    /*@content:rival_stories*/
+    pel: [
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '🎖️', title: 'Madalya Geçidi', text: `${R.leader} seni "Madalya Günü" geçidine davet etti. Ricası: göğsüne yeni bir madalyayı senin takman.`, opts: [
+        { l: 'Gidip madalyayı tak', fx: { rep: -1, soft: 1 }, run: () => rel(R, 12, 'Paşa duygulandı; göğsünde yer kalmadığı için madalyayı şapkasına taktı.') },
+        { l: 'Kibarca reddet', fx: { appr: 1 }, run: () => rel(R, -8, 'Paşa geçitte senin boş sandalyeni selamladı. Soğuk bir selam.') },
+        { l: 'Madalya yerine kitap gönder', fx: { tech: 1 }, ch: { p: .5, w: { fx: {}, m: 'Paşa kitabı okudu; en çok harita sayfalarını beğendi.', run: () => rel(R, 6, '') }, f: { fx: {}, m: 'Paşa kitabı ters tuttu ve hakaret saydı.', run: () => rel(R, -10, '') } } }] }),
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '🥜', title: 'Fıstık Ambargosu', text: `${R.name} fıstık ihracatını durdurdu. Baklavacılarımız panikte, tepsiler yarım.`, opts: [
+        { l: 'Kendi fıstığımızı yetiştirelim', fx: { cash: -2 }, d: { in: 3, fx: { econ: 3, appr: 2 }, msg: 'İlk yerli fıstık hasadı! Baklavacılar bayram ediyor.', art: '🥜' }, run: () => rel(R, -5, '') },
+        { l: 'Paşa\'yla pazarlık', fx: { cash: -1 }, run: () => rel(R, 8, 'Paşa fıstıkları geri açtı; karşılığında bir madalya daha istedi.') },
+        { l: 'Misilleme: incir ambargosu', fx: { appr: 2, econ: -2 }, run: () => rel(R, -15, 'Pelikanya\'da incirli kurabiye kalmadı. Paşa çok sinirli.') }] }),
+      (G, R, i) => R.rel >= 20
+        ? ({ kind: 'rival', rival: i, art: '🎉', title: 'Paşa\'nın Emeklilik Partisi', text: `${R.leader} emekli oluyor ve seni onur konuğu olarak çağırıyor. Konuşma yapman bekleniyor.`, opts: [
+          { l: 'Duygusal bir konuşma yap', fx: { soft: 2, rep: 2 }, run: () => rel(R, 10, 'Paşa ağladı, madalyaları şıngırdadı. Pelikanya seni çok sevdi.') },
+          { l: 'Bir bakan gönder', fx: { rep: 1 }, run: () => rel(R, 2, 'Bakan konuşmasında Paşa\'nın adını iki kez yanlış söyledi.') }] })
+        : ({ kind: 'rival', rival: i, art: '🪖', title: 'Sınırda Tatbikat', text: `${R.leader} sınırımızın dibinde dev bir tatbikat başlattı. Tanklar bizim tarafa doğru park etti.`, opts: [
+          { l: 'Biz de tatbikat yapalım', fx: { mil: 2, hard: 1, rep: -2, cash: -1 }, run: () => rel(R, -5, 'İki ordu sınırda birbirine dürbünle bakıyor.') },
+          { l: 'Uluslararası şikâyet', fx: { rep: 2, soft: -1 }, run: () => rel(R, -2, 'Şikâyetimiz kayda geçti. Paşa umursamadı ama dünya not aldı.') },
+          { l: 'Askeri bando gönder', ch: { p: .5, w: { fx: { appr: 3 }, m: 'Bandomuz Paşa\'nın marşını çaldı; tatbikat dans gösterisine döndü.', run: () => rel(R, 10, '') }, f: { fx: { appr: -2 }, m: 'Bando yanlış marşı çaldı. Tanklar bir metre daha yaklaştı.', run: () => rel(R, -5, '') } } }] })
+    ],
+    zum: [
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '⛰️', title: 'Emir Dağımızı İstiyor', text: `${R.leader} en yüksek dağımızı satın alıp adını "Altınkaşık Tepesi" yapmak istiyor. Peşin ödeyecek.`, opts: [
+        { l: 'Sat', fx: { cash: 5, appr: -4 }, run: () => rel(R, 10, 'Dağın tepesine altın bir tabela dikildi. Halk küskün.') },
+        { l: 'Kirala, adı bizde kalsın', fx: { cash: 2 }, run: () => rel(R, 4, 'Emir yazları dağda piknik yapacak; adı bizde kaldı.') },
+        { l: 'Dağ satılık değil', fx: { appr: 2 }, run: () => rel(R, -8, 'Emir ilk kez "hayır" kelimesini duydu ve bir süre sessiz kaldı.') }] }),
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '💰', title: 'Altın Kredi', text: `${R.leader} dev bir kredi öneriyor. Faiz oranı için "küçük bir şey, aramızda" diyor.`, opts: [
+        { l: 'Hepsini al', fx: { cash: 6 }, d: { in: 3, fx: { cash: -8 }, msg: 'Faiz geldi: Emir\'in "küçük" faizi bütçenin yarısıymış.', art: '🧾' }, run: () => rel(R, 6, '') },
+        { l: 'Yarısını al', fx: { cash: 3 }, d: { in: 3, fx: { cash: -4 }, msg: 'Kredinin ilk taksidi ödendi. Emir teşekkür kartı gönderdi; altın varaklı.', art: '🧾' }, run: () => rel(R, 3, '') },
+        { l: 'Teşekkürler, gerek yok', fx: { rep: 1 }, run: () => rel(R, -4, 'Emir kredisini başka bir ülkeye verdi; o ülke şimdi çok düşünceli.') }] }),
+      (G, R, i) => R.rel >= 20
+        ? ({ kind: 'rival', rival: i, art: '💍', title: 'Emir\'in Düğünü', text: `${R.leader} evleniyor ve seni davet etti. Herkes hediyesini yarıştırıyor.`, opts: [
+          { l: 'Altın kaplı traktör', fx: { cash: -2, soft: 2 }, run: () => rel(R, 12, 'Emir traktörle düğün salonuna girdi. Gecenin yıldızı bizdik.') },
+          { l: 'El dokuması bir halı', fx: { cash: -1, appr: 1 }, run: () => rel(R, 6, 'Halıyı tahtın önüne serdi. "Paha biçilemez" dedi; fiyatını sordu.') }] })
+        : ({ kind: 'rival', rival: i, art: '🏙️', title: 'Gölge Kule', text: `${R.leader} sınırda bir kilometrelik kule dikti. Gölgesi sabahları başkentimizi kaplıyor.`, opts: [
+          { l: 'Karşısına ayna kule', fx: { cash: -3, appr: 3 }, run: () => rel(R, -5, 'Güneşi geri yansıttık. Emir\'in kulesi artık gün boyu parlıyor; uyuyamıyor.') },
+          { l: 'Güneş vergisi iste', ch: { p: .4, w: { fx: { cash: 4 }, m: 'Emir ödedi, hem de altınla.', run: () => rel(R, -5, '') }, f: { fx: { rep: -1 }, m: 'Emir güldü ve kuleye bir kat daha ekledi.', run: () => rel(R, -10, '') } } },
+          { l: 'Gölgede serinleriz', fx: { appr: -2 }, run: () => rel(R, 4, 'Yazın gölge iyi geldi; dondurma satışları düştü.') }] })
+    ],
+    kar: [
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '🎺', title: 'Marşımızı Kopyaladılar', text: `${R.name} yeni milli marşını açıkladı. Bizimkinin aynısı; sadece bir kelime farklı: "karpuz".`, opts: [
+        { l: 'Telif davası aç', fx: { cash: -1 }, ch: { p: .5, w: { fx: { rep: 2, appr: 2 }, m: 'Davayı kazandık! Marşlarını yeniden yazacaklar.', run: () => rel(R, -6, '') }, f: { fx: { rep: -1 }, m: 'Mahkeme "karpuz kelimesi yeterince özgün" dedi.', run: () => rel(R, -3, '') } } },
+        { l: 'Gurur duyalım', fx: { soft: 2, appr: -1 }, run: () => rel(R, 8, 'Bıyıkoğlu teşekkür etti; şimdi bayrağımızı da beğeniyormuş.') },
+        { l: 'Biz de onlarınkini kopyalayalım', fx: { appr: 2, rep: -1 }, run: () => rel(R, -4, 'İki ülke artık birbirinin marşını söylüyor. Maçlarda kafa karışıklığı.') }] }),
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '🍉', title: 'Karpuz Festivali', text: `${R.leader} dev karpuz festivaline davet etti. Ana yarışma: kimin bıyığı daha gür.`, opts: [
+        { l: 'Katıl, yarış', ch: { p: .5, w: { fx: { appr: 3, soft: 2 }, m: 'Bıyık yarışmasını kazandın! Takma bıyık olduğunu kimse anlamadı.', run: () => rel(R, 10, '') }, f: { fx: { appr: -1 }, m: 'İkinci oldun. Bıyıkoğlu o kadar mutlu ki sana karpuz kamyonu yolladı.', run: () => rel(R, 6, '') } } },
+        { l: 'Bir bakan gönder', fx: {}, run: () => rel(R, 3, 'Bakanımız karpuz yeme yarışmasında üçüncü oldu.') },
+        { l: 'Gitme', fx: {}, run: () => rel(R, -6, 'Festival bizsiz geçti. Karpuz TV bunu üç gün konuştu.') }] }),
+      (G, R, i) => R.rel >= 20
+        ? ({ kind: 'rival', rival: i, art: '📡', title: 'Ortak Televizyon Kanalı', text: `${R.leader} ortak bir televizyon kanalı öneriyor: yarım gün bizim, yarım gün onların dizileri.`, opts: [
+          { l: 'Kanalı kuralım', fx: { cash: -2, soft: 3, rep: 2 }, run: () => rel(R, 8, 'İlk ortak dizi iki ülkede de reyting rekoru kırdı.') },
+          { l: 'Kendi kanalımız yeter', fx: {}, run: () => rel(R, -4, 'Bıyıkoğlu teklifini başka bir komşuya götürdü.') }] })
+        : ({ kind: 'rival', rival: i, art: '📢', title: 'Karpuz TV Kampanyası', text: `Karpuz TV, ülkemizin "tamamen kartondan yapıldığını" iddia ediyor. Kanıt olarak bir maket gösterdiler.`, opts: [
+          { l: 'Gerçekleri anlat', fx: { cash: -1, soft: 1, rep: 1 }, run: () => rel(R, -2, 'Belgeselimiz izlendi. Karpuz TV konuyu değiştirdi.') },
+          { l: 'Kâğıt olduğumuzu kabul et, gurur duy', fx: { appr: 3, soft: 2 }, run: () => rel(R, 6, 'Halk "Kâğıttan ama sağlam!" diye yürüdü. Bıyıkoğlu şaşkın.') },
+          { l: 'Karşı propaganda', fx: { appr: 2, rep: -2 }, run: () => rel(R, -10, 'Artık iki kanal da birbirini anlatıyor. Kimse haberi izlemiyor.') }] })
+    ],
+    buz: [
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '🏒', title: 'Buz Hokeyi Diplomasisi', text: `${R.leader} milli takımlar arasında bir buz hokeyi maçı öneriyor. Bizim takımımız yok; ama paten var.`, opts: [
+        { l: 'Kabul, kazanmaya oynarız', ch: { p: .4, w: { fx: { appr: 4, soft: 2 }, m: 'Kazandık! Kraliçe tek kaşını kaldırdı; büyük bir tepki sayılır.', run: () => rel(R, -2, '') }, f: { fx: { appr: -1 }, m: 'Kaybettik ama Kraliçe gülümsedi. Bilim insanları teyit etti.', run: () => rel(R, 6, '') } } },
+        { l: 'Dostluk maçı, beraberlik', fx: { rep: 1 }, run: () => rel(R, 8, 'Maç 0-0 bitti. Kraliçe "makul" dedi; bu bir iltifat.') },
+        { l: 'Hokey bilmeyiz', fx: {}, run: () => rel(R, -4, 'Kraliçe teklifini sessizce geri çekti. Hava biraz soğudu.') }] }),
+      (G, R, i) => ({ kind: 'rival', rival: i, art: '🧊', title: 'Sürüklenen Buzdağı', text: `${R.name}'ndan kopan dev bir buzdağı kıyımıza dayandı. Üstünde bir penguen var, gitmeye niyetli değil.`, opts: [
+        { l: 'Nazikçe geri gönder', fx: { cash: -2 }, run: () => rel(R, 6, 'Buzdağı römorkörle iade edildi. Penguen bizde kaldı.') },
+        { l: 'Turizm merkezi yap', fx: { econ: 3 }, run: () => rel(R, -3, 'Buzdağı Kafe açıldı. Kraliçe "bizim buzumuz" diye nota verdi.') },
+        { l: 'İçme suyu olarak kullan', fx: { health: 2, econ: 1 }, run: () => rel(R, -6, 'Su en temizinden. Kraliçe faturayı gönderdi.') }] }),
+      (G, R, i) => R.rel >= 20
+        ? ({ kind: 'rival', rival: i, art: '👑', title: 'Kraliyet Ziyareti', text: `${R.leader} ilk kez ülkemizi ziyaret ediyor. Protokol, sıcaklığın 18 dereceyi geçmemesini istiyor.`, opts: [
+          { l: 'Görkemli karşılama', fx: { cash: -2, rep: 3, soft: 2 }, run: () => rel(R, 10, 'Kraliçe bir an güldü. Tarihçiler bunu kayda geçti.') },
+          { l: 'Sade ama sıcak bir karşılama', fx: { appr: 2 }, run: () => rel(R, 6, 'Çay ikram ettik; Kraliçe soğumasını bekledi.') }] })
+        : ({ kind: 'rival', rival: i, art: '❄️', title: 'Kar Makineleri', text: `${R.leader} sınırda dev kar makineleri çalıştırıyor. Okullar tatil, kayak satışları patladı.`, opts: [
+          { l: 'Isıtıcı yardımı gönder', fx: { cash: -2 }, run: () => rel(R, 8, 'Kraliçe ısıtıcıları "gereksiz ama kibar" buldu. Makineler durdu.') },
+          { l: 'Kar festivali düzenle', fx: { appr: 3, econ: 1 }, run: () => rel(R, -2, 'Halk kardan adam yarışmasında eğlendi. Kraliçe sinirli.') },
+          { l: 'Protesto notası', fx: { rep: 1 }, run: () => rel(R, -6, 'Nota buz gibi bir cevapla geri döndü.') }] })
+    ],
+    /*@end*/
+  };
+  function rivalStory(G) {
+    if (G.t < 3 || G.t - (G.rStoryT ?? -9) < 3) return null;
+    const order = G.rivals.map((R, i) => i).sort((a, b) => (G.rivals[a].story || 0) - (G.rivals[b].story || 0) || ((a + G.t) % 3) - ((b + G.t) % 3));
+    for (const i of order) { const R = G.rivals[i], st = R.story || 0, arc = RSTORY[R.id]; if (!arc || st >= arc.length) continue; R.story = st + 1; G.rStoryT = G.t; const c = arc[st](G, R, i); c.chainName = `${R.name} · bölüm ${st + 1}/3`; return c; }
+    return null;
+  }
   function rivalCard(G) {
     for (let i = 0; i < G.rivals.length; i++) {
       const R = G.rivals[i];
@@ -899,7 +986,7 @@ const Sim = (() => {
     for (const m of MIN) { const M = G.min[m.k]; M.demand = clamp(1 + ri(G.rng, 0, 1) + TRAITS[M.trait].d + (m.k === 'sav' && G.v.unrest > 60 ? 1 : 0), 1, 4); }
     if (G.t > 2 && cards.length < 2) { const cc = chainCard(G); if (cc) cards.push(cc); }
     if (G.t > 1) { const ag = agendaCard(G); if (ag && !(ag.who && cards.some(c => c.kind === 'chain' && c.who === ag.who))) cards.push(ag); }
-    if (G.t > 2 && cards.length < 2) { const rc = rivalCard(G); if (rc) cards.push(rc); }
+    if (G.t > 2 && cards.length < 3) { const rc = rivalCard(G) || rivalStory(G); if (rc) cards.push(rc); }
     const okLand = e => !e.land || e.land === G.land; let pool = EV.filter(e => okLand(e) && !G.used.includes(e.id)); if (!pool.length) { G.used = []; pool = EV.filter(okLand); }
     const e = pick(G.rng, pool); G.used.push(e.id);
     cards.push({ kind: 'event', ...e, text: typeof e.text === 'function' ? e.text(G) : e.text });
@@ -944,7 +1031,7 @@ const Sim = (() => {
     for (const k in mv.cost) { if (k === 'intel') v.intel -= mv.cost[k]; else G[k] -= mv.cost[k]; }
     let s = MATRIX[card][mk], fl = '';
     if (mk === 'gozdagi') { v.rep -= G.land === 'anadolu' ? 2 : 5; if (v.mil < R.mil - 15) { s -= 2; fl = 'Tanklarımız geçit töreninde bozuldu. '; } else if (v.mil > R.mil + 15) { s += 1; fl = 'Ordumuz gerçekten korkutucu görünüyordu. '; } }
-    if (mk === 'diplo' && G.land === 'anadolu' && R.rel >= 35) { s += 1; fl += 'Sofra kuruldu, yedi çeşit yemek çıktı; kimse hayır diyemedi. '; }
+    if (mk === 'diplo' && G.land === 'anadolu' && R.rel >= 20) { s += 1; fl += 'Sofra kuruldu, yedi çeşit yemek çıktı; kimse hayır diyemedi. '; }
     if (mk === 'diplo') { if (v.rep > 65) { s += 1; fl = 'Uluslararası itibarın masada ağır bastı. '; } else if (v.rep < 30) { s -= 1; fl = 'Kimse sözüne güvenmedi. '; } }
     if (mk === 'ekonomi') { if (v.econ > 65) { s += 1; fl = 'Güçlü ekonomi pazarlık gücü verdi. '; } else if (v.econ < 30) { s -= 1; fl = 'Kasadaki örümcekleri herkes gördü. '; } }
     if (mk === 'casus' && G.rng() < (1 - v.intel / 100) * .6 * (R.id === 'buz' ? 1.6 : 1)) { s = -2; v.rep -= 6; fl = 'Ajanımız takma bıyığı düşünce yakalandı! '; }
@@ -952,10 +1039,13 @@ const Sim = (() => {
     if (R.id === 'zum' && mk === 'gozdagi') { R.rel -= 10; v.rep -= 3; fl += 'Emir buna çok alındı. '; }
     if (R.id === 'zum' && mk === 'ekonomi') { s += 1; fl += 'Emir para dilinden anlar. '; }
     if (G.duel.adapt) fl += `${R.leader.split(' ')[0]} hamleni önceden tahmin etti. `;
+    const hist = G.mvHist || []; if (mk !== 'geri' && hist.length >= 2 && hist[0] === mk && hist[1] === mk) { s -= 1; fl += 'Basın: "Yine mi aynı hamle?" Rakip hazırlıklıydı. '; }
+    G.mvHist = [mk, ...hist].slice(0, 2);
+    if (mk === 'gozdagi' && R.rel <= -25) { s += 1; fl += 'Gergin komşu sert dilden anladı. '; }
     R.mem = [mk, ...(R.mem || [])].slice(0, 2);
     if (R.ally && s < 2) { s += 1; fl += 'Müttefikin yanındaydı. '; }
     s = clamp(s, -2, 2);
-    applyFx(G, { 2: { rep: 4, appr: 4 }, 1: { rep: 2, appr: 2 }, 0: {}, '-1': { appr: -3, rep: -2 }, '-2': { appr: -6, rep: -4, unrest: 4 } }[s]);
+    applyFx(G, { 2: { rep: 4, appr: 4 }, 1: { rep: 2, appr: 2 }, 0: {}, '-1': { appr: -2, rep: -1 }, '-2': { appr: -5, rep: -3, unrest: 3 } }[s]);
     if (s === 2 && (card === 'teklif' || card === 'ambargo')) applyFx(G, { econ: 4 });
     if (s === -2 && card === 'ambargo') applyFx(G, { econ: -4 }); if (s === -2 && card === 'tehdit') applyFx(G, { mil: -3 });
     R.rel = clamp(R.rel + s * 6, -100, 100); if (s > 0) { G.duelWins++; G.termDuelWins++; } if (s < 0) G.duelLosses++;
@@ -1046,7 +1136,7 @@ const Sim = (() => {
   function replay(seed, perk, turns, land) { const G = create(seed, perk, land); for (const T of turns) { const { cards } = beginTurn(G); for (let i = 0; i < cards.length && !G.over; i++) choose(G, cards[i], (T.c || [])[i] || 0); if (G.over) break; Object.assign(G.alloc, T.a || {}); resolve(G, T.m || 'geri'); if (G.over) break; } return G; }
   function score(G) { const v = G.v; return Math.max(0, Math.round((G.missionsDone || 0) * 40 + G.appr * 2 + v.econ + v.rep + v.tech + v.health + v.stab + G.duelWins * 15 + (G.term - 1) * 150 + G.t * 8 + (G.over === 'efsane' ? 300 : 0))); }
 
-  return { TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, PERS, LANDS, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
+  return { MATRIX, TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, PERS, LANDS, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
 })();
 
 // =====================================================================
@@ -1781,7 +1871,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 2.8</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 2.9</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand === 'anadolu' ? '🌷 Anadolu' : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = show => { const L = Sim.LANDS.anadolu; $('#landInfo').innerHTML = show ? `<div class="ruh"><b>🌷 Anadolu Ruhu</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true); toast(`Anadolu ${Sim.LANDS[l].need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; document.body.classList.toggle('an', l === 'anadolu'); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -1823,7 +1913,7 @@ const Game = (() => {
   function showCard(c) {
     return new Promise(async res => {
       await sheetOut(); Sound.play('card');
-      const kl = c.kind === 'chain' ? `📖 ${c.chainName} · bölüm ${c.step}/3` : { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
+      const kl = c.kind === 'rival' && c.chainName ? `🌍 ${c.chainName}` : c.kind === 'chain' ? `📖 ${c.chainName} · bölüm ${c.step}/3` : { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
       const cls = { chain: 'Devam Eden', event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;
       const s = sheet(`<div class="card ${c.kind}">${EVENT_ART[c.id] ? `<div class="banner"><img src="${EVENT_ART[c.id]}" alt=""></div>` : ''}${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop">${c.rival != null && RIVAL_ART[G.rivals[c.rival].id] ? `<div class="art who"><img class="npcimg" src="${RIVAL_ART[G.rivals[c.rival].id]}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.npc && NPC[c.npc] ? `<div class="art who"><img class="npcimg" src="${NPC[c.npc].img}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.who && G.min[c.who] ? `<div class="art who">${portrait(G.min[c.who], c.who, 68, c.kind === 'coup' ? 5 : undefined)}<span class="emo">${c.art}</span></div>` : EVENT_ART[c.id] ? '' : `<div class="art">${c.art}</div>`}<div><h2>${esc(c.title)}</h2>${c.rival != null ? `<div class="npcn">${esc(G.rivals[c.rival].leader)} · ${esc(G.rivals[c.rival].name)}</div>` : c.npc && NPC[c.npc] ? `<div class="npcn">${NPC[c.npc].n} · ${NPC[c.npc].r}</div>` : c.who && G.min[c.who] ? `<div class="npcn">${esc(G.min[c.who].name)} · ${Sim.MINN[c.who]} Bakanı</div>` : ''}</div></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span><span class="hs">${hints(o)}</span></button>`).join('')}</div></div>`, 'card', false, UCK[c.kind]);
@@ -1897,8 +1987,8 @@ const Game = (() => {
         <div class="rival">${RIVAL_ART[R.id] ? `<img class="rimg" id="rimg" src="${RIVAL_ART[R.id]}" alt="${esc(R.leader)}" width="72" height="72">` : `<span class="rf" style="background:${R.css}">${R.face}</span>`}<div><h3>${esc(R.name)}</h3><small>${esc(R.leader)} · ilişkiler ${rel}</small></div></div>
         <p class="tell">💡 ${esc((Sim.PERS[R.id] || {}).tell || '')}${R.mem && R.mem.length === 2 && R.mem[0] === R.mem[1] ? `<br>🧠 Son iki düelloda aynı hamleyi yaptın; ${esc(R.leader.split(' ')[0])} hazırlıklı olabilir.` : ''}</p>
         <p class="hint">İstihbarat raporu: rakibin elindeki ${D.nReveal}/3 kart görünüyor${D.showChosen ? ', oynayacağı kart işaretli' : ''}. Bu tur İstihbarat'a jeton koymak daha çok kart açar.</p>
-        <div class="hand">${D.hand.map((c, i) => { const C = Sim.RCARDS[c]; return `<div class="rcw"><div class="rc" data-i="${i}"><div class="face back">?</div><div class="face front"><b>${C.i}</b><span>${C.n}</span></div></div><span class="tag ${D.showChosen && i === D.chosen ? 'on' : ''}">🎯 oynayacak</span></div>`; }).join('')}</div>
-        <div class="moves">${Object.entries(Sim.MOVES).map(([k, m]) => `<button class="mv" data-k="${k}" ${Sim.canAfford(G, k) ? '' : 'disabled'}><b>${m.i} ${m.n}</b><small>${m.d}</small></button>`).join('')}</div>`, 'duel');
+        <div class="hand">${D.hand.map((c, i) => { const C = Sim.RCARDS[c]; return `<div class="rcw"><div class="rc" data-i="${i}"><div class="face back">?</div><div class="face front"><b>${C.i}</b><span>${C.n}</span><em class="ctr">karşılığı ${Object.entries(Sim.MATRIX[c]).filter(([k, v]) => v >= 2).map(([k]) => Sim.MOVES[k].i).join(' ')}</em></div></div><span class="tag ${D.showChosen && i === D.chosen ? 'on' : ''}">🎯 oynayacak</span></div>`; }).join('')}</div>
+        <div class="moves">${Object.entries(Sim.MOVES).map(([k, m]) => { const h = G.mvHist || [], rep = k !== 'geri' && h[0] === k && h[1] === k; return `<button class="mv" data-k="${k}" ${Sim.canAfford(G, k) ? '' : 'disabled'}><b>${m.i} ${m.n}</b><small>${m.d}</small>${rep ? '<em class="rep">3. kez · −1</em>' : ''}</button>`; }).join('')}</div>`, 'duel');
       const cards = s.querySelectorAll('.rc');
       D.reveal.forEach((up, i) => { if (up) setTimeout(() => { cards[i].classList.add('up'); Sound.play('flip'); }, 350 + i * 220); });
       s.querySelectorAll('.mv').forEach(b => b.onclick = async () => {

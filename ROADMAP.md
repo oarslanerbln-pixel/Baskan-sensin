@@ -44,6 +44,12 @@
 - Bakan kişilik derinliği: bakanlar arası ittifak/kavga, kabine değiştirme kartları
 - ✅ Onboarding: aşama başına adım adım rehber (hedef öğeyi parlatır, 'Rehberi kapat', Ayarlar → Rehber → Yeniden göster)
 
+## AR-GE bulguları (v2.9)
+- Ölçüm: denge botu + 300 oyunluk içerik analizi. Sorunlar: düelloda %84 tek hamle, komşu kartları %1,3, zayıf meta ilerleme
+- ✅ Düello 2.0: her hamlenin bir karşılığı var (tablo yeniden dengelendi), aynı hamle 3. kez −1, gergin komşuya gözdağı +1, açık kartta "karşılığı" ipucu. Diplomasi payı %84 → %46
+- ✅ Komşu hikâyeleri (`content/rival_stories.js`): her lidere 3 bölüm, 3. bölüm ilişkiye göre davet ya da kriz. Komşu kartı payı %1,3 → %18
+- Sıradaki: meta ilerleme (Başkanlar Galerisi, başarımlar, yeni ülke tipleri, günlük kural), gerçek oyuncu telemetrisi (onaylanırsa), grafik kalite ayarı
+
 ## F2 — Günün Ülkesi + skor tablosu
 - Tohum = tarih; herkes aynı ülkeyi oynar
 - **Önerilen yöntem (sim deterministik olduğu için):** istemci yalnızca `seed + eylem günlüğü` gönderir, sunucu Sim'i yeniden oynatıp skoru kendisi hesaplar → hile koruması bedava gelir
