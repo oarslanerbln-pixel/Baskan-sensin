@@ -72,6 +72,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # caches the Gradle distribution and dependencies, so a flaky download of the wrapper zip no longer fails the build
+      - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - name: Web paketi + Capacitor senkronu
         run: npm run app:sync
