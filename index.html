@@ -332,6 +332,9 @@ body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!impo
 .seg{display:flex;background:var(--paper2);border-radius:999px;padding:3px;flex:none}
 .seg button{border:0;background:transparent;border-radius:999px;padding:7px 12px;font:500 13px var(--body);color:var(--plum2)}
 .seg button.on{background:var(--coral);color:var(--cream)}
+.srow>span{white-space:nowrap}
+.seg.s4 button{padding:7px 9px}
+#sGfx{margin:-4px 0 2px}
 .lnk{background:none;border:0;padding:0;font:inherit;color:var(--coral);cursor:pointer;text-decoration:underline dotted}
 .shareimg{display:block;width:100%;border-radius:8px;margin-top:12px;box-shadow:0 4px 0 rgba(59,47,74,.2);-webkit-touch-callout:default;user-select:auto}
 .tell{font:500 13px/1.4 var(--body);color:var(--plum);background:#fbe3ea;border-radius:8px;padding:6px 10px;margin:8px 0 4px}
@@ -1022,7 +1025,7 @@ const Sim = (() => {
           { l: 'Kendi kanalımız yeter', fx: {}, run: () => rel(R, -4, 'Bıyıkoğlu teklifini başka bir komşuya götürdü.') }] })
         : ({ kind: 'rival', rival: i, art: '📢', title: 'Karpuz TV Kampanyası', text: `Karpuz TV, ülkemizin "tamamen kartondan yapıldığını" iddia ediyor. Kanıt olarak bir maket gösterdiler.`, opts: [
           { l: 'Gerçekleri anlat', fx: { cash: -1, soft: 1, rep: 1 }, run: () => rel(R, -2, 'Belgeselimiz izlendi. Karpuz TV konuyu değiştirdi.') },
-          { l: 'Kâğıt olduğumuzu kabul et, gurur duy', fx: { appr: 3, soft: 2 }, run: () => rel(R, 6, 'Halk "Kâğıttan ama sağlam!" diye yürüdü. Bıyıkoğlu şaşkın.') },
+          { l: 'Kâğıt olduğumuzu gururla kabul et', fx: { appr: 3, soft: 2 }, run: () => rel(R, 6, 'Halk "Kâğıttan ama sağlam!" diye yürüdü. Bıyıkoğlu şaşkın.') },
           { l: 'Karşı propaganda', fx: { appr: 2, rep: -2 }, run: () => rel(R, -10, 'Artık iki kanal da birbirini anlatıyor. Kimse haberi izlemiyor.') }] })
     ],
     buz: [
@@ -1351,16 +1354,43 @@ const World = (() => {
   const shadeHex = (c, f) => (Math.min(255, ((c >> 16) & 255) * f) << 16) | (Math.min(255, ((c >> 8) & 255) * f) << 8) | Math.min(255, (c & 255) * f);
   const pop = (o, d) => { pops.push({ o, d }); return o; };
 
+  // ---------- graphics quality ----------
+  // low: 1x pixels, no shadows, half particles, 30 fps cap · mid: 1.5x, 1024 shadows · high: 2x, 2048 shadows.
+  // 'auto' starts at mid on phones / high elsewhere and steps down while the measured frame rate stays low.
+  const QUALITY = { low: { pr: 1, shadow: 0, part: .5, fps: 30 }, mid: { pr: 1.5, shadow: 1024, part: .8, fps: 0 }, high: { pr: 2, shadow: 2048, part: 1, fps: 0 } };
+  const QORDER = ['low', 'mid', 'high'];
+  const Q = { mode: 'auto', level: MOBILE ? 'mid' : 'high', fpsAcc: 0, fpsN: 0, slow: 0, skip: 0, lastFps: 0 };
+  function applyQuality() {
+    if (!R) return; const p = QUALITY[Q.level];
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, p.pr));
+    const want = p.shadow > 0; W.sun.castShadow = want;
+    if (want && W.sun.shadow.mapSize.x !== p.shadow) { W.sun.shadow.mapSize.set(p.shadow, p.shadow); if (W.sun.shadow.map) { W.sun.shadow.map.dispose(); W.sun.shadow.map = null; } }
+    resize();
+  }
+  function setQuality(mode, learned) {
+    Q.mode = mode in QUALITY ? mode : 'auto';
+    Q.level = Q.mode !== 'auto' ? Q.mode : (learned in QUALITY ? learned : MOBILE ? 'mid' : 'high');
+    Q.fpsAcc = Q.fpsN = Q.slow = 0; applyQuality();
+  }
+  // Adaptive step-down: average fps over 2.5 s windows; two slow windows in a row drop one level.
+  function watchFps(rawDt) {
+    if (W.folded || document.hidden || rawDt > .25) return; Q.fpsAcc += rawDt; Q.fpsN++;
+    if (Q.fpsAcc < 2.5) return; const fps = Q.fpsN / Q.fpsAcc; Q.lastFps = Math.round(fps); Q.fpsAcc = Q.fpsN = 0;
+    if (Q.mode !== 'auto') return; const cap = QUALITY[Q.level].fps || 60;
+    Q.slow = fps < cap * .7 ? Q.slow + 1 : 0;
+    if (Q.slow >= 2 && Q.level !== 'low') { Q.level = QORDER[QORDER.indexOf(Q.level) - 1]; Q.slow = 0; applyQuality(); if (api.onQuality) api.onQuality(Q.level, Q.lastFps); }
+  }
+
   // ---------- build ----------
   function init(cv) {
     canvas = cv; clock = new THREE.Clock(); TEX = paperTex();
     R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, QUALITY[Q.level].pr)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     S = new THREE.Scene(); S.background = new THREE.Color(PAL.sky); S.fog = new THREE.Fog(PAL.sky, 55, 150);
     C = new THREE.PerspectiveCamera(40, 1, .1, 600);
     W.hemi = new THREE.HemisphereLight(0xfff4e0, 0x9a8670, .64); S.add(W.hemi);
     W.sun = new THREE.DirectionalLight(0xfff0d8, .8); W.sun.position.set(-10, 22, 15); W.sun.castShadow = true;
-    Object.assign(W.sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); W.sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); W.sun.shadow.bias = -.0005; W.sun.shadow.normalBias = .02; S.add(W.sun);
+    Object.assign(W.sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); W.sun.castShadow = QUALITY[Q.level].shadow > 0; W.sun.shadow.mapSize.set(QUALITY[Q.level].shadow || 1024, QUALITY[Q.level].shadow || 1024); W.sun.shadow.bias = -.0005; W.sun.shadow.normalBias = .02; S.add(W.sun);
     W.rim = new THREE.DirectionalLight(0xcfe3ff, .32); W.rim.position.set(12, 9, -20); S.add(W.rim);
     W.win = new THREE.MeshPhongMaterial({ color: 0x4a3c52, emissive: 0x000000, map: TEX, shininess: 0 });
     buildSea(); buildBackdrop(); buildHome(); buildBuildings(); buildHouses(); buildTrees(); buildCrowd(); buildCars(); buildBirds(); buildWalkers(); initParticles();
@@ -1546,7 +1576,7 @@ const World = (() => {
     for (let i = 0; i < P.N; i++) { P.mesh.setMatrixAt(i, tmp.z); P.mesh.setColorAt(i, tmp.c.set(0xffffff)); P.list.push({ dead: true }); } S.add(P.mesh);
   }
   function emit(o) {
-    const n = REDUCED ? Math.ceil(o.n / 3) : o.n;
+    const n = Math.max(1, Math.round((REDUCED ? Math.ceil(o.n / 3) : o.n) * QUALITY[Q.level].part));
     for (let j = 0; j < n; j++) {
       const idx = P.i, p = P.list[idx]; P.i = (P.i + 1) % P.N; const a = Math.random() * Math.PI * 2, el = Math.random() * (o.spread ?? 1), sp = o.speed * (.5 + Math.random() * .7), jit = o.jit || 0;
       Object.assign(p, { x: o.x + (Math.random() - .5) * jit, y: o.y, z: o.z + (Math.random() - .5) * jit, vx: Math.cos(a) * Math.sin(el) * sp, vz: Math.sin(a) * Math.sin(el) * sp, vy: Math.cos(el) * sp * (o.up ?? 1), g: o.g ?? -7, drag: o.drag ?? 1, grow: o.grow || 0, rx: Math.random() * 6, ry: Math.random() * 6, rv: (Math.random() - .5) * 14, dead: false });
@@ -1716,7 +1746,10 @@ const World = (() => {
   // ---------- main loop ----------
   let smokeAcc = 0;
   function loop() {
-    const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+    const cap = QUALITY[Q.level].fps;
+    if (cap) { Q.skip += clock.getDelta(); if (Q.skip < 1 / cap - .004) { requestAnimationFrame(loop); return; } }
+    const raw = cap ? Q.skip : clock.getDelta(); Q.skip = 0; watchFps(raw);
+    const dt = Math.min(.05, raw), t = clock.elapsedTime;
     Tw.update(dt);
     W.sea.forEach(m => { m.position.y = m.userData.y0 + Math.sin(t * 1.1 + m.userData.ph) * .05; m.rotation.z = Math.sin(t * .25 + m.userData.ph) * .02; });
     for (const bt of W.boats) { bt.a += dt * bt.sp; bt.g.position.set(Math.cos(bt.a) * bt.r, Math.sin(t * 2 + bt.a) * .1 - .05, Math.sin(bt.a) * bt.r); bt.g.rotation.y = Math.atan2(-Math.cos(bt.a), -Math.sin(bt.a)) + (bt.sp < 0 ? Math.PI : 0); bt.g.rotation.z = Math.sin(t * 1.7 + bt.a) * .1; }
@@ -1745,7 +1778,7 @@ const World = (() => {
     requestAnimationFrame(loop);
   }
 
-  const api = { init, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
+  const api = { init, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
   return api;
 })();
 
@@ -1760,7 +1793,8 @@ const Game = (() => {
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, land: G.land || null, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
   const buzz = p => { if (meta.settings && meta.settings.haptic === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
-  const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true }, meta.settings || {}));
+  const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true, gfx: 'auto' }, meta.settings || {}));
+  const GFX_NAME = { auto: 'Otomatik', low: 'Düşük', mid: 'Orta', high: 'Yüksek' };
   const landEarned = l => { const L = Sim.LANDS[l]; return L.ach ? !!(meta.ach || {})[L.ach] : meta.legacy >= L.need; };
   const landOk = l => !!SET().testLand || landEarned(l);
   const landLock = l => { const L = Sim.LANDS[l]; return L.ach ? `🔒 Başarım: ${L.achName}` : `🔒 ${L.need} miras puanı · ${Math.max(0, L.need - meta.legacy)} kaldı`; };
@@ -1772,13 +1806,16 @@ const Game = (() => {
       <label class="srow" for="sSfx"><span>🔔 Efektler</span><input type="range" id="sSfx" min="0" max="100" value="${st.sfx}"></label>
       <div class="srow"><span>🔠 Metin</span><div class="seg" data-k="big"><button data-v="0">Normal</button><button data-v="1">Büyük</button></div></div>
       <div class="srow"><span>🎞️ Hareket</span><div class="seg" data-k="calm"><button data-v="0">Tam</button><button data-v="1">Azaltılmış</button></div></div>
+      <div class="srow"><span>🖼️ Grafik</span><div class="seg s4" data-k="gfx" data-str="1"><button data-v="auto">Oto</button><button data-v="low">Düşük</button><button data-v="mid">Orta</button><button data-v="high">Yüksek</button></div></div>
+      <p class="hint" id="sGfx"></p>
       <div class="srow"><span>📳 Titreşim</span><div class="seg" data-k="haptic"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
       <div class="srow"><span>🧪 Test: Anadolu açık</span><div class="seg" data-k="testLand"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
       <div class="srow"><span>🧭 Rehber</span><button class="btn ghost" id="sTour" style="min-height:38px;padding:6px 14px;font-size:15px">Yeniden göster</button></div>
       <p class="hint">Ayarlar bu cihazda saklanır. Test anahtarı kilitli ülkeyi miras puanı beklemeden açar; bu oyunlar skor tablosuna yazılmaz.</p>`);
-    const sync = () => el.modal.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!st[sg.dataset.k])));
+    const gfxHint = () => { const q = World.quality(); $('#sGfx').textContent = st.gfx === 'auto' ? `Otomatik: şu an ${GFX_NAME[q.level]}${q.fps ? ` · ${q.fps} kare/sn` : ''}. Telefon ısınırsa ya da takılırsa Düşük'ü seç.` : `${GFX_NAME[st.gfx]} kalite sabit.${q.fps ? ` ${q.fps} kare/sn` : ''}`; };
+    const sync = () => { el.modal.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', sg.dataset.str ? b.dataset.v === st[sg.dataset.k] : (b.dataset.v === '1') === !!st[sg.dataset.k]))); gfxHint(); };
     sync();
-    el.modal.querySelectorAll('.seg button').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; st[k] = b.dataset.v === '1'; saveMeta(); applySettings(); sync(); Sound.play('click'); if (k === 'haptic') buzz(25); });
+    el.modal.querySelectorAll('.seg button').forEach(b => b.onclick = () => { const sg = b.parentNode, k = sg.dataset.k; st[k] = sg.dataset.str ? b.dataset.v : b.dataset.v === '1'; if (k === 'gfx') { meta.gfxLearned = null; World.setQuality(st.gfx, null); } saveMeta(); applySettings(); sync(); Sound.play('click'); if (k === 'haptic') buzz(25); });
     $('#sTour').onclick = () => { meta.coached = []; saveMeta(); Sound.play('coin'); $('#sTour').textContent = 'Sonraki aşamada başlar ✓'; };
     $('#sMus').oninput = e => { st.music = +e.target.value; applySettings(); saveMeta(); };
     $('#sSfx').oninput = e => { st.sfx = +e.target.value; applySettings(); saveMeta(); }; $('#sSfx').onchange = () => Sound.play('coin');
@@ -1968,7 +2005,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.1</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.2</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; document.body.classList.toggle('an', l === 'anadolu'); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2370,7 +2407,8 @@ const Game = (() => {
   }
 
   function init() {
-    World.init($('#c'));
+    World.setQuality(SET().gfx, meta.gfxLearned); World.init($('#c'));
+    World.onQuality = level => { meta.gfxLearned = level; saveMeta(); }; // remember the step-down so the next launch starts there
     $('#bIntel').onclick = showIntel; $('#bCab').onclick = showCabinet;
     $('#bSet').onclick = showSettings; applySettings();
     World.onMonument = (k, name) => { toast(`🏛️ Anıt dikildi: ${name}!`, 3500); buzz([30, 30, 30]); };

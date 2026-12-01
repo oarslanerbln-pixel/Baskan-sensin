@@ -51,7 +51,9 @@
 - ✅ v3.0 meta: 13 başarım (+3 miras), Başkanlar Galerisi (son 12 kitap, dokun → aynı ülke), Günün Ülkesi'ne tohumdan belirlenen günlük kural (6 kural)
 - ✅ v3.0 açılış introsu (defne çelengi, üç satır, harf harf logo, yemin mührü, açılan kapılar) ve absürt ülke isimleri
 - ✅ v3.1 yeni ülkeler: 🏝️ Mercan Adaları (Halkın Sesi başarımıyla açılır) ve 🐪 Serapya (Barış Güvercini ile); her birinin 4 özelliği ve 5 özel kartı (`content/events_ada.js`, `content/events_col.js`). Akıllı bot üç dönem: kurgusal %43 · Anadolu %53 · Ada %58 · Serapya %61
-- Sıradaki: yeni ülkelere özel görsel (bayrak, ada şekli, renk teması), gerçek oyuncu telemetrisi (onaylanırsa), grafik kalite ayarı
+- ✅ v3.2 profesyonel altyapı: GitHub Actions CI (içerik doğrulama, denge eşikleri, duman testi), `tools/validate_content.mjs`, `package.json` betikleri, CHANGELOG
+- ✅ v3.2 grafik kalite ayarı: Otomatik / Düşük / Orta / Yüksek; otomatik mod kare hızına göre kademe düşürür ve cihazda hatırlar
+- Sıradaki: yeni ülkelere özel görsel (bayrak, ada şekli, renk teması), gerçek oyuncu telemetrisi (onaylanırsa)
 
 ## F2 — Günün Ülkesi + skor tablosu
 - Tohum = tarih; herkes aynı ülkeyi oynar
@@ -71,4 +73,4 @@
 
 ## Teknik borç / notlar
 - three r128 (cdnjs'deki son UMD derlemesi). F3'te modül tabanlı güncel sürüme geçilecek
-- CI: GitHub Actions'ta swiftshader ile Playwright smoke testi
+- ✅ CI: GitHub Actions'ta swiftshader ile Playwright smoke testi (v3.2)

@@ -3,9 +3,10 @@
 //   --cards: per-event report of which option the smart policy picks (finds one-sided cards)
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const N = +arg('--n', 400), threePath = arg('--three'), CARDS = process.argv.includes('--cards');
+const LOCAL_THREE = 'node_modules/three/build/three.min.js';
+const N = +arg('--n', 400), threePath = arg('--three') || (existsSync(LOCAL_THREE) ? LOCAL_THREE : null), CARDS = process.argv.includes('--cards'), ASSERT = process.argv.includes('--assert');
 const html = readFileSync(arg('--html', 'index.html'), 'utf8');
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl'] });
 const page = await browser.newPage();
@@ -56,3 +57,19 @@ if (CARDS) {
   for (const r of flat) console.log(`  ${r.id.padEnd(11)} fark ${String(r.gap).padStart(4)}  ` + r.opts.map(o => `${o.l.slice(0, 20)} (${o.v})`).join(' | '));
 }
 await browser.close();
+if (ASSERT) {
+  // Balance guardrails (ROADMAP F1 targets). CI fails if a content or sim change drifts outside them.
+  const pct = (row, k) => parseInt((out.res[row].ends || {})[k] || '0', 10);
+  const RULES = [
+    ['random', 'efsane', 0, 5, 'rastgele oyun üç dönem kazanmamalı'],
+    ['smart', 'efsane', 30, 65, 'akıllı oyun kurgusal ülkede ≈ %45'],
+    ['smart·anadolu', 'efsane', 35, 75, 'Anadolu biraz daha kolay'],
+    ['smart·ada', 'efsane', 35, 80, 'Mercan Adaları'],
+    ['smart·col', 'efsane', 35, 80, 'Serapya'],
+  ];
+  let bad = 0; console.log('\nDenge eşikleri:');
+  for (const [row, k, lo, hi, why] of RULES) { const v = pct(row, k), ok = v >= lo && v <= hi; if (!ok) bad++; console.log(`  ${ok ? '✓' : '✖'} ${row.padEnd(14)} ${k} ${String(v).padStart(3)}%  hedef ${lo}–${hi}%  (${why})`); }
+  const top = Object.values(out.moves)[0]; const share = parseInt(top || '0', 10); const okMv = share <= 60; if (!okMv) bad++;
+  console.log(`  ${okMv ? '✓' : '✖'} düelloda en sık hamle %${share}  hedef ≤ 60%  (tek hamle stratejisi olmasın)`);
+  process.exit(bad ? 1 : 0);
+}

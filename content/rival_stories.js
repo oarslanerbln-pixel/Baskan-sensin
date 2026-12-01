@@ -52,7 +52,7 @@
           { l: 'Kendi kanalımız yeter', fx: {}, run: () => rel(R, -4, 'Bıyıkoğlu teklifini başka bir komşuya götürdü.') }] })
         : ({ kind: 'rival', rival: i, art: '📢', title: 'Karpuz TV Kampanyası', text: `Karpuz TV, ülkemizin "tamamen kartondan yapıldığını" iddia ediyor. Kanıt olarak bir maket gösterdiler.`, opts: [
           { l: 'Gerçekleri anlat', fx: { cash: -1, soft: 1, rep: 1 }, run: () => rel(R, -2, 'Belgeselimiz izlendi. Karpuz TV konuyu değiştirdi.') },
-          { l: 'Kâğıt olduğumuzu kabul et, gurur duy', fx: { appr: 3, soft: 2 }, run: () => rel(R, 6, 'Halk "Kâğıttan ama sağlam!" diye yürüdü. Bıyıkoğlu şaşkın.') },
+          { l: 'Kâğıt olduğumuzu gururla kabul et', fx: { appr: 3, soft: 2 }, run: () => rel(R, 6, 'Halk "Kâğıttan ama sağlam!" diye yürüdü. Bıyıkoğlu şaşkın.') },
           { l: 'Karşı propaganda', fx: { appr: 2, rep: -2 }, run: () => rel(R, -10, 'Artık iki kanal da birbirini anlatıyor. Kimse haberi izlemiyor.') }] })
     ],
     buz: [

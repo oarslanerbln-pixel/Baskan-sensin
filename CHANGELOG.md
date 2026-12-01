@@ -1,0 +1,50 @@
+# Değişiklik Günlüğü
+
+Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
+
+## [3.2.0] — 2026-12-01
+### Eklendi
+- **Grafik kalite ayarı** (Ayarlar → 🖼️ Grafik): Otomatik / Düşük / Orta / Yüksek.
+  - Düşük: 1× piksel yoğunluğu, gölge yok, yarı parçacık, 30 kare/sn sınırı (pil ve ısınma için).
+  - Orta: 1,5× piksel, 1024 gölge haritası. Yüksek: 2× piksel, 2048 gölge haritası.
+  - Otomatik: telefonda Orta, diğer cihazlarda Yüksek başlar; kare hızı art arda iki ölçümde düşük kalırsa bir kademe iner ve bunu cihazda hatırlar.
+- **İçerik doğrulayıcı** (`tools/validate_content.mjs`): her kartı şemaya göre denetler (benzersiz kimlik, bilinen etki anahtarları, olasılık aralıkları, gecikmeli etki biçimi, bakan anahtarları, NPC portresi, metin uzunluğu, `undefined` sızıntısı), komşu hikâyelerinin dostluk ve kriz dallarını çalıştırır, `index.html`'in `content/` ile güncel olduğunu doğrular.
+- **Denge eşikleri** (`balance.mjs --assert`): rastgele oyun üç dönem ≤ %5, akıllı oyun %30–65, açılabilir ülkeler %35–80, düelloda tek hamle payı ≤ %60.
+- **Sürekli entegrasyon** (`.github/workflows/ci.yml`): içerik doğrulama, denge eşikleri ve swiftshader ile tam oyun duman testi; ekran görüntüleri artefakt olarak saklanır.
+- `package.json` betikleri (`npm test`, `npm run build`, `npm run balance:check` …) ve sabitlenmiş geliştirme bağımlılıkları (three 0.128.0, Playwright). Testler artık CDN'e bağlı değil.
+
+### Değişti
+- Bıyıkoğlu komşu hikâyesinde 36 karakterlik bir seçenek etiketi kısaltıldı (dar ekranda taşıyordu; doğrulayıcı yakaladı).
+
+## [3.1.0] — 2026-12-01
+- İki açılabilir ülke: 🏝️ Mercan Adaları ve 🐪 Serapya; her birine 4 özellik ve 5 özel kart.
+
+## [3.0.0] — 2026-12-01
+- Açılış introsu, absürt ülke isimleri, 13 başarım, Başkanlar Galerisi, Günün Ülkesi'ne günlük kural.
+
+## [2.9.0] — 2026-12-01
+- Düello 2.0 (her hamlenin karşılığı var) ve komşu hikâye zincirleri.
+
+## [2.8.0] — 2026-12-01
+- Ana menü yenilendi, canlı deniz, aşama afişleri.
+
+## [2.7.0] — 2026-12-01
+- Adım adım rehber, kart başına ikilem analizi, Flow komut şablonları.
+
+## [2.6.0] — 2026-11-30
+- Olay destesi `content/` klasörüne taşındı; 36 yeni kart (toplam 81).
+
+## [2.5.0] — 2026-11-29
+- Denge botu, seçim ve halk desteği ayarı, 12 yeni olay.
+
+## [2.4.0] — 2026-11-29
+- Türkçe karakterleri tam fontlar, küçük telefon yerleşimi.
+
+## [2.3.0] — 2026-11-29
+- Jeton inişinde HUD sayaçları, seçim gecesi konfeti ve domatesler, başa baş yarışta kalp atışı.
+
+## [2.2.0] — 2026-11-29
+- Animasyon cilası: kart geçişleri, uçan kazanımlar, para yayları, canlı ada.
+
+## [2.1.0] — 2026-11-29
+- Anadolu arayüz teması (Hamam Mermeri + Altın Mozaik).

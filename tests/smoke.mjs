@@ -2,11 +2,12 @@
 // Usage: node tests/smoke.mjs [--three /path/to/three.min.js] [--shots dir]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const threePath = arg('--three'), shots = arg('--shots');
+const LOCAL_THREE = 'node_modules/three/build/three.min.js';
+const threePath = arg('--three') || (existsSync(LOCAL_THREE) ? LOCAL_THREE : null), shots = arg('--shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const html = readFileSync(resolve('index.html'), 'utf8');
 
