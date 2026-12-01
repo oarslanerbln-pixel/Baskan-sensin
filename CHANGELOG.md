@@ -2,6 +2,12 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.13.0] — 2026-12-01
+### Eklendi
+- **Kalıcı eserler:** bazı kararlar adaya kalıcı bir kâğıt eser kazandırıyor ve görev boyunca orada kalıyor: Dev Patates Heykeli, Altın Başkan Heykeli, Antik Heykel Müzesi, Dinozor Müzesi, Panda Bahçesi, Yerli Otomobil Fabrikası, Geri Dönüşüm Tesisi; Çöl Gözlemevi (Serapya) ve Tarihi Deniz Feneri (Mercan Adaları). Eser bakanlıkların arasına yayla açılır gibi dikiliyor (konfeti, ses, "Yeni eser" bildirimi); kayıtlı görevi sürdürünce yerinde duruyor.
+- Görev sonu raporunda ve tarih kitabında **Eserler** bölümü; yeni başarım **Eser Koleksiyoncusu** (bir görevde 3 eser).
+- İçerik doğrulayıcı kartlardaki `build` alanını eser listesine göre denetliyor.
+
 ## [3.12.0] — 2026-12-01
 ### Eklendi
 - **Kaydırarak karar:** iki seçenekli kartlar parmakla sola (1. seçenek) ya da sağa (2. seçenek) kaydırılarak seçilebiliyor. Kart eğiliyor, o taraftaki seçenek altınla parlıyor ve adı kartın köşesinde beliriyor; eşiği geçmezsen kart yerine döner. Butonlar da çalışmaya devam ediyor. İlk üç kartta kısa bir ipucu çıkıyor.
