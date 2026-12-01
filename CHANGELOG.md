@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sür
 
 ## [Yayınlanmadı]
 ### Eklendi
+- **Mağaza sürümü iskeleti (Capacitor 8):** `android/` ve `ios/` projeleri; `tools/build_app.mjs` oyunu `www/` içine paketler, three.js ve yazı tiplerini (Fontsource, Türkçe karakterler dahil) gömer; uygulama internetsiz açılır.
+- Uygulamada yerel titreşim (Haptics), tarih kitabı için sistem paylaşım menüsü, durum çubuğu ve açılış ekranı; tarayıcıda eski davranış.
+- Lacivert-altın "BS" mühürlü uygulama simgesi ve açılış ekranı (`resources/`), Android için 136, iOS için 13 boyut.
+- CI: her PR'da Android debug APK derlenip artefakt olarak yükleniyor. `npm run app:*` betikleri.
+- Tarayıcı tema rengi yeni lacivert temaya uyduruldu.
 - Kapak görseli (`assets/kapak.jpg`, 1200×630): oyunun gerçek 3D adası ve lacivert-altın logo; Artifact galerisi ve link önizlemesi için `artifact-thumbnail` olarak bağlı, README'nin başında.
 
 ## [3.9.0] — 2026-12-01

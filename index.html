@@ -2,7 +2,7 @@
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#d8c3a0">
+<meta name="theme-color" content="#0d1628">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=Caveat+Brush&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;600;800&display=swap">
 <style>
@@ -2101,7 +2101,11 @@ const Game = (() => {
   const loadRun = () => { try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && r.seed && Array.isArray(r.turns) ? r : null; } catch (e) { return null; } };
   const saveRun = () => { try { localStorage.setItem(RUN_KEY, JSON.stringify({ seed: G.seedStr, perk: G.perk, land: G.land || null, practice: !!G.practice, turns: TURNS })); } catch (e) { } };
   const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
-  const buzz = p => { if (meta.settings && meta.settings.haptic === false) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
+  // Inside the store app (Capacitor) the native plugins take over: real haptics, the system share sheet, status bar.
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()), NP = NATIVE ? (window.Capacitor.Plugins || {}) : {};
+  const buzz = p => { if (meta.settings && meta.settings.haptic === false) return; try {
+    if (NP.Haptics) { const ms = Array.isArray(p) ? Math.max(...p) : p; NP.Haptics.impact({ style: ms >= 60 ? 'HEAVY' : ms >= 25 ? 'MEDIUM' : 'LIGHT' }); }
+    else if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
   const SET = () => (meta.settings = Object.assign({ music: 70, sfx: 90, big: false, calm: false, haptic: true, gfx: 'auto', voice: 'intro' }, meta.settings || {}));
   const THEME = { anadolu: 'an', ada: 'ada', col: 'col' }; // land → body class (UI palette)
   const setTheme = l => Object.entries(THEME).forEach(([k, c]) => document.body.classList.toggle(c, k === l));
@@ -2753,12 +2757,14 @@ const Game = (() => {
       const day = entry.day; lbSubmit(entry).then(async r => { if (!box || !box.isConnected) return; if (!r.ok) { box.textContent = r.why === 'test' ? '🧪 Test oyunu: skor tabloya yazılmadı.' : r.why === 'custom' ? '🏆 Özel ülke ya da yetenekle oynandı: skor tabloya yazılmadı.' : r.why === 'practice' ? '🏋️ Antrenman oyunu: skor tabloya yazılmadı.' : r.why === 'none' ? '🏆 Skor tablosu bu görünümde kullanılamıyor.' : '🏆 Skorun kaydedilemedi: tabloya yazmak için oyunun seninle "Katkıda bulunan" olarak paylaşılması gerekir.'; return; } const t = await lbTop(day); if (!box.isConnected) return; const rank = t && t.rows ? t.rows.findIndex(x => x.id === t.me) + 1 : 0; box.innerHTML = `🏆 ${r.kept != null ? `Bugünkü resmi skorun ${r.kept} (ilk deneme geçerli).` : 'Skorun günün tablosuna kaydedildi.'}${rank ? ` Sıran: <b>${rank}/${t.rows.length}</b>` : ''} <button class="lnk" id="lbOpen">tabloyu aç</button>`; const lo = $('#lbOpen'); if (lo) lo.onclick = showLB; });
     }
     bookImage(ep, END[0], sc).then(u => { const im = $('#shareimg'); if (im && u) { im.src = u; im.hidden = false; $('#sharehint').hidden = false; } }).catch(() => { });
+    if (NP.Share) { const b = $('#bCopy'); b.textContent = '📤 Paylaş'; b.onclick = () => NP.Share.share({ title: 'Başkan Sensin', text: txt, dialogTitle: 'Tarih kitabını paylaş' }).catch(() => { }); } else
     $('#bCopy').onclick = () => { const ta = $('#ctext'); const ok = () => toast('Özet kopyalandı. Paylaş bakalım!'); try { navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); }); } catch (e) { ta.select(); toast('Metni seçtim, kopyalayabilirsin.'); } };
     $('#bNew').onclick = () => { Sound.play('click'); title(); };
     const seedAgain = G.seedStr; $('#bRetry').onclick = () => { Sound.play('click'); start(seedAgain); };
   }
 
   function init() {
+    if (NATIVE) { try { NP.StatusBar && NP.StatusBar.setOverlaysWebView({ overlay: true }); NP.StatusBar && NP.StatusBar.setStyle({ style: 'DARK' }); } catch (e) { } setTimeout(() => { try { NP.SplashScreen && NP.SplashScreen.hide({ fadeOutDuration: 300 }); } catch (e) { } }, 600); }
     World.setQuality(SET().gfx, meta.gfxLearned); World.init($('#c'));
     World.onQuality = level => { meta.gfxLearned = level; saveMeta(); }; // remember the step-down so the next launch starts there
     $('#bIntel').onclick = showIntel; $('#bCab').onclick = showCabinet;

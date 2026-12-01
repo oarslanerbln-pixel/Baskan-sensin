@@ -1,0 +1,12 @@
+{
+  "appId": "app.baskansensin.game",
+  "appName": "Başkan Sensin",
+  "webDir": "www",
+  "backgroundColor": "#0d1628",
+  "android": { "backgroundColor": "#0d1628" },
+  "ios": { "backgroundColor": "#0d1628", "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#0d1628", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK" }
+  }
+}
