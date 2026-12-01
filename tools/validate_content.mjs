@@ -18,7 +18,8 @@ const FX = new Set(['cash', 'appr', 'econ', 'stab', 'unrest', 'rep', 'health', '
 const MIN = new Set(['eko', 'sag', 'ist', 'dis', 'egi', 'sav']);
 const LANDS = { events: null, events_anadolu: 'anadolu', events_ada: 'ada', events_col: 'col' };
 const NPCS = new Set(readdirSync(resolve(root, 'assets/npc')).map(f => basename(f, '.webp')));
-const CARD_KEYS = new Set(['id', 'art', 'title', 'text', 'opts', 'npc', 'land', 'who', 'kind', 'rival']);
+const CARD_KEYS = new Set(['id', 'art', 'title', 'text', 'opts', 'npc', 'land', 'who', 'kind', 'rival', 'wx']);
+const WEATHER = new Set(['storm', 'rain', 'sand', 'heat', 'snow', 'quake']);
 const OPT_KEYS = new Set(['l', 'fx', 'd', 'ch', 'loy', 'loyAll', 'run']);
 const LIMITS = { title: 32, label: 34, text: 190 }; // what fits a 360 px phone card without wrapping badly
 
@@ -82,6 +83,7 @@ function checkCard(where, c, { land, mock } = {}) {
   if (!isStr(text)) err(where, 'card needs text');
   else { if (text.length > LIMITS.text) warn(where, `text is ${text.length} chars (> ${LIMITS.text})`); if (/undefined|NaN|\[object/.test(text)) err(where, `text renders badly: "${text}"`); }
   if (c.npc !== undefined && !NPCS.has(c.npc)) err(where, `npc "${c.npc}" has no portrait in assets/npc`);
+  if (c.wx !== undefined && !WEATHER.has(c.wx)) err(where, `wx "${c.wx}" is not a weather (${[...WEATHER].join(', ')})`);
   if (c.who !== undefined && !MIN.has(c.who)) err(where, `who "${c.who}" is not a ministry`);
   if (land !== undefined && (c.land || null) !== land) err(where, `land is "${c.land}" but the file is for "${land}"`);
   if (!Array.isArray(c.opts) || c.opts.length < 2 || c.opts.length > 4) return err(where, `needs 2..4 options, has ${c.opts && c.opts.length}`);

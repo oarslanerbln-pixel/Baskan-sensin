@@ -2,6 +2,22 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.6.0] — 2026-12-01
+### Değişti
+- **Yeni açılış sunumu:** altın mühürlü "Tebrikler, Başkan oldun!" tören ekranı ve plakada ülke adı; ardından kabine ara ekranı ve **her bakan için tek tek büyük kart** (portre, ad, bakanlık, görevi, karakteri, sadakat çubuğu, "Kabine · 1 / 6" sayacı). Sonra ülke özellikleri, komşular ve kurallar.
+- **Okunaklı yazı:** eğik yazılar kaldırıldı. Gövde metni, bildirimler, rehber balonları ve küçük başlıklar Nunito'ya geçti; küçük başlıklar düz, büyük harf ve aralıklı. Bildirim ve rehber kutuları artık eğri değil, düz ve yuvarlak köşeli.
+
+### Eklendi
+- **Kartlara bağlı hava efektleri.** Kart ekrana gelince adanın havası değişiyor ve o tur boyunca sürüyor; yeni tur açık havayla başlıyor.
+  - 🌀 Fırtına (Tropik Fırtına): sağanak, kararan ışık, eğilen ağaçlar, şimşek ve gök gürültüsü.
+  - 🌊 Yağmur (Nehir Taştı): gri ışık ve yağmur.
+  - 🌪️ Kum fırtınası (Serapya): turuncu pus, yakın sis, savrulan kum.
+  - 🌵 Kavurucu sıcak (Kuraklık): parlak güneş, sarı ışık, yükselen toz.
+  - ❄️ Kar (Fatura Şoku, Kar Makineleri): süzülen kar taneleri, soğuk ışık.
+  - 🌋 Deprem: sarsıntı, evlerden toz ve iki saniye sonra artçı sarsıntı.
+- Parçacık sayısı grafik kalitesine ve "Azaltılmış hareket" ayarına göre azalıyor; azaltılmış harekette şimşek çakmıyor.
+- Kartlarda isteğe bağlı `wx` alanı; doğrulayıcı geçerli değerleri denetliyor. Duman testi her havayı bir ülkeyle birlikte kuruyor.
+
 ## [3.5.0] — 2026-12-01
 ### Değişti
 - **Premium arayüz: "Gece Mavisi & Altın".** Krem kâğıt yerine lacivert paneller, fildişi yazı, altın vurgular; başlıklar ve rakamlar Playfair Display serif. Kâğıt kesik kimliği (yırtık kenarlar, katmanlar) korunuyor; renkli bantlar altın varak şeritlere, renkli alt katmanlar ince altın katmana dönüştü.
