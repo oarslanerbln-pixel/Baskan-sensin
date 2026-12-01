@@ -2,7 +2,11 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
-## [Yayınlanmadı]
+## [3.10.0] — 2026-12-01
+### Düzeltildi
+- **Tur ortası yenileme açığı kapandı:** her karar (kart seçimi, bütçe onayı, düello hamlesi) verildiği anda kaydediliyor. Sayfa yenilenirse oyun aynı turdan devam eder; o turda verilmiş kararlar yeniden sorulmaz, kilitli olarak uygulanır. Kaybedilen bir darbe ya da kötü bir zar sonucu yenileyerek geri alınamaz.
+- Doğrulayıcının "yorum kodu yuttu" kontrolü tırnak içeren satırları da yakalıyor.
+
 ### Eklendi
 - **Mağaza sürümü iskeleti (Capacitor 8):** `android/` ve `ios/` projeleri; `tools/build_app.mjs` oyunu `www/` içine paketler, three.js ve yazı tiplerini (Fontsource, Türkçe karakterler dahil) gömer; uygulama internetsiz açılır.
 - Uygulamada yerel titreşim (Haptics), tarih kitabı için sistem paylaşım menüsü, durum çubuğu ve açılış ekranı; tarayıcıda eski davranış.

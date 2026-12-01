@@ -149,7 +149,8 @@ for (const name of [...Object.keys(LANDS), 'rival_stories']) {
   catch (e) { const line = html.slice(0, m.index).split('\n').length; err('index.html', `<script #${i + 1}> (starts at line ${line}) does not compile: ${e.message}`); }
 });
 // a trailing // comment that swallowed code: "x(); // note let y = 1;" compiles but silently drops y
-html.split('\n').forEach((line, i) => { const m = line.match(/[;}{)]\s*\/\/ ([^'"`]*)$/); if (m && /;\s*(let|const|var|function|return|if|for)\b/.test(m[1])) err('index.html', `line ${i + 1}: code inside a // comment: "${m[1].slice(0, 80)}"`); });
+// (quotes are allowed in the comment tail, so "x(); // note y('a'); z();" is caught too; URLs are skipped)
+html.split('\n').forEach((line, i) => { const m = line.match(/[;}{)]\s*\/\/ (?!.*:\/\/)(.*)$/); if (m && (/;\s*(let|const|var|function|return|if|for|await)\b/.test(m[1]) || /\b[\w.$]+\([^)]*\);\s*(\S|$)/.test(m[1]))) err('index.html', `line ${i + 1}: code inside a // comment: "${m[1].slice(0, 80)}"`); });
 for (const f of ['events', 'npc', 'rivals']) if (!existsSync(resolve(root, 'assets', f))) err('assets', `missing assets/${f}`);
 
 // ---- report ----
