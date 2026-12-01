@@ -50,7 +50,8 @@
 - ✅ Komşu hikâyeleri (`content/rival_stories.js`): her lidere 3 bölüm, 3. bölüm ilişkiye göre davet ya da kriz. Komşu kartı payı %1,3 → %18
 - ✅ v3.0 meta: 13 başarım (+3 miras), Başkanlar Galerisi (son 12 kitap, dokun → aynı ülke), Günün Ülkesi'ne tohumdan belirlenen günlük kural (6 kural)
 - ✅ v3.0 açılış introsu (defne çelengi, üç satır, harf harf logo, yemin mührü, açılan kapılar) ve absürt ülke isimleri
-- Sıradaki: yeni ülke tipleri (kendi desteleriyle), gerçek oyuncu telemetrisi (onaylanırsa), grafik kalite ayarı
+- ✅ v3.1 yeni ülkeler: 🏝️ Mercan Adaları (Halkın Sesi başarımıyla açılır) ve 🐪 Serapya (Barış Güvercini ile); her birinin 4 özelliği ve 5 özel kartı (`content/events_ada.js`, `content/events_col.js`). Akıllı bot üç dönem: kurgusal %43 · Anadolu %53 · Ada %58 · Serapya %61
+- Sıradaki: yeni ülkelere özel görsel (bayrak, ada şekli, renk teması), gerçek oyuncu telemetrisi (onaylanırsa), grafik kalite ayarı
 
 ## F2 — Günün Ülkesi + skor tablosu
 - Tohum = tarih; herkes aynı ülkeyi oynar

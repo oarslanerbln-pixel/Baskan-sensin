@@ -41,7 +41,7 @@ const out = await page.evaluate(N => {
     return { n, turns: +(rs.reduce((a, x) => a + x.t, 0) / n).toFixed(1), ends: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, Math.round(v / n * 100) + '%'])), elec1: Math.round(rs.filter(x => x.elec >= 1).length / n * 100) + '%', elec2: Math.round(rs.filter(x => x.elec >= 2).length / n * 100) + '%', scoreMed: sc[n >> 1], scoreP90: sc[Math.floor(n * .9)], vote1: avgV(rs, 0), vote2: avgV(rs, 1), vote3: avgV(rs, 2), earlyDeath: Math.round(rs.filter(x => x.t <= 6 && x.over !== 'secim').length / n * 100) + '%' }; };
   const res = {}; const seeds = Array.from({ length: N }, (_, i) => 'BAL' + i);
   for (const [name, pol] of Object.entries(P)) res[name] = stat(seeds.map(s => play(s, pol, null)));
-  res['smart·anadolu'] = stat(seeds.map(s => play(s, P.smart, 'anadolu')));
+  for (const l of ['anadolu', 'ada', 'col']) res['smart·' + l] = stat(seeds.map(s => play(s, P.smart, l)));
   const pct = o => { const n = Object.values(o).reduce((a, b) => a + b, 0); return Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Math.round(v / n * 100) + '%'])); };
   return { res, pick, moves: pct(mvUse), kinds: pct(kindUse) };
 }, N);
