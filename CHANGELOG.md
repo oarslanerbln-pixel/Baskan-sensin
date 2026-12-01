@@ -2,6 +2,19 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.10.0] — 2026-12-01
+### Düzeltildi
+- **Tur ortası yenileme açığı kapandı:** her karar (kart seçimi, bütçe onayı, düello hamlesi) verildiği anda kaydediliyor. Sayfa yenilenirse oyun aynı turdan devam eder; o turda verilmiş kararlar yeniden sorulmaz, kilitli olarak uygulanır. Kaybedilen bir darbe ya da kötü bir zar sonucu yenileyerek geri alınamaz.
+- Doğrulayıcının "yorum kodu yuttu" kontrolü tırnak içeren satırları da yakalıyor.
+
+### Eklendi
+- **Mağaza sürümü iskeleti (Capacitor 8):** `android/` ve `ios/` projeleri; `tools/build_app.mjs` oyunu `www/` içine paketler, three.js ve yazı tiplerini (Fontsource, Türkçe karakterler dahil) gömer; uygulama internetsiz açılır.
+- Uygulamada yerel titreşim (Haptics), tarih kitabı için sistem paylaşım menüsü, durum çubuğu ve açılış ekranı; tarayıcıda eski davranış.
+- Lacivert-altın "BS" mühürlü uygulama simgesi ve açılış ekranı (`resources/`), Android için 136, iOS için 13 boyut.
+- CI: her PR'da Android debug APK derlenip artefakt olarak yükleniyor. `npm run app:*` betikleri.
+- Tarayıcı tema rengi yeni lacivert temaya uyduruldu.
+- Kapak görseli (`assets/kapak.jpg`, 1200×630): oyunun gerçek 3D adası ve lacivert-altın logo; Artifact galerisi ve link önizlemesi için `artifact-thumbnail` olarak bağlı, README'nin başında.
+
 ## [3.9.0] — 2026-12-01
 ### Eklendi
 - **Hileye kapalı Günün Ülkesi skor tablosu.** Sunucu gerekmeden: simülasyon deterministik olduğu için tabloyu açan her tarayıcı, her skorun kayıtlı hamlelerini yeniden oynatır ve skoru kendisi hesaplar. Tutmayan skorlar gösterilmez ("doğrulanamayan N skor gizlendi"); doğrulananlarda ✓ işareti var.

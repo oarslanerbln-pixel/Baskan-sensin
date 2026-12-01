@@ -68,6 +68,7 @@
 - Ses: elle yazılmış synth yerine **ZzFX/ZzFXM** (koddan üretilen, çok küçük boyutlu SFX + müzik). jsfxr ile tasarla, ZzFX dizisi olarak sakla
 
 ## F4 — Mağaza sürümü
+- ✅ v3.10: Capacitor 8 iskeleti (iOS + Android), internetsiz paket, yerel titreşim/paylaşım/durum çubuğu, simge ve açılış ekranı, CI'da debug APK. Kalan: imzalama, mağaza kayıtları, mağaza görselleri
 - **Öneri: önce Capacitor.** Arayüz zaten HTML/CSS ağırlıklı; kod tabanı aynı kalır, iOS/Android paketleri + yerel paylaşım/titreşim eklentileri gelir
 - Godot 4'e geçiş yalnızca 3D hedefleri büyürse (çok daha büyük diorama, karmaşık animasyon); riso shader GDShader'a birebir taşınabilir
 - Bulut kayıt, başarımlar, yerelleştirme (TR/EN)

@@ -1,5 +1,7 @@
 # Başkan Sensin
 
+![Başkan Sensin](assets/kapak.jpg)
+
 Mobile-first, low-poly 3D country-management strategy game (Turkish UI). Fictional countries, fictional leaders.
 
 **F0 prototype:** a single file, `index.html` (Three.js r128 from cdnjs + HTML/CSS UI + WebAudio). Open it in any browser; it is also published as a Claude Artifact link for phones.
@@ -41,6 +43,18 @@ npm run serve                # http://localhost:8080
 İlk kez Chromium gerekiyorsa: `npx playwright install chromium`.
 
 Her push ve PR'da GitHub Actions (`.github/workflows/ci.yml`) aynı adımları koşturur; duman testinin ekran görüntüleri iş akışı artefaktı olarak saklanır. Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında.
+
+### Mağaza sürümü (Capacitor 8)
+Aynı tek dosya oyun, iOS ve Android uygulaması olarak paketlenir (`android/`, `ios/`).
+```bash
+npm run app:sync       # www/ paketini üretir (three.js ve yazı tipleri gömülü, internetsiz açılır) + cap sync
+npm run app:android    # Android Studio'da açar   ·  npm run app:apk  → debug APK (Android SDK gerekir)
+npm run app:ios        # Xcode'da açar (macOS gerekir)
+```
+- Uygulamada gerçek titreşim (Haptics), sistem paylaşım menüsü (Share), durum çubuğu ve açılış ekranı yerel eklentilerle çalışır; tarayıcıda aynı kod eski davranışına düşer.
+- Simge ve açılış ekranı kaynakları `resources/`; boyutlar `npx @capacitor/assets generate --assetPath resources …` ile üretildi.
+- CI her PR'da debug APK derler ve iş akışı artefaktı olarak yükler.
+- Mağazaya göndermek için: Android'de imzalama anahtarı (keystore) ve Play Console hesabı; iOS'ta Apple Developer hesabı, Xcode'da imzalama ve App Store Connect.
 
 ### Grafik kalitesi
 Ayarlar → 🖼️ Grafik: Otomatik / Düşük / Orta / Yüksek. Otomatik mod kare hızını ölçer ve takılmada bir kademe iner (`World.setQuality`, `World.quality()`).

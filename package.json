@@ -1,6 +1,6 @@
 {
   "name": "baskan-sensin",
-  "version": "3.9.0",
+  "version": "3.10.0",
   "private": true,
   "description": "Mobile-first low-poly 3D country-management strategy game (Turkish UI). Single-file Three.js build.",
   "type": "module",
@@ -12,13 +12,32 @@
     "balance": "node tools/balance.mjs --n 1000",
     "balance:check": "node tools/balance.mjs --n 300 --assert",
     "balance:cards": "node tools/balance.mjs --n 300 --cards",
-    "serve": "npx --yes http-server -p 8080 -c-1 ."
+    "serve": "npx --yes http-server -p 8080 -c-1 .",
+    "app:web": "node tools/build_app.mjs",
+    "app:sync": "node tools/build_app.mjs && npx cap sync",
+    "app:android": "npm run app:sync && npx cap open android",
+    "app:ios": "npm run app:sync && npx cap open ios",
+    "app:apk": "npm run app:sync && cd android && ./gradlew assembleDebug"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource/baloo-2": "^5.3.0",
+    "@fontsource/caveat-brush": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
+    "@fontsource/playfair-display": "^5.3.0",
     "playwright": "1.63.0",
     "three": "0.128.0"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
   }
 }
