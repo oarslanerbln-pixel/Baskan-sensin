@@ -91,7 +91,9 @@ console.log('autoplay steps:', steps, 'end:', end);
 // 3) Every land look builds, switches back and forth and renders without errors.
 const lands = await page.evaluate(async () => {
   const { Sim, World } = window.BS; const seen = [];
-  for (const l of ['ada', 'col', null, 'anadolu', 'col']) { World.setCountry(Sim.create('LOOK-' + l, 'yok', l)); World.unfold(); await new Promise(r => setTimeout(r, 1500)); seen.push(l || 'kurgusal'); }
+  const wx = ['storm', 'sand', 'snow', 'quake', 'heat'];
+  for (const [i, l] of ['ada', 'col', null, 'anadolu', 'col'].entries()) { World.setCountry(Sim.create('LOOK-' + l, 'yok', l)); World.unfold(); World.weather(wx[i]); await new Promise(r => setTimeout(r, 1500)); seen.push((l || 'kurgusal') + '/' + wx[i]); }
+  World.weather(null);
   return seen.join(' → ');
 });
 if (shots) await page.screenshot({ path: shots + '/10-lands.png' });

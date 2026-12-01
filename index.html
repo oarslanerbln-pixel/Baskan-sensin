@@ -798,7 +798,7 @@ const Sim = (() => {
     { id: 'dugun', art: '💍', title: 'Kraliyet Düğünü', text: G => `${G.rivals[0].name} liderinin yeğeni evleniyor. Davetiye altın varaklı, menü 47 çeşit.`, opts: [{ l: 'Pahalı hediye gönder', fx: { cash: -2, rep: 4, soft: 1.5 }, run: G => { G.rivals[0].rel += 10; return 'Hediyen (altın kaplı çaydanlık) çok beğenildi.'; } }, { l: 'Tebrik kartı yeter', fx: { rep: -1 }, run: G => { G.rivals[0].rel -= 5; return 'Kart, düğün pastasının yanında unutuldu.'; } }] },
     { id: 'uydu', art: '🛰️', title: 'Gökten Düşen Cisim', text: 'Tarlaya düşen cisim meteor değil, komşunun casus uydusu çıktı. Üstünde "Bakma!" yazıyor.', opts: [{ l: 'Dünyaya açıkla', fx: { appr: 4, rep: 2, hard: 1 } }, { l: 'Gizlice incele', fx: { intel: 9, tech: 4 } }] },
     { id: 'yarisma', art: '📺', title: 'Yarışma Programı', text: 'Başkan, "Kim Daha Çok Fıstık Yer?" programına davet edildi. Reytingler tavan yapacak.', opts: [{ l: 'Katıl!', ch: { p: .6, w: { fx: { appr: 7 }, m: 'Rekor: 312 fıstık! Halk seni sevdi.' }, f: { fx: { appr: -5, rep: -2 }, m: 'Fıstık boğazına kaçtı, canlı yayında öksürdün. Video milyonlarca izlendi.' } } }, { l: 'Başkanlık ciddi iştir', fx: { rep: 1, appr: -1 } }] },
-    { id: 'kurak', art: '🌵', title: 'Kuraklık', text: 'Üç aydır yağmur yok. Barajdaki kurbağalar sırt çantası takıp göç ediyor.', opts: [{ l: 'Su kanalı inşa et', fx: { cash: -3 }, d: { in: 3, fx: { econ: 6, health: 3 }, msg: 'Kanal açıldı! Tarlalar yeşerdi, kurbağalar geri döndü.', art: '💧' } }, { l: 'Yağmur duası', fx: { appr: 1 }, d: { in: 2, p: .65, fx: { econ: -5, unrest: 6 }, msg: 'Yağmur yağmadı. Hasat kötü, ekmek pahalı.', art: '🌾' } }] },
+    { id: 'kurak', wx: 'heat', art: '🌵', title: 'Kuraklık', text: 'Üç aydır yağmur yok. Barajdaki kurbağalar sırt çantası takıp göç ediyor.', opts: [{ l: 'Su kanalı inşa et', fx: { cash: -3 }, d: { in: 3, fx: { econ: 6, health: 3 }, msg: 'Kanal açıldı! Tarlalar yeşerdi, kurbağalar geri döndü.', art: '💧' } }, { l: 'Yağmur duası', fx: { appr: 1 }, d: { in: 2, p: .65, fx: { econ: -5, unrest: 6 }, msg: 'Yağmur yağmadı. Hasat kötü, ekmek pahalı.', art: '🌾' } }] },
     { id: 'muhalefet', npc: 'karsioglu', art: '🎤', title: 'Muhalefetin Yıldızı', text: 'Muhalefet lideri Bay Karşıoğlu her gün daha popüler. Bıyığı bile trend oldu.', opts: [{ l: 'Canlı yayında tartış', ch: { p: G => .35 + G.v.tech / 250, w: { fx: { appr: 6 }, m: 'Tartışmayı kazandın! Bıyık modası bitti.' }, f: { fx: { appr: -6 }, m: 'Karşıoğlu seni tek cümleyle susturdu. Caps\'ler hazırlandı.' } } }, { l: 'Vergi denetimi gönder', fx: { appr: 2, rep: -4, unrest: 5 }, d: { in: 2, p: .5, fx: { appr: -5, rep: -2 }, msg: 'Skandal: "Başkan rakibine müfettiş yolladı!"', art: '🗞️' } }, { l: 'Görmezden gel', fx: { appr: -2 } }] },
     { id: 'kripto', npc: 'danisman', art: '🪙', title: 'BaşkanCoin', text: 'Bir danışman ulusal kripto para "BaşkanCoin" öneriyor. Logosu senin yüzün.', opts: [{ l: 'Piyasaya sür!', ch: { p: .4, w: { fx: { econ: 9, cash: 3 }, m: 'BaşkanCoin uçtu! Herkes zengin (kâğıt üzerinde).' }, f: { fx: { econ: -8, appr: -6, unrest: 4 }, m: 'BaşkanCoin çöktü. Yüzün artık bir meme.' } } }, { l: 'Hayır, ciddi ekonomi', fx: { econ: 1 } }] },
     { id: 'kedi', art: '🐈', title: 'Sınır Kedisi', text: G => `${G.rivals[1].name} tarafından gelen bir kedi sınırı geçti. Halk onu vatandaş yapmak istiyor.`, opts: [{ l: 'Vatandaşlık ver', fx: { appr: 4, soft: 1 }, run: G => { G.rivals[1].rel -= 8; return 'Kedi Pamuk artık resmi vatandaş. İlk icraatı: Meclis kürsüsünde uyumak.'; } }, { l: 'Kediyi iade et', fx: { appr: -2, rep: 2, soft: 2 }, run: G => { G.rivals[1].rel += 12; return 'Kedi iade edildi. Halk küs ama komşu çok duygulandı; teşekkür mektubu pati izli.'; } }] },
@@ -815,7 +815,7 @@ const Sim = (() => {
     { id: 'siber', art: '💻', title: 'Siber Saldırı', text: 'Merkez Bankası\'nın sistemleri çöktü. Ekranda dans eden bir penguen var.', opts: [{ l: 'Hackerları yakala', ch: { p: G => clamp(G.v.intel / 85, .1, .9), w: { fx: { intel: 4, rep: 2 }, m: 'Yakalandılar! Penguen gözaltında.' }, f: { fx: { econ: -6, appr: -2 }, m: 'Hackerlar kaçtı, penguen hâlâ dans ediyor.' } } }, { l: 'Fidyeyi öde', fx: { cash: -3 } }] },
     { id: 'festival', art: '🎭', title: 'Kültür Festivali', text: 'Sanatçılar dünyaca ünlü bir festival düzenlemek istiyor. Teması: "Absürt Ama Bizim".', opts: [{ l: 'Destekle', fx: { cash: -2, soft: 2.5, rep: 3, appr: 2 } }, { l: 'Lüks sayılır', fx: { appr: -1 } }] },
     { id: 'general', who: 'sav', art: '🎖️', title: 'Generallerin İsteği', text: 'Generaller yeni üniforma istiyor. Bu kez daha çok madalya cebi olsun.', opts: [{ l: 'Üniformaları al', fx: { cash: -2, mil: 4 }, loy: { sav: 12 } }, { l: 'Eskiler gayet iyi', fx: {}, loy: { sav: -10 } }] },
-    { id: 'deprem', art: '🌋', title: 'Deprem!', text: 'Orta şiddette bir deprem oldu. Hasar var ama can kaybı yok.', opts: [{ l: 'Hemen yeniden inşa et', fx: { cash: -4, appr: 4, stab: 2 } }, { l: 'Uluslararası yardım iste', fx: { appr: 1 }, ch: { p: G => clamp(G.v.rep / 80, .25, .9), w: { fx: { cash: 3, rep: 3, appr: 2 }, m: 'Dünyadan yardım yağdı!' }, f: { fx: { appr: -5, unrest: 5 }, m: 'Kimse yardım etmedi. Halk kırgın.' } } }] },
+    { id: 'deprem', wx: 'quake', art: '🌋', title: 'Deprem!', text: 'Orta şiddette bir deprem oldu. Hasar var ama can kaybı yok.', opts: [{ l: 'Hemen yeniden inşa et', fx: { cash: -4, appr: 4, stab: 2 } }, { l: 'Uluslararası yardım iste', fx: { appr: 1 }, ch: { p: G => clamp(G.v.rep / 80, .25, .9), w: { fx: { cash: 3, rep: 3, appr: 2 }, m: 'Dünyadan yardım yağdı!' }, f: { fx: { appr: -5, unrest: 5 }, m: 'Kimse yardım etmedi. Halk kırgın.' } } }] },
     { id: 'robot', art: '🤖', title: 'Robot Belediye Başkanı', text: 'Bir kasaba belediye başkanı olarak robot seçti. Çok verimli, ama her şikâyete "HATA 404" diyor.', opts: [{ l: 'Bütün ülkeye yayalım', fx: { cash: -2, tech: 4 }, d: { in: 2, p: .5, fx: { appr: -4, unrest: 3 }, msg: 'Robot başkan bütçe toplantısında kendini güncelledi; şehir üç gün kapalı kaldı.', art: '🤖' } }, { l: 'Fişini çekin', fx: { appr: -1, tech: -1 } }] },
     { id: 'harita', art: '🗺️', title: 'Kayıp Hazine Haritası', text: 'Müze deposunda eski bir hazine haritası bulundu. Haritada kocaman bir X ve "burası değil" notu var.', opts: [{ l: 'Kazı başlasın', fx: { cash: -2 }, ch: { p: .3, w: { fx: { cash: 6, appr: 2 }, m: 'Sandık dolusu altın! Bir de 300 yıllık ödenmemiş fatura.' }, f: { fx: { appr: -2 }, m: 'Sandıktan tek bir çorap çıktı. Müze onu da sergiliyor.' } } }, { l: 'Müzede kalsın', fx: { soft: 1, rep: 1 } }] },
     { id: 'trafik', art: '🚗', title: 'Trafik Felci', text: 'Başkentte trafik o kadar yavaş ki kaplumbağalar sollamaya başladı.', opts: [{ l: 'Metro yapalım', fx: { cash: -3, econ: 1 }, d: { in: 3, fx: { econ: 4, appr: 3 }, msg: 'Metro açıldı! Kaplumbağalar da kart aldı.', art: '🚇' } }, { l: 'Bisiklet kampanyası', fx: { cash: -1, health: 2 }, ch: { p: .5, w: { fx: { appr: 3 }, m: 'Bakanlar bisikletle işe geldi; halk bayıldı.' }, f: { fx: { appr: -2 }, m: 'Bakanlar bisikletle kameraya yakalandı; ikisi ağaca çarptı.' } } }, { l: 'Görmezden gel', fx: { unrest: 4, econ: -2 } }] },
@@ -826,7 +826,7 @@ const Sim = (() => {
     { id: 'tatil', art: '🏖️', title: 'Bir Gün Daha Tatil', text: 'Halk yeni bir resmi tatil istiyor. Gerekçe: "Pazartesi çok yorucu."', opts: [{ l: 'Tatil verilsin', fx: { appr: 4, econ: -3 } }, { l: 'Hayır', fx: { appr: -2 } }, { l: 'Pazartesiyi kaldıralım', ch: { p: .4, w: { fx: { appr: 5, econ: -2 }, m: 'Hafta artık salıdan başlıyor. Kimse şikâyetçi değil.' }, f: { fx: { unrest: 4, appr: -2 }, m: 'Takvim üreticileri ayaklandı; ajandalar yakıldı.' } } }] },
     { id: 'maden', art: '💎', title: 'Parlayan Taş', text: 'Dağda gece parlayan bir taş bulundu. Jeologlar heyecanlı, köylüler tedirgin.', opts: [{ l: 'Maden açılsın', fx: { econ: 5, health: -2 }, d: { in: 2, p: .5, fx: { unrest: 5, appr: -3 }, msg: 'Maden suyu dereye karıştı; tavuklar yeşil yumurtluyor.', art: '🐔' } }, { l: 'Koruma alanı ilan et', fx: { rep: 2, soft: 1, econ: -1 } }] },
     { id: 'hacker', art: '💻', title: 'Genç Hacker', text: '16 yaşında bir genç bakanlık sitesine sızdı ve sadece yazım hatalarını düzeltti.', opts: [{ l: 'İşe alalım', fx: { cash: -1, intel: 4, tech: 2 } }, { l: 'Yargılansın', fx: { appr: -2, stab: 1 } }, { l: 'Siteyi eski haline döndürün', fx: { rep: -1 }, ch: { p: .5, w: { fx: {}, m: 'Hatalar geri geldi. İnternet buna "nostalji" dedi.' }, f: { fx: { intel: -4 }, m: 'Genç bu kez sitenin tamamını kedi resimleriyle değiştirdi.' } } }] },
-    { id: 'sel', art: '🌊', title: 'Nehir Taştı', text: 'Bahar yağmurları nehri taşırdı. İki köy sular altında, ördekler keyifli.', opts: [{ l: 'Tüm imkânlarla yardım', fx: { cash: -2, appr: 4, health: 1 } }, { l: 'Sigortalar halletsin', fx: { appr: -4, unrest: 4 } }, { l: 'Set yapalım (gelecek için)', fx: { cash: -3, appr: 1 }, d: { in: 3, fx: { econ: 3, stab: 2 }, msg: 'Yeni set ilk sınavı geçti; ördekler hayal kırıklığına uğradı.', art: '🦆' } }] },
+    { id: 'sel', wx: 'rain', art: '🌊', title: 'Nehir Taştı', text: 'Bahar yağmurları nehri taşırdı. İki köy sular altında, ördekler keyifli.', opts: [{ l: 'Tüm imkânlarla yardım', fx: { cash: -2, appr: 4, health: 1 } }, { l: 'Sigortalar halletsin', fx: { appr: -4, unrest: 4 } }, { l: 'Set yapalım (gelecek için)', fx: { cash: -3, appr: 1 }, d: { in: 3, fx: { econ: 3, stab: 2 }, msg: 'Yeni set ilk sınavı geçti; ördekler hayal kırıklığına uğradı.', art: '🦆' } }] },
     { id: 'sarki', art: '🎤', title: 'Şarkı Yarışması', text: 'Ülkemiz uluslararası şarkı yarışmasının finalinde. Şarkımız: "Lay Lay Kriz".', opts: [{ l: 'Dev sahne şovu', fx: { cash: -2 }, ch: { p: .4, w: { fx: { soft: 3, appr: 4, rep: 2 }, m: 'Birinci olduk! Şarkı 40 ülkede radyolarda.' }, f: { fx: { appr: -2 }, m: 'Sıfır puan. Jüri yalnızca kostümü beğendi.' } } }, { l: 'Sade bir katılım', fx: { soft: 1 } }] },
     { id: 'bakanlik', art: '🏢', title: 'Bakanlıklar Bakanlığı', text: 'Bürokratlar, bakanlıkları koordine edecek yeni bir bakanlık istiyor. İlk iş: kendi binasını koordine etmek.', opts: [{ l: 'Kurulsun', fx: { cash: -2, stab: 3 }, d: { in: 2, p: .5, fx: { econ: -3 }, msg: 'Bakanlıklar Bakanlığı, Bakanlıklar Bakanlığı Koordinasyon Müdürlüğü kurdu.', art: '📎' } }, { l: 'Kırtasiyeye yazık', fx: { stab: -1, cash: 1 } }] },
     { id: 'kus', art: '🐦', title: 'Göçmen Kuş Sürüsü', text: 'Milyonlarca kuş başkentin üzerinde mola verdi. Arabalar beyaz, heykeller daha beyaz.', opts: [{ l: 'Kuş gözlem festivali', fx: { cash: -1, soft: 2, econ: 1 } }, { l: 'Dev şemsiye dağıt', fx: { cash: -2, appr: 3 } }, { l: 'Bekleyelim, gider', fx: { health: -2, appr: -1 } }] },
@@ -849,7 +849,7 @@ const Sim = (() => {
     { id: 'casus2', art: '🕵️', title: 'Yakalanan Casus', text: 'İstihbarat bir casus yakaladı. Kendisi turist olduğunu, haritadaki işaretlerin "güzel kafeler" olduğunu söylüyor.', opts: [{ l: 'Takas için tut', fx: { intel: 3, rep: -1 } }, { l: 'Sessizce sınır dışı', fx: { rep: 1, intel: 1 } }, { l: 'Basına duyur', fx: { appr: 3, rep: -2, soft: -1 } }] },
     { id: 'hastane', art: '🏥', title: 'Şehir Hastanesi', text: 'Dev bir şehir hastanesi öneriliyor. Müteahhit 25 yıl garanti hasta sayısı istiyor.', opts: [{ l: 'Şartlarıyla kabul', fx: { health: 5, cash: -1 }, d: { in: 3, fx: { cash: -3 }, msg: 'Garanti ödemeleri başladı. Hastane, boş yatak için de fatura kesiyor.', art: '🧾' } }, { l: 'Kendi bütçemizle yapalım', fx: { cash: -4, health: 5, appr: 2 } }, { l: 'Mevcut hastaneleri yenile', fx: { cash: -2, health: 3 } }] },
     { id: 'sirk', art: '🎪', title: 'Gezici Sirk', text: 'Ünlü bir sirk ülkeyi turlamak istiyor. Şartları: başkent meydanı ve bir fil izni.', opts: [{ l: 'Buyursunlar', fx: { appr: 3, econ: 1, health: -1 } }, { l: 'Hayvansız gösteri şartıyla', fx: { appr: 2, rep: 1 } }, { l: 'Gerek yok', fx: { appr: -1 } }] },
-    { id: 'buzdolabi', art: '🧊', title: 'Elektrik Faturası Şoku', text: 'Kış zammı faturaları ikiye katladı. Halk buzdolabını kapatıp yiyecekleri balkona koyuyor.', opts: [{ l: 'Zammı geri al', fx: { cash: -3, appr: 3, unrest: -3 } }, { l: 'Dar gelirliye destek', fx: { cash: -2, appr: 2, unrest: -2 } }, { l: 'Tasarruf kampanyası', fx: { appr: -2, unrest: 3, econ: 1 } }] },
+    { id: 'buzdolabi', wx: 'snow', art: '🧊', title: 'Elektrik Faturası Şoku', text: 'Kış zammı faturaları ikiye katladı. Halk buzdolabını kapatıp yiyecekleri balkona koyuyor.', opts: [{ l: 'Zammı geri al', fx: { cash: -3, appr: 3, unrest: -3 } }, { l: 'Dar gelirliye destek', fx: { cash: -2, appr: 2, unrest: -2 } }, { l: 'Tasarruf kampanyası', fx: { appr: -2, unrest: 3, econ: 1 } }] },
     { id: 'roket', art: '🛸', title: 'Uzaylı İddiası', text: 'Bir çiftçi tarlasına uzaylıların indiğini söylüyor. Kanıt: düzgün dairesel çizilmiş bir mısır tarlası.', opts: [{ l: 'Bilimsel heyet gönder', fx: { cash: -1, tech: 2 }, ch: { p: .2, w: { fx: { soft: 3, econ: 2 }, m: 'Uzaylı çıkmadı ama tarla turistik merkez oldu.' }, f: { fx: {}, m: 'Daireler bir traktör sürücüsünün sanat projesiymiş.' } } }, { l: 'Turizme aç', fx: { econ: 2, rep: -1 } }, { l: 'Yorum yok', fx: {} }] },
     { id: 'askerlik', art: '🎖️', title: 'Askerlik Süresi Tartışması', text: 'Ordu, askerlik süresinin uzatılmasını istiyor. Gençler süreyi sosyal medyada geri sayıyor.', opts: [{ l: 'Uzatılsın', fx: { mil: 4, appr: -4, hard: 1 } }, { l: 'Kısaltılsın', fx: { mil: -3, appr: 4 } }, { l: 'Profesyonel ordu', fx: { cash: -3, mil: 3, appr: 2 } }] },
     { id: 'yerel', art: '🗳️', title: 'Yerel Seçim Sürprizi', text: 'Ara seçimde bir köyde eşek aday olup kazandı. Köylüler "en azından söz dinliyor" diyor.', opts: [{ l: 'Sonucu tanı', fx: { appr: 2, rep: 1, stab: -1 } }, { l: 'Seçim yenilensin', fx: { stab: 1, appr: -2 } }] },
@@ -881,14 +881,14 @@ const Sim = (() => {
   );
   EV.push(
     /*@content:events_ada*/
-    { id: 'firtina', land: 'ada', art: '🌀', title: 'Tropik Fırtına', text: 'Meteoroloji dev bir fırtınanın geldiğini söylüyor. Balıkçılar tekneleri bağladı, turistler selfie çekiyor.', opts: [{ l: 'Sığınakları aç', fx: { cash: -2, appr: 3, health: 1 } }, { l: 'Turistleri tahliye et', fx: { econ: -3, rep: 2 } }, { l: 'Fırtına bizi sever', ch: { p: .4, w: { fx: { appr: 2 }, m: 'Fırtına adayı teğet geçti; sadece şemsiyeler uçtu.' }, f: { fx: { econ: -5, appr: -4, health: -3 }, m: 'Fırtına iskeleyi götürdü; balıkçılar çok kızgın.' } } }] },
+    { id: 'firtina', wx: 'storm', land: 'ada', art: '🌀', title: 'Tropik Fırtına', text: 'Meteoroloji dev bir fırtınanın geldiğini söylüyor. Balıkçılar tekneleri bağladı, turistler selfie çekiyor.', opts: [{ l: 'Sığınakları aç', fx: { cash: -2, appr: 3, health: 1 } }, { l: 'Turistleri tahliye et', fx: { econ: -3, rep: 2 } }, { l: 'Fırtına bizi sever', ch: { p: .4, w: { fx: { appr: 2 }, m: 'Fırtına adayı teğet geçti; sadece şemsiyeler uçtu.' }, f: { fx: { econ: -5, appr: -4, health: -3 }, m: 'Fırtına iskeleyi götürdü; balıkçılar çok kızgın.' } } }] },
     { id: 'balina', land: 'ada', art: '🐋', title: 'Kıyıya Vuran Balina', text: 'Dev bir balina sahile vurdu. Bütün ada kova kova su taşıyor; balina pek memnun görünmüyor.', opts: [{ l: 'Kurtarma operasyonu', fx: { cash: -1, soft: 2, appr: 2 } }, { l: 'Balina gözlem turu başlat', fx: { econ: 2, rep: -1 }, d: { in: 2, p: .5, fx: { rep: -2, appr: -2 }, msg: 'Dünya basını balina turunu eleştirdi. Balina da basına küs.', art: '🐋' } }] },
     { id: 'yat', land: 'ada', art: '🛥️', title: 'Milyarderin Yatı', text: 'Bir milyarder küçük adalarımızdan birini satın alıp üstüne şato yapmak istiyor. Şatonun da kendi adası olacakmış.', opts: [{ l: 'Sat', fx: { cash: 4, appr: -3 } }, { l: 'Kirala', fx: { cash: 2, econ: 1 } }, { l: 'Doğal park ilan et', fx: { rep: 2, soft: 1, cash: -1 } }] },
     { id: 'denizsev', land: 'ada', art: '🌊', title: 'Deniz Yükseliyor', text: 'Bilim insanları deniz seviyesinin her yıl biraz daha yükseldiğini söylüyor. Plajlar küçülüyor, ördekler mutlu.', opts: [{ l: 'Set ve mangrov ormanı', fx: { cash: -3 }, d: { in: 3, fx: { stab: 3, health: 2, rep: 1 }, msg: 'Mangrovlar kıyıyı sardı; set de dalgaları durdurdu.', art: '🌳' } }, { l: 'Uluslararası fon iste', ch: { p: G => clamp(G.v.rep / 80, .2, .85), w: { fx: { cash: 3, rep: 2 }, m: 'Fon onaylandı! İlk iş: daha yüksek iskeleler.' }, f: { fx: { appr: -2 }, m: 'Fon reddedildi. "Adanız haritada pek görünmüyor" dediler.' } } }, { l: 'Yüzen şehir projesi', fx: { cash: -2, tech: 3 }, ch: { p: .5, w: { fx: { soft: 2 }, m: 'Yüzen mahalle dünya basınında! İlk sakini bir martı.' }, f: { fx: { appr: -2 }, m: 'Yüzen şehir hafifçe batık bir şehre dönüştü.' } } }] },
     { id: 'mercan', land: 'ada', art: '🪸', title: 'Mercan Festivali', text: 'Yılın en büyük günü: mercanlar aynı gece yumurtluyor ve bütün ada sahile iniyor.', opts: [{ l: 'Dev bir festival', fx: { cash: -2, appr: 3, soft: 2, econ: 1 } }, { l: 'Sade bir kutlama', fx: { appr: 1 } }] },
     /*@end*/
     /*@content:events_col*/
-    { id: 'kumfirt', land: 'col', art: '🌪️', title: 'Kum Fırtınası', text: 'Kum fırtınası başkenti kapladı. Herkesin kulağından üç gündür kum çıkıyor.', opts: [{ l: 'Maske dağıt', fx: { cash: -1, health: 2, appr: 1 } }, { l: 'Fırtınayı festivale çevir', fx: { appr: 2, health: -2 } }, { l: 'Rüzgâr türbini kuralım', fx: { cash: -2 }, d: { in: 3, fx: { econ: 3, tech: 2 }, msg: 'Kum fırtınaları artık elektrik üretiyor. Fırtına bekleyen ilk ülkeyiz.', art: '🌬️' } }] },
+    { id: 'kumfirt', wx: 'sand', land: 'col', art: '🌪️', title: 'Kum Fırtınası', text: 'Kum fırtınası başkenti kapladı. Herkesin kulağından üç gündür kum çıkıyor.', opts: [{ l: 'Maske dağıt', fx: { cash: -1, health: 2, appr: 1 } }, { l: 'Fırtınayı festivale çevir', fx: { appr: 2, health: -2 } }, { l: 'Rüzgâr türbini kuralım', fx: { cash: -2 }, d: { in: 3, fx: { econ: 3, tech: 2 }, msg: 'Kum fırtınaları artık elektrik üretiyor. Fırtına bekleyen ilk ülkeyiz.', art: '🌬️' } }] },
     { id: 'deve', land: 'col', art: '🐪', title: 'Deve Güzellik Yarışması', text: 'Ülkenin en önemli yarışması yaklaşıyor. Favori: kirpikleri 15 santim olan "Sultan Pamuk".', opts: [{ l: 'Devlet himayesine al', fx: { cash: -1, appr: 3, soft: 1 } }, { l: 'Uluslararası yarışma yap', fx: { cash: -2 }, ch: { p: .5, w: { fx: { soft: 3, econ: 2 }, m: 'Yarışmayı 40 ülke izledi; Sultan Pamuk artık bir marka.' }, f: { fx: { appr: -1 }, m: 'Yabancı jüri bir eşeği birinci seçti. Halk şaşkın.' } } }] },
     { id: 'vaha', land: 'col', art: '🌴', title: 'Yeni Vaha Bulundu', text: 'Çölün ortasında yepyeni bir vaha bulundu. Bir otel zinciri şimdiden arsa soruyor.', opts: [{ l: 'Tarım kooperatifi kur', fx: { cash: -2, econ: 2, health: 2, appr: 2 } }, { l: 'Lüks otel yapılsın', fx: { econ: 4, appr: -2, unrest: 2 } }] },
     { id: 'serap', land: 'col', art: '🏙️', title: 'Serap Şehri', text: 'Halk ufukta parıldayan bir şehir görüyor. Kervanlar oraya gitmek için yola çıktı bile.', opts: [{ l: 'Gerçek olduğunu ilan et', fx: { appr: 3, rep: -2 }, d: { in: 2, fx: { appr: -4 }, msg: 'Kervanlar şehri bulamadı; sadece daha fazla kum buldular.', art: '🏜️' } }, { l: 'Bilimsel açıklama yap', fx: { tech: 1, appr: -1 } }, { l: 'Serap turizmi başlat', fx: { econ: 2, rep: -1 } }] },
@@ -1091,7 +1091,7 @@ const Sim = (() => {
         ? ({ kind: 'rival', rival: i, art: '👑', title: 'Kraliyet Ziyareti', text: `${R.leader} ilk kez ülkemizi ziyaret ediyor. Protokol, sıcaklığın 18 dereceyi geçmemesini istiyor.`, opts: [
           { l: 'Görkemli karşılama', fx: { cash: -2, rep: 3, soft: 2 }, run: () => rel(R, 10, 'Kraliçe bir an güldü. Tarihçiler bunu kayda geçti.') },
           { l: 'Sade ama sıcak bir karşılama', fx: { appr: 2 }, run: () => rel(R, 6, 'Çay ikram ettik; Kraliçe soğumasını bekledi.') }] })
-        : ({ kind: 'rival', rival: i, art: '❄️', title: 'Kar Makineleri', text: `${R.leader} sınırda dev kar makineleri çalıştırıyor. Okullar tatil, kayak satışları patladı.`, opts: [
+        : ({ kind: 'rival', rival: i, wx: 'snow', art: '❄️', title: 'Kar Makineleri', text: `${R.leader} sınırda dev kar makineleri çalıştırıyor. Okullar tatil, kayak satışları patladı.`, opts: [
           { l: 'Isıtıcı yardımı gönder', fx: { cash: -2 }, run: () => rel(R, 8, 'Kraliçe ısıtıcıları "gereksiz ama kibar" buldu. Makineler durdu.') },
           { l: 'Kar festivali düzenle', fx: { appr: 3, econ: 1 }, run: () => rel(R, -2, 'Halk kardan adam yarışmasında eğlendi. Kraliçe sinirli.') },
           { l: 'Protesto notası', fx: { rep: 1 }, run: () => rel(R, -6, 'Nota buz gibi bir cevapla geri döndü.') }] })
@@ -1445,7 +1445,7 @@ const World = (() => {
     Object.assign(W.sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 }); W.sun.castShadow = QUALITY[Q.level].shadow > 0; W.sun.shadow.mapSize.set(QUALITY[Q.level].shadow || 1024, QUALITY[Q.level].shadow || 1024); W.sun.shadow.bias = -.0005; W.sun.shadow.normalBias = .02; S.add(W.sun);
     W.rim = new THREE.DirectionalLight(0xcfe3ff, .32); W.rim.position.set(12, 9, -20); S.add(W.rim);
     W.win = new THREE.MeshPhongMaterial({ color: 0x4a3c52, emissive: 0x000000, map: TEX, shininess: 0 });
-    buildSea(); buildBackdrop(); buildHome(); buildBuildings(); buildHouses(); buildTrees(); buildCrowd(); buildCars(); buildBirds(); buildWalkers(); initParticles();
+    buildSea(); buildBackdrop(); buildHome(); buildBuildings(); buildHouses(); buildTrees(); buildCrowd(); buildCars(); buildBirds(); buildWalkers(); initParticles(); initWeather();
     resize(); addEventListener('resize', resize); bindPointer(); fold(); requestAnimationFrame(loop);
   }
   function buildSea() {
@@ -1552,7 +1552,7 @@ const World = (() => {
     const items = []; let tries = 0;
     while (items.length < 80 && tries < 4000) { tries++; const rim = vr() < .7, r = rim ? 7.0 + vr() * 1.4 : 4.5 + vr() * 3, a = vr() * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; if (nearBuilding(x, z, 1.6) || items.some(h => Math.hypot(h.x - x, h.z - z) < .45) || W.houses.items.slice(0, 60).some(h => Math.hypot(h.x - x, h.z - z) < .5)) continue; items.push({ x, z, s: .75 + vr() * .6, ry: (vr() - .5) * .6, cols: [greens[items.length % 4]], d: .7 }); }
     shuffle(vr, items); W.trees = popSet([{ geo: exGeo(pine, .07), mat: PM(0xffffff) }], items);
-    const sway = (it, i, time) => { it.rz = REDUCED ? 0 : Math.sin(time * 1.3 + it.x * .6 + it.z * .4) * .05; return 0; };
+    const sway = (it, i, time) => { const w = W.windK || 0; it.rz = REDUCED ? 0 : Math.sin(time * (1.3 + w) + it.x * .6 + it.z * .4) * (.05 + w * .05) - w * .06; return 0; };
     W.trees.live = sway;
     // land flora: same spots, different paper silhouettes (palms for the islands, saguaro cacti for the desert)
     const fronds = [.95, .55, .78, .2, .5, -.15, .28, -.5, .04, -.85].map((a, k) => k % 2 ? [Math.cos(Math.PI / 2 + a * 1.9) * .11, Math.sin(Math.PI / 2 + a * 1.9) * .11] : [Math.cos(Math.PI / 2 + a * 1.9) * .5, Math.sin(Math.PI / 2 + a * 1.9) * .5 - .06]);
@@ -1690,7 +1690,7 @@ const World = (() => {
     W.houses.recolor((it, i, j) => L.houses ? (j ? L.houses.roofs : L.houses.walls)[i % 4] : it.cols[j]);
     clearDeco(); buildDeco(land);
   }
-  function setCountry(G) { lastG = G; W.gen = (W.gen || 0) + 1; W.flag.material.color.setHex(G.country.color); applyLook(G.land);
+  function setCountry(G) { lastG = G; W.gen = (W.gen || 0) + 1; W.wx = null; W.wxAmt = W.wxGoal = 0; W.flag.material.color.setHex(G.country.color); applyLook(G.land);
     const ft = flagFor(G.land); if (ft) { W.flag.material.map = ft; W.flag.material.color.setHex(0xffffff); W.flag.material.needsUpdate = true; }
     else if (W.flag.material.map !== TEX) { W.flag.material.map = TEX; W.flag.material.needsUpdate = true; } setRivals(G.rivals); clearCoins(); for (const k in B) { B[k].base = 1; B[k].lvl = null; B[k].g.scale.setScalar(1); }
     for (const k in W.monu) { S.remove(W.monu[k]); disposeTree(W.monu[k]); const i = pops.findIndex(p => p.o === W.monu[k]); if (i >= 0) pops.splice(i, 1); } W.monu = {}; fold(); }
@@ -1699,6 +1699,51 @@ const World = (() => {
   function focusHome() { frame('budget'); }
   function focusRival(i) { const o = W.rivalG[i]; if (!o) return; const p = o.g.position; cam.focus = i; cam.sway = 0; Object.assign(cam.goal, { az: clamp(p.x * .012, -cam.lim, cam.lim), r: cam.baseR * 1.18, tx: p.x * .5, ty: 1.6, tz: p.z * .42, pol: 1.04 }); }
   function setEvening(on) { W.eveT = on ? 1 : 0; }
+
+  // ---------- weather: rain streaks, flakes / sand grains, sky tint, wind, lightning, quakes ----------
+  // A card can carry wx; the look holds for the rest of that turn. Counts scale with graphics quality and calm motion.
+  const WX = {
+    storm: { tint: 0x5d6976, k: .72, rain: 1, wind: 1.6, sun: .35, bolt: 1, fogNear: 30, fogFar: 110 },
+    rain: { tint: 0x8794a0, k: .5, rain: .8, wind: .45, sun: .6 },
+    sand: { tint: 0xd49a55, k: .72, grains: 1, grainCol: 0xe2b36a, wind: 2.4, sun: .55, fogNear: 14, fogFar: 70 },
+    heat: { tint: 0xf6c27a, k: .42, grains: .35, grainCol: 0xf0d6a0, wind: .25, sun: 1.3, rise: 1 },
+    snow: { tint: 0xdde6ef, k: .55, grains: 1, grainCol: 0xffffff, wind: .35, sun: .7, flakes: 1 },
+    quake: { tint: 0xb9a48a, k: .3, grains: .45, grainCol: 0xc9b48f, wind: .2, sun: .9, rise: 1, shake: 1 } };
+  const RAIN_N = 900, GRAIN_N = 700, WXB = { x: 34, y: 20, z: 30 };
+  function initWeather() {
+    const rp = new Float32Array(RAIN_N * 6), gp = new Float32Array(GRAIN_N * 3);
+    W.rainD = Array.from({ length: RAIN_N }, () => ({ x: (Math.random() - .5) * WXB.x, y: Math.random() * WXB.y, z: (Math.random() - .5) * WXB.z, v: 16 + Math.random() * 8 }));
+    W.grainD = Array.from({ length: GRAIN_N }, () => ({ x: (Math.random() - .5) * WXB.x, y: Math.random() * WXB.y * .7, z: (Math.random() - .5) * WXB.z, v: .6 + Math.random(), ph: Math.random() * 6.28 }));
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setDrawRange(0, 0);
+    W.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xe6f0f8, transparent: true, opacity: .8, depthWrite: false })); W.rain.frustumCulled = false; S.add(W.rain);
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3)); gg.setDrawRange(0, 0);
+    W.grains = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffffff, size: .16, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 2, 16, 16, 15); g.addColorStop(0, '#fff'); g.addColorStop(.6, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })(), alphaTest: .05, transparent: true, opacity: .85, depthWrite: false })); W.grains.frustumCulled = false; S.add(W.grains);
+    W.wx = null; W.wxAmt = 0; W.wxGoal = 0; W.bolt = 0; W.boltT = 3; W.windK = 0;
+  }
+  function weather(kind) {
+    const next = WX[kind] ? kind : null;
+    if (next) { W.wx = next; W.wxGoal = 1; W.grains.material.color.setHex(WX[next].grainCol || 0xffffff); W.grains.material.size = { snow: .42, sand: .3, heat: .26, quake: .32 }[next] || .3; W.boltT = 1.5; }
+    else W.wxGoal = 0;
+    if (next === 'quake') { shake(1.1); const dust = () => W.houses.items.filter(h => h.v > .9).slice(0, 14).forEach((h, i) => i % 2 || emit(Object.assign({}, PRESET.dust, { x: h.x, y: GROUND + .2, z: h.z, n: 2 }))); dust(); Sound.play('boom'); const gen = W.gen; setTimeout(() => { if (gen === W.gen && W.wx === 'quake') { shake(.5); dust(); } }, 2400); }
+  }
+  function updWeather(dt, t) {
+    W.wxAmt += (W.wxGoal - W.wxAmt) * (1 - Math.exp(-dt * (W.wxGoal ? 1.2 : .8)));
+    const P = W.wx && WX[W.wx], a = P ? W.wxAmt : 0, calm = REDUCED ? .35 : 1, q = QUALITY[Q.level].part;
+    W.windK = P ? P.wind * a : 0;
+    if (P && a < .01 && !W.wxGoal) { W.wx = null; }
+    // rain streaks
+    const nr = P && P.rain && !W.folded ? Math.floor(RAIN_N * P.rain * a * q * calm) : 0; W.rain.geometry.setDrawRange(0, nr * 2);
+    if (nr) { const arr = W.rain.geometry.attributes.position.array, wx = W.windK * 3; for (let i = 0; i < nr; i++) { const d = W.rainD[i]; d.y -= d.v * dt; d.x += wx * dt; if (d.y < -.3) { d.y = WXB.y; d.x = (Math.random() - .5) * WXB.x; } if (d.x > WXB.x / 2) d.x -= WXB.x; const o = i * 6; arr[o] = d.x; arr[o + 1] = d.y; arr[o + 2] = d.z; arr[o + 3] = d.x - wx * .07; arr[o + 4] = d.y + 1.1; arr[o + 5] = d.z; } W.rain.geometry.attributes.position.needsUpdate = true; }
+    // flakes / sand grains / dust
+    const ng = P && P.grains && !W.folded ? Math.floor(GRAIN_N * P.grains * a * q * calm) : 0; W.grains.geometry.setDrawRange(0, ng); W.grains.material.opacity = .85 * Math.min(1, a * 1.4);
+    if (ng) { const arr = W.grains.geometry.attributes.position.array, wx = W.windK * (P.flakes ? 1.2 : 5); for (let i = 0; i < ng; i++) { const d = W.grainD[i];
+        if (P.flakes) { d.y -= d.v * 1.1 * dt; d.x += (wx + Math.sin(t * 1.3 + d.ph) * .6) * dt; } else if (P.rise) { d.y += d.v * .35 * dt; d.x += (wx + Math.sin(t + d.ph) * .3) * dt; } else { d.x += wx * d.v * dt; d.y += Math.sin(t * 3 + d.ph) * .4 * dt - .05 * dt; }
+        if (d.y < -.2) d.y = WXB.y * .8; if (d.y > WXB.y * .8) d.y = 0; if (d.x > WXB.x / 2) d.x -= WXB.x; if (d.x < -WXB.x / 2) d.x += WXB.x;
+        arr[i * 3] = d.x; arr[i * 3 + 1] = d.y; arr[i * 3 + 2] = d.z; } W.grains.geometry.attributes.position.needsUpdate = true; }
+    // lightning: a cold flash of light, then thunder
+    if (P && P.bolt && a > .6 && !REDUCED && !W.folded) { W.boltT -= dt; if (W.boltT < 0) { W.boltT = 3 + Math.random() * 4; W.bolt = 1; setTimeout(() => Sound.play('boom'), 250 + Math.random() * 500); } }
+    W.bolt = Math.max(0, W.bolt - dt * 3.5);
+  }
 
   // ---------- particles: paper confetti ----------
   const P = { N: 700, list: [], i: 0 };
@@ -1905,8 +1950,12 @@ const World = (() => {
     if (W.smoky && !W.folded) { smokeAcc += dt * (W.unrest - 45) / 12; while (smokeAcc > 1) { smokeAcc--; const h = W.houses.items[Math.floor(Math.random() * 30)]; emit(Object.assign({}, PRESET.smoke, { n: 2, x: h.x, y: GROUND + .7, z: h.z, jit: .2 })); } }
     // day / evening / mood grade
     W.eve += (W.eveT - W.eve) * (1 - Math.exp(-dt * 1.4));
-    tmp.c2.set(W.look ? W.look.sky : PAL.sky).lerp(tmp.c3.set(W.look ? W.look.dusk : PAL.dusk), W.eve).lerp(tmp.c3.set(PAL.gloom), (1 - W.mood) * .45); S.background.copy(tmp.c2); S.fog.color.copy(tmp.c2);
-    W.sun.intensity = .8 - .32 * W.eve; W.sun.color.set(0xfff0d8).lerp(tmp.c3.set(0xffa877), W.eve); W.hemi.intensity = .64 - .2 * W.eve + (W.mood - 1) * .08;
+    tmp.c2.set(W.look ? W.look.sky : PAL.sky).lerp(tmp.c3.set(W.look ? W.look.dusk : PAL.dusk), W.eve).lerp(tmp.c3.set(PAL.gloom), (1 - W.mood) * .45);
+    updWeather(dt, t); const WP = W.wx && WX[W.wx], wa = WP ? W.wxAmt : 0;
+    if (WP) tmp.c2.lerp(tmp.c3.set(WP.tint), WP.k * wa); if (W.bolt > 0) tmp.c2.lerp(tmp.c3.set(0xeef3ff), W.bolt * .6);
+    S.background.copy(tmp.c2); S.fog.color.copy(tmp.c2); S.fog.near = 55 + ((WP && WP.fogNear || 55) - 55) * wa; S.fog.far = 150 + ((WP && WP.fogFar || 150) - 150) * wa;
+    W.sun.intensity = (.8 - .32 * W.eve) * (1 + ((WP ? WP.sun : 1) - 1) * wa); W.sun.color.set(0xfff0d8).lerp(tmp.c3.set(0xffa877), W.eve); W.hemi.intensity = .64 - .2 * W.eve + (W.mood - 1) * .08 + W.bolt * 1.1;
+    W.hemi.color.set(0xfff4e0); W.hemi.groundColor.set(0x9a8670); if (WP) { W.hemi.color.lerp(tmp.c3.set(WP.tint), WP.k * wa * .7); W.hemi.groundColor.lerp(tmp.c3.set(WP.tint), WP.k * wa * .5); W.sun.color.lerp(tmp.c3.set(WP.tint), WP.k * wa * .6); }
     W.win.emissive.setRGB(.95 * W.eve, .72 * W.eve, .32 * W.eve);
     updParticles(dt); updCam(dt, t); R.render(S, C);
     const lw = innerWidth, fresh = (W.lwT = (W.lwT || 0) + dt) > 2; if (fresh || W.topY == null) { W.lwT = 0; const ph = document.getElementById('phase'), hud = document.getElementById('hud'); W.topY = hud && !hud.classList.contains('off') && ph ? ph.getBoundingClientRect().bottom : 0; }
@@ -1919,7 +1968,7 @@ const World = (() => {
     requestAnimationFrame(loop);
   }
 
-  const api = { init, setLabels, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
+  const api = { init, weather, setLabels, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), onTap: null, onMonument: null };
   return api;
 })();
 
@@ -2150,7 +2199,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.5</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.6</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2191,10 +2240,10 @@ const Game = (() => {
     runTurn();
   }
 
-  async function eventPhase(cards) { setPhase(0); World.frame('event'); for (const c of cards) { if (G.over) return; await showCard(c); } }
+  async function eventPhase(cards) { setPhase(0); World.frame('event'); World.weather(null); for (const c of cards) { if (G.over) return; await showCard(c); } }
   function showCard(c) {
     return new Promise(async res => {
-      await sheetOut(); Sound.play('card');
+      await sheetOut(); Sound.play('card'); if (c.wx) World.weather(c.wx);
       const kl = c.kind === 'rival' && c.chainName ? `🌍 ${c.chainName}` : c.kind === 'chain' ? `📖 ${c.chainName} · bölüm ${c.step}/3` : { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
       const cls = { chain: 'Devam Eden', event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;

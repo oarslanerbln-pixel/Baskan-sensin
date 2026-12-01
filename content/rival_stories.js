@@ -68,7 +68,7 @@
         ? ({ kind: 'rival', rival: i, art: '👑', title: 'Kraliyet Ziyareti', text: `${R.leader} ilk kez ülkemizi ziyaret ediyor. Protokol, sıcaklığın 18 dereceyi geçmemesini istiyor.`, opts: [
           { l: 'Görkemli karşılama', fx: { cash: -2, rep: 3, soft: 2 }, run: () => rel(R, 10, 'Kraliçe bir an güldü. Tarihçiler bunu kayda geçti.') },
           { l: 'Sade ama sıcak bir karşılama', fx: { appr: 2 }, run: () => rel(R, 6, 'Çay ikram ettik; Kraliçe soğumasını bekledi.') }] })
-        : ({ kind: 'rival', rival: i, art: '❄️', title: 'Kar Makineleri', text: `${R.leader} sınırda dev kar makineleri çalıştırıyor. Okullar tatil, kayak satışları patladı.`, opts: [
+        : ({ kind: 'rival', rival: i, wx: 'snow', art: '❄️', title: 'Kar Makineleri', text: `${R.leader} sınırda dev kar makineleri çalıştırıyor. Okullar tatil, kayak satışları patladı.`, opts: [
           { l: 'Isıtıcı yardımı gönder', fx: { cash: -2 }, run: () => rel(R, 8, 'Kraliçe ısıtıcıları "gereksiz ama kibar" buldu. Makineler durdu.') },
           { l: 'Kar festivali düzenle', fx: { appr: 3, econ: 1 }, run: () => rel(R, -2, 'Halk kardan adam yarışmasında eğlendi. Kraliçe sinirli.') },
           { l: 'Protesto notası', fx: { rep: 1 }, run: () => rel(R, -6, 'Nota buz gibi bir cevapla geri döndü.') }] })
