@@ -396,7 +396,23 @@ body.cine #panel,body.cine #hud,body.cine #coach{opacity:0;pointer-events:none;t
 .icab span{min-width:0}.icab b{display:block;font:15px var(--display)}.icab small{font:400 11.5px/1.3 var(--body);color:var(--plum2)}
 .inav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .inav .btn{min-height:46px;padding:10px 18px;font-size:17px}
-.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--paper3)}.dots i.on{background:var(--coral);transform:scale(1.3)}
+.icer{text-align:center;padding:6px 0 2px}
+.icer .seal{width:92px;height:92px;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 35% 30%,#f3dc9a,#d4af6a 55%,#9c7a3c);box-shadow:0 0 0 4px rgba(212,175,106,.25),0 10px 24px rgba(0,0,0,.35);animation:sealIn .8s var(--pop) backwards}
+.icer h2{font-size:clamp(30px,9vw,40px)!important;letter-spacing:.02em;margin:0 0 6px!important;animation:popUp .6s .15s var(--pop) backwards}
+.icer .plaque{display:inline-block;margin:6px 0 12px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--coral);font:700 17px/1.25 var(--display);color:var(--plum);max-width:100%;animation:popUp .6s .3s var(--pop) backwards}
+.icer p{max-width:34ch;margin-left:auto!important;margin-right:auto!important}
+@keyframes sealIn{0%{transform:scale(2.2) rotate(-25deg);opacity:0}60%{transform:scale(.92) rotate(4deg);opacity:1}100%{transform:none}}
+.imin{text-align:center;animation:dealIn .55s var(--pop) backwards}
+.imin .cnt{font:800 12px var(--body);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.imin .pbig{display:inline-block;margin:10px 0 8px;border-radius:50%;box-shadow:0 0 0 3px var(--coral),0 12px 26px rgba(0,0,0,.35);animation:sealIn .7s var(--pop) backwards}
+.imin h2{margin:2px 0 4px!important}
+.imin .role{display:inline-flex;gap:6px;align-items:center;font:800 13px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:12px}
+.imin .facts{display:grid;grid-template-columns:1fr;gap:8px;text-align:left;margin:4px 0 8px}
+.imin .facts div{display:flex;gap:10px;align-items:flex-start;background:var(--paper2);border-radius:10px;padding:9px 12px;font:600 14.5px/1.4 var(--body)}
+.imin .facts div>span:first-child{font-size:20px;line-height:1.1;flex:none}
+.imin .facts small{display:block;font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.imin .tea{display:inline-block;height:8px;width:110px;border-radius:4px;background:var(--paper3);vertical-align:middle;margin-left:6px;overflow:hidden}.imin .tea i{display:block;height:100%;background:var(--leaf)}
+.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--paper3)}.dots i.on{background:var(--coral);transform:scale(1.3)}
 /* ===== Anadolu theme: Hamam Mermeri UI + Altın Mozaik for peak moments ===== */
 /* v3.5 premium theme "Gece Mavisi & Altın": midnight-navy paper, ivory ink, gold leaf. Anadolu keeps its own marble theme. */
 body:not(.an){--kraft:#0d1628;--kraft2:#2b416c;--cream:#14213d;--paper:#1a2948;--paper2:#213459;--paper3:#2b416c;--plum:#f3ead8;--plum2:#c9bfa8;--muted:#97a1b4;
@@ -423,9 +439,18 @@ body:not(.an) .mchip::before{background:var(--paper3)}
 body:not(.an) #cine::before,body:not(.an) #cine::after{background:var(--kraft)} body:not(.an) .ctitle{color:var(--plum)}
 body:not(.an) .rc .back{background:repeating-linear-gradient(45deg,var(--paper2) 0 7px,var(--paper3) 7px 14px);color:var(--coral);box-shadow:inset 0 0 0 1.5px rgba(212,175,106,.55);text-shadow:none}
 body:not(.an) .mv.sel small,body:not(.an) .mv.sel em,body:not(.an) .opt.picked small{color:var(--cream);opacity:.85}
-/* serif italic instead of the brush hand for small captions */
-body:not(.an) .kind,body:not(.an) .tagline,body:not(.an) .cname span,body:not(.an) .preview small,body:not(.an) .book .cover small,body:not(.an) .book .free,body:not(.an) .tag,body:not(.an) #toast,body:not(.an) #coach p{font-family:var(--display);font-style:italic;font-weight:700;letter-spacing:.01em}
-body:not(.an) .kind{font-size:18px} body:not(.an) .tagline{font-size:19px;color:var(--plum2)} body:not(.an) .cname span{font-size:15px}
+/* clean, upright type: Nunito for body, captions and notices; Playfair only for big headings and numbers */
+body:not(.an){--body:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;--hand:'Nunito','Segoe UI',system-ui,sans-serif}
+body:not(.an) .kind,body:not(.an) .cname span,body:not(.an) .preview small,body:not(.an) .book .cover small,body:not(.an) .tag{font-family:var(--body);font-style:normal;font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--coral)}
+body:not(.an) .cname span{font-size:11px;letter-spacing:.06em}
+body:not(.an) .tagline{font:600 16px/1.35 var(--body);color:var(--plum2);letter-spacing:.01em}
+body:not(.an) .book .free{font:600 14px/1.4 var(--body);font-style:normal}
+body:not(.an) .ihand{font:700 16px/1.4 var(--body)!important;color:var(--coral)}
+body:not(.an) #toast{font:700 16px/1.35 var(--body);font-style:normal;padding:12px 18px;border-radius:12px;transform:translate(-50%,-10px) scale(.96);clip-path:none}
+body:not(.an) #toast.on{transform:translate(-50%,0) scale(1)}
+body:not(.an) #coach{transform:translateX(-50%);border-radius:12px;padding:14px 16px}
+body:not(.an) #coach p{font:600 15.5px/1.45 var(--body);font-style:normal;letter-spacing:0}
+body:not(.an) .opt,body:not(.an) .mv b{font-weight:600}
 /* clean logo: two lines, ivory over gold, one soft shadow, a gold hairline ornament */
 body:not(.an) .logo span{font:900 clamp(42px,12.5vw,62px)/1.02 var(--display);color:#f6efdf;letter-spacing:.03em;text-shadow:0 2px 0 rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.45)}
 body:not(.an) .logo span+span{color:var(--coral);transform:none}
@@ -2488,18 +2513,24 @@ const Game = (() => {
     el.ov.hidden = true; el.ov.innerHTML = ''; REPORT = now; World.endLook(); document.body.classList.remove('cine'); bpBusy = false;
   }
   // Short story intro: who you are, your cabinet, your neighbours (+ how-to on first run). Skippable, tap to advance.
+  const TRAITS_N = { sadik: 'Sadık', acgozlu: 'Açgözlü', hirsli: 'Hırslı', geveze: 'Geveze', tembel: 'Tembel' };
   const QUIP = { sadik: 'Sana sonuna kadar sadık. Şimdilik.', acgozlu: 'Bütçeyi sever. Çok sever.', hirsli: 'Gözü senin koltuğunda. Dikkat!', geveze: 'Sır tutamaz, hele kurabiye varsa.', tembel: 'Az çalışır, çok çay içer.' };
   const RQUIP = { pel: 'Madalya biriktirir, tehdit savurur.', zum: 'Her şeyi satın alabileceğine inanır.', kar: 'Bıyığı kadar büyük konuşur.', buz: 'Soğukkanlı, kibar ve hesaplı.' };
   function intro() {
     return new Promise(res => {
       const first = !meta.introSeen;
       const AN = G.land === 'anadolu';
-      const slides = [AN ? `<div class="kind">Bölüm 1 · Anadolu'da bir sabah</div><h2>Hayırlı olsun, Başkanım!</h2><p>Çaylar demlendi, simitler sıcak. <b>${esc(G.country.full)}</b> halkı seni başkan seçti; seçim gecesi bütün ülkeye lokum dağıtıldı. Kapıda tebrik için bekleyen komşular var, hepsi sofraya davetli.</p><p class="ihand">Bir fincan kahvenin kırk yıl hatırı vardır. Hadi başlayalım.</p>` :
-        `<div class="kind">Bölüm 1 · Bir sabah</div><h2>Tebrikler, başkan oldun!</h2><p>Dün akşam <b>${esc(G.country.full)}</b> halkı seni başkan seçti. Oy pusulasında adın "Diğer" kutusunun hemen yanındaymış. Kimse tam olarak nasıl olduğunu bilmiyor.</p><p class="ihand">Şimdi koltuk senin. Sorunlar da.</p>`,
-        `<div class="kind">Bölüm 2 · Kabinen</div><h2>Bu altı kişiyle çalışacaksın</h2><div class="icab">${Sim.MIN.map((m, i) => { const M = G.min[m.k]; return `<div style="animation-delay:${i * .09}s">${portrait(M, m.k, 46)}<span><b>${esc(M.name)}</b><small>${m.icon} ${m.name} · ${QUIP[M.trait]}</small></span></div>`; }).join('')}</div><p class="hint">Her tur jeton isterler. Çay bardakları boşalırsa sorun çıkarırlar.</p>`,
-        `<div class="kind">Bölüm 3 · Komşular</div><h2>Komşular seni izliyor</h2><div class="icab one">${G.rivals.map((r, i) => `<div style="animation-delay:${i * .12}s">${RIVAL_ART[r.id] ? `<img src="${RIVAL_ART[r.id]}" alt="" width="54" height="54">` : r.face}<span><b>${esc(r.leader)}</b><small>${esc(r.name)} · ${RQUIP[r.id] || ''}</small></span></div>`).join('')}</div><p class="hint">Her tur içlerinden biriyle diplomasi düellosu yapacaksın.</p>`];
+      // 1) ceremony, 2) cabinet cover, 3–8) one big card per minister, then land traits, neighbours, rules
+      const ROLE = { eko: 'Hazineyi ve ekonomiyi büyütür; ev sayısı onunla artar.', sav: 'Ordu ve sert güç. Komşu tehdit edince ona bakarsın.', dis: 'Uluslararası itibar ve yumuşak güç. Düelloda sözünü dinletir.', egi: 'Teknoloji ve gelecek. Uzun vadede her şeyi hızlandırır.', sag: 'Halk sağlığı. Öfkeyi yatıştırır, ağaçlar onunla yeşerir.', ist: 'İstihbarat. Düelloda rakibin kartlarını açar.' };
+      const minCards = Sim.MIN.map((m, i) => { const M = G.min[m.k], loy = Math.round(M.loy);
+        return `<div class="imin"><div class="cnt">Kabine · ${i + 1} / 6</div><div class="pbig">${portrait(M, m.k, 118)}</div><h2>${esc(M.name)}</h2><div class="role">${m.icon} ${m.name} Bakanı</div>
+          <div class="facts"><div><span>🎯</span><span><small>Görevi</small>${ROLE[m.k]}</span></div><div><span>🧠</span><span><small>Karakteri · ${TRAITS_N[M.trait] || ''}</small>${QUIP[M.trait]}</span></div><div><span>🍵</span><span><small>Sadakat</small>%${loy}<span class="tea"><i style="width:${loy}%"></i></span></span></div></div></div>`; });
+      const slides = [AN ? `<div class="icer"><div class="seal">🌷</div><div class="kind">Anadolu'da bir sabah</div><h2>Hayırlı olsun, Başkanım!</h2><div class="plaque">${esc(G.country.full)}</div><p>Çaylar demlendi, simitler sıcak. Halk seni başkan seçti; seçim gecesi bütün ülkeye lokum dağıtıldı. Kapıda tebrik için bekleyen komşular var.</p><p class="ihand">Bir fincan kahvenin kırk yıl hatırı vardır. Hadi başlayalım.</p></div>` :
+        `<div class="icer"><div class="seal">🏛️</div><div class="kind">Seçim gecesinin sabahı</div><h2>Tebrikler, Başkan oldun!</h2><div class="plaque">${esc(G.country.full)}</div><p>Dün akşam halk seni seçti. Oy pusulasında adın "Diğer" kutusunun hemen yanındaymış; kimse tam olarak nasıl olduğunu bilmiyor.</p><p class="ihand">Şimdi koltuk senin. Sorunlar da.</p></div>`,
+        `<div class="icer"><div class="seal">🤝</div><div class="kind">Kabinen</div><h2>Bu altı kişiyle çalışacaksın</h2><p>Her tur bütçeden jeton isterler. İsteklerini karşılarsan sadık kalırlar; çay bardakları boşalırsa sızdırır, istifa eder… ya da darbe yaparlar.</p><p class="ihand">Şimdi onlarla tek tek tanış.</p></div>`, ...minCards,
+        `<div class="kind">Komşular</div><h2>Komşular seni izliyor</h2><div class="icab one">${G.rivals.map((r, i) => `<div style="animation-delay:${i * .12}s">${RIVAL_ART[r.id] ? `<img src="${RIVAL_ART[r.id]}" alt="" width="54" height="54">` : r.face}<span><b>${esc(r.leader)}</b><small>${esc(r.name)} · ${RQUIP[r.id] || ''}</small></span></div>`).join('')}</div><p class="hint">Her tur içlerinden biriyle diplomasi düellosu yapacaksın.</p>`];
       if (G.land) slides.splice(1, 0, `<div class="kind">${Sim.LANDS[G.land].spirit}</div><h2>${AN ? 'Gücünü geleneklerinden alırsın' : 'Bu topraklar sana özel'}</h2><div class="icab one">${Sim.LANDS[G.land].traits.map(([i, n, d], j) => `<div style="animation-delay:${j * .1}s"><span style="font-size:30px;width:46px;text-align:center">${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>`);
-      if (first) slides.push(`<div class="kind">Bölüm 4 · Görevin</div><h2>Üç dönem koltukta kal</h2><div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Gazeteyi oku, seçimi kazan</div></div><p class="hint">6 turda bir seçim var. Darbe, iflas ve devrimden uzak dur. İyi şanslar, Sayın Başkan.</p>`);
+      if (first) slides.push(`<div class="kind">Görevin</div><h2>Üç dönem koltukta kal</h2><div class="how"><div><b>1</b>Olay kartlarına karar ver</div><div><b>2</b>Jetonları bakanlıklara dağıt</div><div><b>3</b>Komşunla diplomasi düellosu</div><div><b>4</b>Gazeteyi oku, seçimi kazan</div></div><p class="hint">6 turda bir seçim var. Darbe, iflas ve devrimden uzak dur. İyi şanslar, Sayın Başkan.</p>`);
       let i = 0; el.ov.hidden = false; el.ov.classList.add('soft');
       const done = () => { meta.introSeen = true; saveMeta(); el.ov.classList.remove('soft'); const ov = el.ov.querySelector('.ov'); if (ov) ov.classList.add('out'); setTimeout(() => { el.ov.hidden = true; el.ov.innerHTML = ''; res(); }, 380); };
       const show = () => {

@@ -3,6 +3,10 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
 ## [3.6.0] — 2026-12-01
+### Değişti
+- **Yeni açılış sunumu:** altın mühürlü "Tebrikler, Başkan oldun!" tören ekranı ve plakada ülke adı; ardından kabine ara ekranı ve **her bakan için tek tek büyük kart** (portre, ad, bakanlık, görevi, karakteri, sadakat çubuğu, "Kabine · 1 / 6" sayacı). Sonra ülke özellikleri, komşular ve kurallar.
+- **Okunaklı yazı:** eğik yazılar kaldırıldı. Gövde metni, bildirimler, rehber balonları ve küçük başlıklar Nunito'ya geçti; küçük başlıklar düz, büyük harf ve aralıklı. Bildirim ve rehber kutuları artık eğri değil, düz ve yuvarlak köşeli.
+
 ### Eklendi
 - **Kartlara bağlı hava efektleri.** Kart ekrana gelince adanın havası değişiyor ve o tur boyunca sürüyor; yeni tur açık havayla başlıyor.
   - 🌀 Fırtına (Tropik Fırtına): sağanak, kararan ışık, eğilen ağaçlar, şimşek ve gök gürültüsü.
