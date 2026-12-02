@@ -462,7 +462,9 @@ body.cine #panel,body.cine #hud,body.cine #coach{opacity:0;pointer-events:none;t
 :root body .ihand{font:700 16px/1.4 var(--body)!important;color:var(--coral)}
 :root body #toast{font:700 16px/1.35 var(--body);font-style:normal;padding:12px 18px;border-radius:12px;transform:translate(-50%,-10px) scale(.96);clip-path:none}
 :root body #toast.on{transform:translate(-50%,0) scale(1)}
-:root body #coach{transform:translateX(-50%);border-radius:12px;padding:14px 16px}
+:root body #coach{transform:translateX(-50%);border-radius:12px;padding:14px 16px;animation:coachIn .4s var(--pop)}
+/* the coach is centred with translateX(-50%): its entrance must keep that, or it pops in half off the right edge */
+@keyframes coachIn{from{transform:translateX(-50%) translateY(8px) scale(.92);opacity:0}}
 :root body #coach p{font:600 15.5px/1.45 var(--body);font-style:normal;letter-spacing:0}
 :root body .opt,:root body .mv b{font-weight:600}
 /* clean logo: two lines, ivory over gold, one soft shadow, a gold hairline ornament */
@@ -707,6 +709,14 @@ body.calm #splash *{animation-duration:.01s!important;animation-delay:0s!importa
 :root body .how div{transform:none!important;border-radius:12px}
 :root body .perk,:root body .land,:root body .preview{border-radius:12px}
 :root body .perk.sel,:root body .land.sel{transform:scale(1.02)}
+/* mobile overflow guard: long unbroken names/words wrap instead of pushing content off the right edge
+   (sheets and dialogs only scroll vertically, so anything wider than the screen could not be reached) */
+.ov,.sheet,#coach,#toast{overflow-wrap:break-word}
+.lbt{table-layout:fixed}
+.lbt td:nth-child(2){overflow-wrap:anywhere;word-break:break-word}
+.lbt td:last-child{width:64px;white-space:nowrap}
+.ov .facts,.ov .grid2,.ov .achs,.ov .gal{min-width:0}
+.ov table{max-width:100%}
 /* clean rounded edges instead of torn-paper ones */
 :root body{--deckle:inset(0 round 16px)}
 :root body .under{display:none}
