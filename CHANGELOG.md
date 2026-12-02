@@ -2,6 +2,13 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.17.0] — 2026-12-02
+### Eklendi
+- **Eser Albümü:** oyunlar arasında kalıcı koleksiyon. Bir eser ilk kez dikildiğinde albüme girer ("Albüme yeni eser" bildirimi). Başarımlar penceresinin altında 12 eserin hepsi görünür; bulunmayanlarda hangi kartta (ve hangi ülkede) çıktığı ipucu olarak yazar. Başlık ekranındaki Başarımlar butonu albüm sayısını da gösterir.
+### Düzeltildi
+- **Mobilde sağa taşan bölüm:** skor tablosunda boşluksuz uzun bir isim (ör. e-posta biçimli ad) tabloyu ekrandan geniş açıyordu; skor sütunu sağda kalıyor, pencere yalnızca dikey kaydığı için ulaşılamıyordu. Uzun isimler ve lakaplar artık satır kırıyor, skor sütunu sabit genişlikte. Tüm pencere ve kartlarda uzun kelimeler kırılıyor.
+- Rehber (ipucu) kutusu açılırken animasyonu yüzünden bir an ekranın sağına kayıyordu; artık yerinde, ortalı açılıyor.
+
 ## [3.16.0] — 2026-12-01
 ### Eklendi
 - **Anadolu eserleri:** Anadolu'da da kararlar kalıcı eser bırakıyor: Kırkpınar Güreş Arenası (uluslararası güreş turnuvası), Ebru Sanat Evi (dev ebru rekor denemesi) ve Dostluk Çeşmesi (kırk yıllık dostluk antlaşması). Toplam eser sayısı 12.

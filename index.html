@@ -462,7 +462,9 @@ body.cine #panel,body.cine #hud,body.cine #coach{opacity:0;pointer-events:none;t
 :root body .ihand{font:700 16px/1.4 var(--body)!important;color:var(--coral)}
 :root body #toast{font:700 16px/1.35 var(--body);font-style:normal;padding:12px 18px;border-radius:12px;transform:translate(-50%,-10px) scale(.96);clip-path:none}
 :root body #toast.on{transform:translate(-50%,0) scale(1)}
-:root body #coach{transform:translateX(-50%);border-radius:12px;padding:14px 16px}
+:root body #coach{transform:translateX(-50%);border-radius:12px;padding:14px 16px;animation:coachIn .4s var(--pop)}
+/* the coach is centred with translateX(-50%): its entrance must keep that, or it pops in half off the right edge */
+@keyframes coachIn{from{transform:translateX(-50%) translateY(8px) scale(.92);opacity:0}}
 :root body #coach p{font:600 15.5px/1.45 var(--body);font-style:normal;letter-spacing:0}
 :root body .opt,:root body .mv b{font-weight:600}
 /* clean logo: two lines, ivory over gold, one soft shadow, a gold hairline ornament */
@@ -707,6 +709,14 @@ body.calm #splash *{animation-duration:.01s!important;animation-delay:0s!importa
 :root body .how div{transform:none!important;border-radius:12px}
 :root body .perk,:root body .land,:root body .preview{border-radius:12px}
 :root body .perk.sel,:root body .land.sel{transform:scale(1.02)}
+/* mobile overflow guard: long unbroken names/words wrap instead of pushing content off the right edge
+   (sheets and dialogs only scroll vertically, so anything wider than the screen could not be reached) */
+.ov,.sheet,#coach,#toast{overflow-wrap:break-word}
+.lbt{table-layout:fixed}
+.lbt td:nth-child(2){overflow-wrap:anywhere;word-break:break-word}
+.lbt td:last-child{width:64px;white-space:nowrap}
+.ov .facts,.ov .grid2,.ov .achs,.ov .gal{min-width:0}
+.ov table{max-width:100%}
 /* clean rounded edges instead of torn-paper ones */
 :root body{--deckle:inset(0 round 16px)}
 :root body .under{display:none}
@@ -1399,7 +1409,9 @@ const Sim = (() => {
   function replay(seed, perk, turns, land) { const G = create(seed, perk, land); for (const T of turns) { const { cards } = beginTurn(G); for (let i = 0; i < cards.length && !G.over; i++) choose(G, cards[i], (T.c || [])[i] || 0); if (G.over) break; Object.assign(G.alloc, T.a || {}); resolve(G, T.m || 'geri'); if (G.over) break; } return G; }
   function score(G) { const v = G.v; return Math.max(0, Math.round((G.missionsDone || 0) * 40 + G.appr * 2 + v.econ + v.rep + v.tech + v.health + v.stab + G.duelWins * 15 + (G.term - 1) * 150 + G.t * 8 + (G.over === 'efsane' ? 300 : 0))); }
 
-  return { dailyRule, MATRIX, TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, PERS, LANDS, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
+  // which card (and land) can leave each lasting landmark: used for the album's hints
+  const markSources = () => { const m = {}; for (const c of EV) for (const o of c.opts || []) if (o.build && !m[o.build]) m[o.build] = { title: c.title, land: c.land || null }; return m; };
+  return { markSources, dailyRule, MATRIX, TERM_LEN, MAX_TERMS, MIN, MINN, TRAITS, RCARDS, MOVES, PERKS, VNAMES, PERS, LANDS, create, preview, beginTurn, choose, canAfford, duelView, resolve, intelReport, score, sumA, poll, replay };
 })();
 
 // =====================================================================
@@ -2473,7 +2485,7 @@ const Game = (() => {
         ${run ? `<button class="btn big resume" id="resume"><b>▶ Kaldığın yerden devam</b><small>${esc(Sim.preview(run.seed).core)} · Tur ${run.turns.length + 1}</small></button>` : ''}
         <button class="btn big ${run ? 'ghost' : ''}" id="go"><b>Göreve Başla</b><small id="prev"></small></button>
         <div class="row2"><button class="btn ghost dly" id="daily">📅 Günün Ülkesi<small>${(() => { const r = Sim.dailyRule(dailySeed()); return r ? r.i + ' ' + r.n : ''; })()}</small></button><button class="btn ghost" id="tLB">🏆 Skorlar</button></div>
-        <div class="row2"><button class="btn ghost" id="tGal">📚 Galeri <small>${(meta.gallery || []).length}</small></button><button class="btn ghost" id="tAch">🏅 Başarımlar <small>${Object.keys(meta.ach || {}).length}/${ACH.length}</small></button></div>
+        <div class="row2"><button class="btn ghost" id="tGal">📚 Galeri <small>${(meta.gallery || []).length}</small></button><button class="btn ghost" id="tAch">🏅 Başarımlar <small>${Object.keys(meta.ach || {}).length}/${ACH.length} · 🏗️ ${Object.keys(meta.marks || {}).length}/${Object.keys(World.MARKS).length}</small></button></div>
       </div>
       <details class="custom" id="custom"><summary><span>⚙ Ülkeni özelleştir</span><em id="csum">${curLand} · ${esc(curPerk)}</em></summary>
         <label class="lbl" for="seed">Ülke tohumu <small>· aynı tohum = aynı ülke</small></label>
@@ -2485,7 +2497,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.16</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.17</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2895,7 +2907,15 @@ const Game = (() => {
   function showAch() {
     Sound.play('click'); const got = meta.ach || {};
     modal(`<div class="mtop"><h3>Başarımlar · ${Object.keys(got).length}/${ACH.length}</h3><button class="x" aria-label="Kapat">✕</button></div><p class="hint">Her başarım +3 miras puanı verir.</p>
-      <div class="achs">${ACH.map(a => `<div class="ach ${got[a.id] ? 'on' : ''}"><i>${got[a.id] ? a.i : '🔒'}</i><b>${a.n}</b><small>${a.d}</small></div>`).join('')}</div>`);
+      <div class="achs">${ACH.map(a => `<div class="ach ${got[a.id] ? 'on' : ''}"><i>${got[a.id] ? a.i : '🔒'}</i><b>${a.n}</b><small>${a.d}</small></div>`).join('')}</div>
+      ${markAlbum()}`);
+  }
+  // Eser albümü: every lasting landmark ever raised, across all runs; missing ones show where to look
+  function markAlbum() {
+    const have = meta.marks || {}, src = Sim.markSources(), keys = Object.keys(World.MARKS);
+    const where = k => { const s = src[k]; if (!s) return ''; const L = s.land && Sim.LANDS[s.land]; return `${L ? L.icon + ' ' + L.name + ' · ' : ''}"${esc(s.title)}" kartı`; };
+    return `<div class="lbl" style="margin-top:16px">🏗️ Eser Albümü · ${keys.filter(k => have[k]).length}/${keys.length}</div><p class="hint" style="margin:0 0 8px">Kararların adaya bıraktığı kalıcı eserler. Bulmadıklarının ipucu altta.</p>
+      <div class="achs albm">${keys.map(k => have[k] ? `<div class="ach on"><i>${World.MARK_ICON[k]}</i><b>${World.MARKS[k]}</b><small>${where(k)}</small></div>` : `<div class="ach"><i>❔</i><b>Keşfedilmedi</b><small>${where(k)}</small></div>`).join('')}</div>`;
   }
   const END_ICON = { secim: '🗳️', darbe: '🪖', devrim: '🔥', iflas: '🕸️', efsane: '👑' };
   function showGallery() {
@@ -2951,7 +2971,8 @@ const Game = (() => {
     $('#bIntel').onclick = showIntel; $('#bCab').onclick = showCabinet;
     $('#bSet').onclick = showSettings; applySettings();
     World.onMonument = (k, name) => { toast(`🏛️ Anıt dikildi: ${name}!`, 3500); buzz([30, 30, 30]); };
-    World.onLandmark = (k, name, ic) => { toast(`${ic} Yeni eser: ${name}`, 3200); buzz([20, 40, 20]); };
+    World.onLandmark = (k, name, ic) => { const fresh = !(meta.marks || {})[k]; meta.marks = Object.assign({}, meta.marks, { [k]: (meta.marks || {})[k] || Date.now() }); saveMeta();
+      toast(`${ic} ${fresh ? 'Albüme yeni eser' : 'Yeni eser'}: ${name}`, 3200); buzz([20, 40, 20]); };
     $('#bBig').onclick = () => { if ([0, 1, 3].includes(curPhase) && el.ov.hidden) bigPicture(); else toast('Büyük resme bu aşamada bakamazsın.'); };
     title(); splash();
   }
