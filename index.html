@@ -717,6 +717,30 @@ body.calm #splash *{animation-duration:.01s!important;animation-delay:0s!importa
 .lbt td:last-child{width:64px;white-space:nowrap}
 .ov .facts,.ov .grid2,.ov .achs,.ov .gal{min-width:0}
 .ov table{max-width:100%}
+/* v3.18 landscape phones: island on the left, HUD above it, cards docked as a full-height column on the right */
+@media (orientation:landscape) and (max-height:600px) and (min-aspect-ratio:13/10){
+  #hud{right:auto;width:50vw;box-sizing:border-box;align-items:stretch;padding-right:8px;gap:6px}
+  .hbtns{gap:4px} .hbtns button{width:34px;height:34px;font-size:14px}
+  #hud>*{max-width:none}
+  #hud .stats{margin-top:4px}
+  .st small{display:none}
+  #panel{left:auto;top:0;width:50vw;align-items:stretch;padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) 6px}
+  .sheetw{max-width:none;display:flex;flex-direction:column;justify-content:flex-end;max-height:100%}
+  .sheet{max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:12px 14px}
+  .banner{height:64px;margin:-12px -14px 8px}
+  .card h2{font-size:19px}
+  .opt{min-height:42px}
+  #pban{left:25vw}
+  #coach{left:75vw;width:min(330px,calc(50vw - 24px))}
+  #overlay,#modal{padding-top:8px;padding-bottom:8px}
+  .ov{max-height:calc(100dvh - 16px)}
+  .tmenu .hero{height:96px}
+  #panel{box-sizing:border-box}
+  .icer .seal{width:58px;height:58px;font-size:28px;margin:0 auto 6px}
+  .icer h2{font-size:26px!important}
+  .icer .plaque{margin:2px 0 8px;padding:6px 12px;font-size:15px}
+  .ov.intro p{font-size:14px;margin-bottom:6px}
+}
 /* clean rounded edges instead of torn-paper ones */
 :root body{--deckle:inset(0 round 16px)}
 :root body .under{display:none}
@@ -2149,8 +2173,10 @@ const World = (() => {
   // ---------- camera / input ----------
   function resize() {
     const w = innerWidth, h = innerHeight, asp = w / h; R.setSize(w, h, false); C.aspect = asp; C.fov = asp < 1 ? 50 : 38;
-    const hf = Math.atan(Math.tan(C.fov * Math.PI / 360) * asp); cam.baseR = Math.max(24, 10.2 / Math.sin(hf));
-    C.setViewOffset(w, h, 0, h * (asp < 1 ? .15 : .07), w, h); C.updateProjectionMatrix();
+    // phone held sideways: the cards dock on the right half, so the island is framed in the left half
+    const side = asp > 1.3 && h < 600, fit = side ? asp * .5 : asp;
+    const hf = Math.atan(Math.tan(C.fov * Math.PI / 360) * fit); cam.baseR = Math.max(24, 10.2 / Math.sin(hf));
+    C.setViewOffset(w, h, side ? w * .25 : 0, h * (asp < 1 ? .15 : side ? .02 : .07), w, h); C.updateProjectionMatrix();
     if (cam.focus == null) cam.goal.r = cam.baseR * (cam.goal.r / Math.max(1, cam.baseR) > 0 ? 1 : 1);
   }
   function pick(x, y) { const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, C); const h = ray.intersectObjects(hit, false); return h.length ? h[0].object.userData.k : null; }
@@ -2497,7 +2523,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.17</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.18</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });

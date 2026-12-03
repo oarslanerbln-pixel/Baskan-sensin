@@ -2,6 +2,10 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## [3.18.0] — 2026-12-03
+### Değişti
+- **Yatay ekran düzeni:** telefon yan tutulunca ekran ikiye bölünüyor: ada ve üst bilgi çubuğu solda, kartlar sağda tam boy bir sütunda. Kamera adayı sol yarıya ortalıyor; kartlar artık üst çubuğun üstüne binmiyor. Kart görseli, açılış sunumu ve üst çubuk butonları alçak ekrana göre küçülüyor; rehber kutusu kart sütununun üstünde açılıyor. Dikey ekran değişmedi.
+
 ## [3.17.0] — 2026-12-02
 ### Eklendi
 - **Eser Albümü:** oyunlar arasında kalıcı koleksiyon. Bir eser ilk kez dikildiğinde albüme girer ("Albüme yeni eser" bildirimi). Başarımlar penceresinin altında 12 eserin hepsi görünür; bulunmayanlarda hangi kartta (ve hangi ülkede) çıktığı ipucu olarak yazar. Başlık ekranındaki Başarımlar butonu albüm sayısını da gösterir.
