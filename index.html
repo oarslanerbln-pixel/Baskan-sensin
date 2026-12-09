@@ -745,6 +745,28 @@ body.calm #splash *{animation-duration:.01s!important;animation-delay:0s!importa
 :root body{--deckle:inset(0 round 16px)}
 :root body .under{display:none}
 @media (prefers-reduced-motion:reduce){:root body .btn::after{animation:none!important}}
+
+/* v3.19 readability pass — driven by tools/visual_audit.mjs (min 12px text, ≥44px taps, WCAG contrast) */
+:root body .bl{font-size:12.5px}
+:root body .bl .lv,:root body .bl .ic{font-size:12px}
+:root body .mm{font-size:12px}
+:root body .teaRow{font-size:12px}
+:root body .rc .front .ctr{font-size:12px}
+:root body .mrow{font-size:12.5px}
+:root body #hTurn{font-size:12.5px}
+:root body .st small{font-size:11px;letter-spacing:.02em}
+:root body .h{font-size:12.5px}
+:root body .h.n{color:#ff9a87}
+:root body .h.p{color:#8fe08a}
+:root body #phase li.on{background:#b9472b!important;color:#fff}
+:root body .hbtns button{width:44px;height:44px;font-size:18px}
+:root body .cls{font-size:12px}
+:root body #pban .pk{font-size:12px}
+:root body .tmenu .tset{width:44px;height:44px}
+@media (orientation:landscape) and (max-height:600px){
+  :root body .hbtns button{width:40px;height:40px;position:relative}
+  :root body .hbtns button::after{content:"";position:absolute;inset:-4px}
+}
 </style>
 
 <canvas id="c" aria-label="Ülke dioraması"></canvas>
@@ -2523,7 +2545,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.18</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.19</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
