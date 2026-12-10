@@ -1563,14 +1563,30 @@ const Sound = (() => {
 
 // ---------- Narrator: the device's Turkish voice through the Web Speech API (optional, only if one exists) ----------
 const Voice = (() => {
-  let tr = null; const synth = window.speechSynthesis;
+  // Narrator. Lines rendered ahead of time with Gemini TTS (tools/gen_voice.mjs) live in assets/vo/<hash>.mp3;
+  // any line without a file (a random country or minister name inside a sentence) is read by the device's Turkish voice.
+  let tr = null, pack = null, cur = null, seq = 0, vol = .9; const synth = window.speechSynthesis, VO = 'assets/vo/';
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^tr/i.test(v.lang)); tr = vs.find(v => /Yelda|Google|Natural|Neural|Premium|Enhanced/i.test(v.name)) || vs[0] || null; };
   if (synth) { pickVoice(); synth.addEventListener && synth.addEventListener('voiceschanged', pickVoice); }
-  const clean = h => String(h).replace(/<[^>]+>/g, ' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+  const clean = h => String(h).replace(/<[^>]+>/g, ' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+  const hash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+  try { fetch(VO + 'index.json').then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.lines)) pack = new Set(j.lines); }).catch(() => { }); } catch (e) { }
+  const has = t => !!pack && pack.has(hash(t));
+  const say = t => new Promise(res => { if (!synth || !tr) return res(); try { const u = new SpeechSynthesisUtterance(t); u.voice = tr; u.lang = tr.lang; u.rate = 1.02; u.pitch = 1; u.volume = vol; u.onend = u.onerror = () => res(); synth.speak(u); setTimeout(res, 400 + t.length * 120); } catch (e) { res(); } });
+  const play = t => new Promise(res => { const a = new Audio(VO + hash(t) + '.mp3'); a.volume = vol; cur = a; const miss = () => { pack.delete(hash(t)); if (cur === a) say(t).then(res); else res(); }; a.onended = () => res(); a.onerror = miss; const p = a.play(); if (p && p.catch) p.catch(miss); });
+  function stop() { seq++; if (cur) { try { cur.pause(); } catch (e) { } cur = null; } try { synth && synth.cancel(); } catch (e) { } }
   return {
-    available: () => !!tr,
-    speak(html) { if (!synth || !tr) return; try { synth.cancel(); const u = new SpeechSynthesisUtterance(clean(html)); u.voice = tr; u.lang = tr.lang; u.rate = 1.02; u.pitch = 1; synth.speak(u); } catch (e) { } },
-    stop() { try { synth && synth.cancel(); } catch (e) { } }
+    available: () => !!tr || !!(pack && pack.size),
+    studio: () => !!(pack && pack.size),
+    has: t => has(clean(t)),
+    volume(v) { vol = Math.max(0, Math.min(1, v)); if (cur) cur.volume = vol; },
+    // parts: one string or a list read one after another. With studio lines present, a short part that has no
+    // file (a name, a country) is left out instead of switching to the device voice mid-scene.
+    async speak(parts) {
+      stop(); const my = seq; const list = (Array.isArray(parts) ? parts : [parts]).map(clean).filter(Boolean), any = list.some(has);
+      for (const t of list) { if (my !== seq) return; if (has(t)) await play(t); else if (!(any && t.length < 45)) await say(t); if (my !== seq) return; await wait(any ? 260 : 0); }
+    },
+    stop
   };
 })();
 
@@ -2281,7 +2297,7 @@ const Game = (() => {
       <div class="srow"><span>🖼️ Grafik</span><div class="seg s4" data-k="gfx" data-str="1"><button data-v="auto">Oto</button><button data-v="low">Düşük</button><button data-v="mid">Orta</button><button data-v="high">Yüksek</button></div></div>
       <p class="hint" id="sGfx"></p>
       <div class="srow"><span>🗣️ Anlatıcı</span><div class="seg s4" data-k="voice" data-str="1"><button data-v="off">Kapalı</button><button data-v="intro">Açılış</button><button data-v="all">Her kart</button></div></div>
-      <p class="hint">${Voice.available() ? 'Anlatıcı bu cihazın Türkçe sesini kullanır. Karakterler kendi mırıltılarıyla konuşur.' : 'Bu cihazda Türkçe anlatıcı sesi bulunamadı; karakterler yine de mırıltılarıyla konuşur.'}</p>
+      <p class="hint">${Voice.studio() ? 'Anlatıcı stüdyo sesiyle (Gemini) okur; ses kaydı olmayan isimleri cihazın Türkçe sesi tamamlar. Karakterler kendi mırıltılarıyla konuşur.' : Voice.available() ? 'Anlatıcı bu cihazın Türkçe sesini kullanır. Karakterler kendi mırıltılarıyla konuşur.' : 'Bu cihazda Türkçe anlatıcı sesi bulunamadı; karakterler yine de mırıltılarıyla konuşur.'}</p>
       <div class="srow"><span>📳 Titreşim</span><div class="seg" data-k="haptic"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
       <div class="srow"><span>🧪 Test: Anadolu açık</span><div class="seg" data-k="testLand"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
       <div class="srow"><span>🧭 Rehber</span><button class="btn ghost" id="sTour" style="min-height:38px;padding:6px 14px;font-size:15px">Yeniden göster</button></div>
@@ -2593,7 +2609,7 @@ const Game = (() => {
       const speaker = c.who && G.min[c.who] ? G.min[c.who].name : c.rival != null && G.rivals[c.rival] ? G.rivals[c.rival].leader : null;
       if (speaker) setTimeout(() => Sound.babble(speaker, 8), 350);
       if (c.opts.length === 2 && c.kind !== 'news') enableSwipe(s);
-      if (SET().voice === 'all') setTimeout(() => Voice.speak(`${c.title}. ${s.querySelector('.card p') ? s.querySelector('.card p').textContent : ''}`), speaker ? 1300 : 400);
+      if (SET().voice === 'all') setTimeout(() => Voice.speak([c.title, s.querySelector('.card p') ? s.querySelector('.card p').textContent : '']), speaker ? 1300 : 400);
       if (c.kind === 'coup') { buzz([80, 40, 80, 40, 140]); Sound.play('alarm'); flash('#ff2030', .5); hudShake(); World.coup(); Sound.setMood('tense'); }
       s.querySelectorAll('.opt').forEach(b => b.onclick = async () => {
         s.querySelectorAll('.opt').forEach(x => x.disabled = true); b.classList.add('picked'); Sound.play('stamp'); Voice.stop();
@@ -2877,7 +2893,7 @@ const Game = (() => {
       const show = () => {
         Sound.play('fwip');
         const mi = i - cabFrom; if (mi >= 0 && mi < 6) setTimeout(() => Sound.babble(G.min[Sim.MIN[mi].k].name, 6), 450);
-        if (sayIntro) setTimeout(() => { const sl = el.ov.querySelector('.islide'); if (sl) Voice.speak([...sl.querySelectorAll('h2, .plaque, p, .role, .facts div>span:last-child')].map(e => e.textContent).join('. ')); }, mi >= 0 && mi < 6 ? 1300 : 300);
+        if (sayIntro) setTimeout(() => { const sl = el.ov.querySelector('.islide'); if (sl) Voice.speak([...sl.querySelectorAll('h2, .plaque, p, .role, .facts div>span:last-child')].map(e => e.matches('.facts span') ? (e.lastChild && e.lastChild.nodeType === 3 ? e.lastChild.textContent : '') : e.textContent)); }, mi >= 0 && mi < 6 ? 1300 : 300);
         el.ov.innerHTML = `<div class="ov intro"><div class="islide" key="${i}">${slides[i]}</div><div class="inav"><button class="lnk" id="iSkip">Atla</button><span class="dots">${slides.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</span><button class="btn" id="iNext">${i === slides.length - 1 ? 'Başla!' : 'İleri →'}</button></div></div>`;
         $('#iSkip').onclick = e => { e.stopPropagation(); done(); };
         el.ov.querySelector('.ov').onclick = e => { if (e.target.closest('#iSkip')) return; Sound.play('click'); if (++i >= slides.length) done(); else show(); };

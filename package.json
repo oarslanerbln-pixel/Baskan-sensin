@@ -12,6 +12,8 @@
     "balance": "node tools/balance.mjs --n 1000",
     "balance:check": "node tools/balance.mjs --n 300 --assert",
     "balance:cards": "node tools/balance.mjs --n 300 --cards",
+    "voice": "node tools/gen_voice.mjs",
+    "voice:dry": "node tools/gen_voice.mjs --dry",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
     "app:web": "node tools/build_app.mjs",
     "app:sync": "node tools/build_app.mjs && npx cap sync",
