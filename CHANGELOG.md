@@ -2,6 +2,15 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) temellidir; sürümler oyundaki `sürüm` etiketiyle aynıdır.
 
+## 3.21 — Klas görünüm
+- Arayüzdeki emoji ikonlar (üst bant, göstergeler, ana menü) ince altın çizgi ikonlarla değişti.
+- Üst bant, kartlar ve pencereler çift ince altın çerçeve aldı; göstergeler kutu yerine ince ayraçlı açık bir şerit oldu.
+- Butonlar daha sakin, saten altın; ikincil butonlar çerçeveli plaka. Etiketlerde geniş harf aralığı.
+- Ana menü: logo altında süs çizgisi, istatistikler ayraçlı şerit.
+- Açılış koyu kırmızı kadife perdeyle yeniden yapıldı: dönen ışık huzmesi, gezen spot ışıklar, yükselen altın tozlar, nabız atan amblem, yukarıdan çarpan harfler, parlayan altın logo ve yemin anında ışık patlaması.
+- Tüm etiketler en az 12 px.
+- Anlatıcı altyapısı: Gemini TTS ile önceden üretilen sesleri çalar (`npm run voice`), ses dosyası yoksa cihaz sesine düşer. Ses dosyaları henüz eklenmedi.
+
 ## [3.18.0] — 2026-12-03
 ### Değişti
 - **Yatay ekran düzeni:** telefon yan tutulunca ekran ikiye bölünüyor: ada ve üst bilgi çubuğu solda, kartlar sağda tam boy bir sütunda. Kamera adayı sol yarıya ortalıyor; kartlar artık üst çubuğun üstüne binmiyor. Kart görseli, açılış sunumu ve üst çubuk butonları alçak ekrana göre küçülüyor; rehber kutusu kart sütununun üstünde açılıyor. Dikey ekran değişmedi.

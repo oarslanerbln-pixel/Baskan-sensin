@@ -2,7 +2,7 @@
 // Builds the store-app web bundle in www/: the same single-file game, with three.js served from the app
 // itself instead of the CDN, and the Google Fonts it uses self-hosted from @fontsource (latin + latin-ext,
 // which covers Turkish), so the app starts and looks the same offline. Run before `npx cap sync`.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync, cpSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), www = resolve(root, 'www');
@@ -25,4 +25,7 @@ html = html.replace(CDN, '<script src="three.min.js"></script>').replace(/<link 
 if (!/^<!doctype html>/i.test(html.trimStart())) html = '<!doctype html>\n<html lang="tr"><head><meta charset="utf-8">\n' + html + '\n</body></html>';
 writeFileSync(resolve(www, 'index.html'), html);
 copyFileSync(resolve(root, 'node_modules/three/build/three.min.js'), resolve(www, 'three.min.js'));
+// narrator voice-over (tools/gen_voice.mjs), played from assets/vo/ next to the page
+const vo = resolve(root, 'assets/vo');
+if (existsSync(vo)) cpSync(vo, resolve(www, 'assets/vo'), { recursive: true, filter: f => !/[\\/]_sample-/.test(f) });
 console.log('www/ ready:', (html.length / 1024).toFixed(0) + ' KB index.html + three.min.js');
