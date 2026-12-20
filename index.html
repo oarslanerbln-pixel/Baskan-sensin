@@ -834,6 +834,12 @@ body.calm #splash .fxl,body.calm #splash .pulse{display:none}
 .pimg .pm{position:absolute;right:-3px;bottom:-3px;font-style:normal;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .playskip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:9px 18px;font:700 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--plum);background:rgba(20,33,61,.55);backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(212,175,106,.5);animation:lnIn .5s ease-out}
 #panel.playing{pointer-events:none}
+.card.crisis{box-shadow:inset 0 0 0 2px rgba(217,72,59,.75)}
+.card.crisis h2{color:#ff8a76}
+.ticker{margin:-4px -4px 10px;overflow:hidden;white-space:nowrap;background:#c62f22;color:#fff;font:800 12px var(--body);letter-spacing:.12em;border-radius:6px;padding:5px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 9s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+body.calm .ticker span{animation:none;padding-left:8px}
 /* v3.19 readability pass — driven by tools/visual_audit.mjs (min 12px text, ≥44px taps, WCAG contrast) */
 :root body .bl{font-size:12.5px}
 :root body .bl .lv,:root body .bl .ic{font-size:12px}
@@ -4845,6 +4851,45 @@ const Sim = (() => {
     const tr = pick(G.rng, Object.keys(TRAITS)); const pool = NAMES[k].filter(n => n !== exclude);
     return { name: pick(G.rng, pool), face: FACES[k], trait: tr, loy: 62 + TRAITS[tr].loy + ri(G.rng, -4, 6), demand: 1, fresh: true };
   }
+  // "SON DAKİKA": tension builds each turn; when it boils over (and no crisis in the last 3 turns) one eligible crisis comes.
+  const CRISES = [
+    /*@content:crises*/
+    { id: 'skandal', when: G => true, make: G => { const k = pick(G.rng, ['eko', 'dis', 'egi', 'sag']), M = G.min[k], how = pick(G.rng, ['adına kayıtlı 40 metrelik bir yatla', 'yeğenine verilen ihalenin ses kaydıyla', 'bakanlık bütçesiyle aldığı altın kaplı bir masayla']);
+      return { kind: 'crisis', who: k, art: '📸', title: `Skandal: ${M.name}`, text: `${MINN[k]} Bakanı ${M.name}, ${how} manşetlerde. Muhalefet istifa istiyor, gazeteciler kapıda.`, opts: [
+        { l: 'Görevden al', fx: { appr: 3, rep: 1 }, loyAll: -5, run: G => { replaceMin(G, k); return `${M.name} gitti. Kabine tedirgin ama halk memnun.`; } },
+        { l: 'Arkasında dur', fx: { appr: -3 }, loy: { [k]: 15 }, d: { in: 2, p: .45, fx: { appr: -6, stab: -3 }, msg: `${M.name} skandalının ikinci kaydı çıktı. Bu sefer şarkı da söylüyor.`, art: '🎙️' } },
+        { l: 'Haberi örtbas et', fx: { cash: -2 }, ch: { p: G => clamp(.3 + G.v.intel / 150, .3, .8), w: { fx: {}, m: 'Haber ertesi gün unutuldu. Gazeteler kedi videosuna döndü.' }, f: { fx: { appr: -7, stab: -3, rep: -2 }, m: 'Örtbas da ortaya çıktı. Şimdi iki skandal var.' } } }] }; } },
+    { id: 'darbesoylenti', when: G => ['sav', 'ist'].some(k => G.min[k].loy < 55), make: G => { const k = ['sav', 'ist'].sort((a, b) => G.min[a].loy - G.min[b].loy)[0], M = G.min[k];
+      return { kind: 'crisis', who: k, art: '🪖', title: 'Darbe Söylentisi', text: `Kulislerde ${M.name} (${MINN[k]}) etrafında gizli toplantılar yapıldığı konuşuluyor. Tank paletlerinde yeni boya var.`, opts: [
+        { l: 'Komuta kademesini değiştir', fx: { mil: -5, rep: -2, stab: 2 }, run: G => { replaceMin(G, k); return `${M.name} emekliye ayrıldı. Yerine gelen bakan çok heyecanlı.`; } },
+        { l: 'Maaşlara zam yap', fx: { cash: -3 }, loy: { [k]: 22 } },
+        { l: 'Söylentiye kulak asma', fx: { appr: 1 }, loy: { [k]: -12 }, d: { in: 2, p: .5, fx: { stab: -5, unrest: 4 }, msg: `${M.name}'in ordu karargâhında "rutin" bir tatbikat yaptığı ortaya çıktı. Pek rutin değildi.`, art: '🚨' } }] }; } },
+    { id: 'sinirolay', when: G => G.rivals.some(r => r.rel < 0), make: G => { const i = G.rivals.reduce((b, r, j) => r.rel < G.rivals[b].rel ? j : b, 0), R = G.rivals[i];
+      return { kind: 'crisis', rival: i, art: '🐐', title: `Sınırda Olay: ${R.name}`, text: `${R.name} askerleri bir keçiyi kovalarken sınırı 300 metre geçti. Keçi bizim tarafta otlamaya devam ediyor.`, opts: [
+        { l: 'Resmi protesto notası', fx: { rep: 1 }, run: () => { R.rel = clamp(R.rel - 5, -100, 100); return `${R.leader} notayı aldı, keçiyi istedi.`; } },
+        { l: 'Sınıra birlik gönder', fx: { hard: -1, mil: 2, appr: 2, rep: -2 }, run: () => { R.rel = clamp(R.rel - 15, -100, 100); return 'İki ordu keçinin iki yanında nöbet tutuyor. Keçi memnun.'; } },
+        { l: 'Keçiyi hediyeyle iade et', fx: { cash: -1, appr: -1 }, run: () => { R.rel = clamp(R.rel + 12, -100, 100); return `Keçi kurdeleyle iade edildi. ${R.leader} duygulandı.`; } }] }; } },
+    { id: 'protesto', when: G => G.v.unrest > 38 || G.appr < 45, make: G => ({ kind: 'crisis', art: '📣', title: 'Meydanlar Doldu', text: 'Binlerce kişi meydanda. Pankartlarda "Hesap ver!" ve "Simit fiyatı ne olacak?" yazıyor.', opts: [
+        { l: 'Meydana çık, konuş', fx: { cash: -1 }, ch: { p: G => clamp(G.appr / 90, .25, .85), w: { fx: { appr: 4, unrest: -8 }, m: 'Konuşman alkışlandı. Biri simit bile uzattı.' }, f: { fx: { appr: -4, unrest: 3 }, m: 'Mikrofon çalışmadı. Yuhalandın, sessizce.' } } },
+        { l: 'Polis dağıtsın', fx: { unrest: -10, rep: -3 }, d: { in: 2, fx: { appr: -5 }, msg: 'Meydandaki görüntüler dünya basınında. Halk kırgın.', art: '📺' } },
+        { l: 'Ücretsiz konser düzenle', fx: { cash: -2, unrest: -4, appr: 2 } }] }) },
+    { id: 'borsa', when: G => G.t > 3, make: G => ({ kind: 'crisis', art: '📉', title: 'Borsa Çöktü', text: 'Borsa bir günde %18 düştü. Sebep belirsiz; bir analist "kahin ahtapot öyle dedi" diyor.', opts: [
+        { l: 'Bankaları kurtar', fx: { cash: -3, econ: 4 } },
+        { l: 'Bırak düşsün', fx: { econ: -6, cash: 1 }, d: { in: 3, fx: { econ: 4 }, msg: 'Piyasa kendini toparladı. Ahtapot yeni tahminini açıkladı.', art: '🐙' } },
+        { l: 'Yabancı spekülatörleri suçla', fx: { appr: 2, rep: -3, econ: -2 } }] }) },
+    { id: 'sizinti', when: G => G.t > 4, make: G => ({ kind: 'crisis', art: '🗂️', title: 'Gizli Belgeler Sızdı', text: 'Başkanlığın gizli planları internete düştü. En çok konuşulan madde: "Pazartesi tatil planı".', opts: [
+        { l: 'Yalanla', ch: { p: .5, w: { fx: { appr: 1 }, m: 'Halk inandı. Belgelerin "taslak" olduğu kabul edildi.' }, f: { fx: { appr: -5, rep: -2 }, m: 'Belgelerin altında senin imzan çıktı.' } } },
+        { l: 'Açıkça kabul et', fx: { appr: -2, rep: 3, stab: 1 } },
+        { l: 'Rakip ülke hakkında karşı sızıntı', fx: { intel: -5, appr: 2 }, run: G => { const R = G.rivals.reduce((a, r) => r.rel < a.rel ? r : a, G.rivals[0]); R.rel = clamp(R.rel - 12, -100, 100); return `${R.name} hakkındaki belgeler gündemi değiştirdi. ${R.leader} çok kızgın.`; } }] }) },
+    /*@end*/
+  ];
+  function crisisCard(G) {
+    const v = G.v; G.tension = (G.tension || 0) + 1 + Math.max(0, v.unrest) / 25 + (G.appr < 45 ? 1 : 0) + (G.rivals.some(r => r.rel < -20) ? .7 : 0);
+    if (G.t < 3 || G.tension < 5 || G.t - (G.crisisT ?? -9) < 3) return null;
+    const used = G.crUsed || [], pool = CRISES.filter(c => !used.includes(c.id) && c.when(G)); if (!pool.length) { G.crUsed = []; return null; }
+    const c = pick(G.rng, pool); G.crUsed = used.concat(c.id).slice(-4); G.crisisT = G.t; G.tension = 0;
+    const card = c.make(G); card.id = 'cr-' + c.id; addLog(G, `Son dakika: ${card.title}`, 'crisis', 4); return card;
+  }
   function replaceMin(G, k) { G.min[k] = newMinister(G, k, G.min[k].name); const M = G.min[k]; return `Yeni ${MINN[k]} Bakanı: ${M.name} (${TRAITS[M.trait].n}).`; }
 
   const RULES = [
@@ -5044,6 +5089,7 @@ const Sim = (() => {
     // agendaCard can have side effects (a coup protection used up, a minister replaced), so it always wins the slot over a chain card for the same minister
     if (G.t > 1) { const ag = agendaCard(G); if (ag) { for (let j = cards.length - 1; j >= 0; j--) if (ag.who && cards[j].kind === 'chain' && cards[j].who === ag.who) cards.splice(j, 1); cards.push(ag); } }
     if (G.t > 2 && cards.length < 3) { const rc = rivalCard(G) || rivalStory(G); if (rc) cards.push(rc); }
+    { const cr = crisisCard(G); if (cr) cards.unshift(cr); }
     const okLand = e => !e.land || e.land === G.land; let pool = EV.filter(e => okLand(e) && !G.used.includes(e.id)); if (!pool.length) { G.used = []; pool = EV.filter(okLand); }
     const e = pick(G.rng, pool); G.used.push(e.id);
     cards.push({ kind: 'event', ...e, text: typeof e.text === 'function' ? e.text(G) : e.text });
@@ -6186,7 +6232,7 @@ const Game = (() => {
 
   // ---- small UI helpers ----
   const UC = { card: 'var(--mustard)', budget: 'var(--leaf)', duel: 'var(--rose)', result: 'var(--sea)' };
-  const UCK = { chain: 'var(--lilac)', rival: 'var(--rose)', event: 'var(--mustard)', news: 'var(--sea)', coup: 'var(--tomato)', agenda: 'var(--lilac)', proposal: 'var(--leaf)' };
+  const UCK = { chain: 'var(--lilac)', rival: 'var(--rose)', event: 'var(--mustard)', news: 'var(--sea)', coup: 'var(--tomato)', crisis: 'var(--tomato)', agenda: 'var(--lilac)', proposal: 'var(--leaf)' };
   let nextAnim = '';
   function sheetOut(kind = 'out') { const w = el.panel.querySelector('.sheetw'); if (!w || REDUCED) return Promise.resolve(); w.classList.add(kind); return wait(kind === 'flipout' ? 190 : 230); }
   const STATBOX = { cash: 'sCash', appr: 'sAppr', soft: 'sSoft', hard: 'sHard' };
@@ -6340,7 +6386,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.24</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.25</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -6427,8 +6473,8 @@ const Game = (() => {
   function showCard(c) {
     return new Promise(async res => {
       await sheetOut(); Sound.play('card'); if (c.wx) World.weather(c.wx);
-      const kl = c.kind === 'rival' && c.chainName ? `🌍 ${c.chainName}` : c.kind === 'chain' ? `📖 ${c.chainName} · bölüm ${c.step}/3` : { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
-      const cls = { chain: 'Devam Eden', event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
+      const kl = c.kind === 'rival' && c.chainName ? `🌍 ${c.chainName}` : c.kind === 'chain' ? `📖 ${c.chainName} · bölüm ${c.step}/3` : { event: 'Bugünün gündemi', news: 'Gecikmeli sonuç geldi!', coup: 'Olağanüstü durum!', crisis: '🔴 Son dakika', agenda: 'Kabinede kriz', proposal: 'Bakanın bir fikri var', rival: 'Komşudan haber var' }[c.kind] || 'Gündem';
+      const cls = { chain: 'Devam Eden', event: 'Hizmete Özel', news: 'Telgraf', coup: 'Çok Acil', crisis: 'Son Dakika', agenda: 'Gizli', proposal: 'Teklif', rival: 'Diplomatik' }[c.kind] || 'Gizli';
       const evr = `<div class="evr"><span>${esc(G.country.core)} Başkanlık Makamı</span><span>Evrak ${String(G.t).padStart(2, '0')}/${(c.id || c.kind).slice(0, 3).toUpperCase()}</span></div>`;
       const s = sheet(`<div class="card ${c.kind}">${EVENT_ART[c.id] ? `<div class="banner"><img src="${EVENT_ART[c.id]}" alt=""></div>` : ''}${evr}<span class="cls">${cls}</span><div class="kind">${kl}</div><div class="cardtop">${c.rival != null && RIVAL_ART[G.rivals[c.rival].id] ? `<div class="art who"><img class="npcimg" src="${RIVAL_ART[G.rivals[c.rival].id]}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.npc && NPC[c.npc] ? `<div class="art who"><img class="npcimg" src="${NPC[c.npc].img}" alt="" width="68" height="68"><span class="emo">${c.art}</span></div>` : c.who && G.min[c.who] ? `<div class="art who">${portrait(G.min[c.who], c.who, 68, c.kind === 'coup' ? 5 : undefined)}<span class="emo">${c.art}</span></div>` : EVENT_ART[c.id] ? '' : `<div class="art">${c.art}</div>`}<div><h2>${esc(c.title)}</h2>${c.rival != null ? `<div class="npcn">${esc(G.rivals[c.rival].leader)} · ${esc(G.rivals[c.rival].name)}</div>` : c.npc && NPC[c.npc] ? `<div class="npcn">${NPC[c.npc].n} · ${NPC[c.npc].r}</div>` : c.who && G.min[c.who] ? `<div class="npcn">${esc(G.min[c.who].name)} · ${Sim.MINN[c.who]} Bakanı</div>` : ''}</div></div><p>${esc(c.text)}</p>${c.delta ? chips(c.delta) : ''}<div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(o.l)}</span><span class="hs">${hints(o)}</span></button>`).join('')}</div></div>`, 'card', false, UCK[c.kind]);
       if (c.kind === 'news' && c.delta) react(c.delta, 200);
@@ -6437,6 +6483,7 @@ const Game = (() => {
       if (c.opts.length === 2 && c.kind !== 'news') enableSwipe(s);
       if (SET().voice === 'all') setTimeout(() => Voice.speak([c.title, s.querySelector('.card p') ? s.querySelector('.card p').textContent : '']), speaker ? 1300 : 400);
       if (c.kind === 'coup') { buzz([80, 40, 80, 40, 140]); Sound.play('alarm'); flash('#ff2030', .5); hudShake(); World.coup(); Sound.setMood('tense'); }
+      if (c.kind === 'crisis') { buzz([60, 40, 60]); Sound.play('alarm'); flash('#ff3020', .35); hudShake(); Sound.setMood('tense'); const tk = document.createElement('div'); tk.className = 'ticker'; tk.innerHTML = `<span>SON DAKİKA · ${esc(c.title)} · SON DAKİKA · ${esc(c.title)} · </span>`; s.querySelector('.card').prepend(tk); }
       s.querySelectorAll('.opt').forEach(b => b.onclick = async () => {
         s.querySelectorAll('.opt').forEach(x => x.disabled = true); b.classList.add('picked'); Sound.play('stamp'); Voice.stop();
         const st = document.createElement('div'); st.className = 'mstamp'; st.textContent = c.kind === 'news' ? 'Görüldü' : c.kind === 'coup' ? 'Emir verildi!' : 'Onaylandı!'; s.appendChild(st);
@@ -6444,7 +6491,7 @@ const Game = (() => {
         if (c.kind === 'news') { res(); return; }
         if (r.good === true) Sound.play('good'); else if (r.good === false) Sound.play('bad');
         const played = await playOutcome(c, c.opts[+b.dataset.i], r); World.sync(G);
-        if (c.kind === 'coup') Sound.setMood('calm');
+        if (c.kind === 'coup' || c.kind === 'crisis') Sound.setMood('calm');
         const lbl = r.good === true ? 'Şans yüzüne güldü' : r.good === false ? 'Eyvah' : 'Karar verildi';
         if (!played) await sheetOut('flipout'); nextAnim = 'flipin'; Sound.play('flip');
         const s2 = sheet(`<div class="card">${evr}<div class="kind">${lbl}</div><p class="res">${esc(r.msg || 'Karar uygulandı. Sonuçlarını zamanla göreceğiz.')}</p>${chips(r.delta)}${r.pending ? '<p class="hint">Bu kararın gecikmeli bir etkisi olabilir…</p>' : ''}<button class="btn wide" id="cont">${G.over ? 'Tarih Kitabını Aç' : 'Devam'}</button></div>`, 'card', false, UCK[c.kind]);
