@@ -832,6 +832,8 @@ body.calm #splash .fxl,body.calm #splash .pulse{display:none}
 .pimg{display:inline-block;position:relative;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--paper3),var(--paper) 72%);box-shadow:inset 0 0 0 1.5px rgba(212,175,106,.55),0 2px 4px rgba(0,0,0,.25);vertical-align:middle}
 .pimg img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%;display:block}
 .pimg .pm{position:absolute;right:-3px;bottom:-3px;font-style:normal;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.playskip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:9px 18px;font:700 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--plum);background:rgba(20,33,61,.55);backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(212,175,106,.5);animation:lnIn .5s ease-out}
+#panel.playing{pointer-events:none}
 /* v3.19 readability pass — driven by tools/visual_audit.mjs (min 12px text, ≥44px taps, WCAG contrast) */
 :root body .bl{font-size:12.5px}
 :root body .bl .lv,:root body .bl .ic{font-size:12px}
@@ -2386,7 +2388,7 @@ const World = (() => {
   }
 
   function housePos() { const vis = W.houses.items.filter(h => h.v > .9); const h = vis[Math.floor(Math.random() * vis.length)]; if (!h || W.folded) return null; const s = screenOf(new THREE.Vector3(h.x, GROUND + .95 * h.s, h.z)); return s.behind ? null : s; }
-  const api = { init, weather, housePos, setLabels, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, MONU, monuments: () => Object.keys(W.monu), MARKS, MARK_ICON, landmark, onTap: null, onMonument: null, onLandmark: null };
+  const api = { init, weather, housePos, setLabels, setQuality, quality: () => ({ mode: Q.mode, level: Q.level, fps: Q.lastFps }), onQuality: null, setCountry, sync, pick, highlight, setCoins, clearCoins, pulse, floatAt, fx, shake, projectile, duelResult, fireworks, coup, focusHome, focusRival, frame, fold, unfold, setEvening, screenPos, construct, monument, look, endLook, tourOrder, stats, crowd: m => setCrowd(m), MONU, monuments: () => Object.keys(W.monu), MARKS, MARK_ICON, landmark, onTap: null, onMonument: null, onLandmark: null };
   return api;
 })();
 
@@ -2670,7 +2672,7 @@ const Game = (() => {
         <div class="perks">${Sim.PERKS.map(p => { const ok = meta.legacy >= p.need; return `<button class="perk ${ok ? '' : 'locked'} ${p.id === selPerk ? 'sel' : ''}" data-id="${p.id}" ${ok ? '' : 'disabled'}><b>${p.n}</b><small>${ok ? p.d : `🔒 ${p.need} miras puanı`}</small></button>`; }).join('')}</div>
       </details>
       <div class="tstats"><span><b>${meta.best}</b>en iyi skor</span><span><b>${meta.runs}</b>görev</span><span><b>${meta.legacy}</b>miras puanı</span></div>
-      <p class="foot">bir açılır kitap · sürüm 3.21</p></div>`;
+      <p class="foot">bir açılır kitap · sürüm 3.22</p></div>`;
     const inp = $('#seed'); const upd = () => { const c = selLand ? Sim.LANDS[selLand] : Sim.preview(inp.value.trim() || 'X'); $('#prev').textContent = 'Yeni ülke: ' + c.full; const cs = $('#csum'); if (cs) cs.textContent = `${selLand ? Sim.LANDS[selLand].icon + ' ' + Sim.LANDS[selLand].name : '🎲 ' + c.core} · ${(Sim.PERKS.find(p => p.id === selPerk) || {}).n || ''}`; };
     const landInfo = (show, lid = selLand) => { const L = Sim.LANDS[lid || 'anadolu']; $('#landInfo').innerHTML = show && lid ? `<div class="ruh"><b>${L.icon} ${L.spirit}</b>${L.traits.map(([i, n, d]) => `<div><span>${i}</span><span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div>` : ''; };
     el.ov.querySelectorAll('.land').forEach(b => b.onclick = () => { const l = b.dataset.land || null; if (l && !landOk(l)) { Sound.init(); Sound.play('bad'); landInfo(true, l); const L = Sim.LANDS[l]; toast(L.ach ? `${L.name}, "${L.achName}" başarımıyla açılır.` : `${L.name} ${L.need} miras puanında açılır. Önce birkaç kurgusal ülke yönet!`, 3200); return; } selLand = l; setTheme(l); el.ov.querySelectorAll('.land').forEach(x => x.classList.toggle('sel', x === b)); landInfo(!!l); upd(); Sound.init(); Sound.play(l ? 'good' : 'click'); });
@@ -2729,6 +2731,31 @@ const Game = (() => {
   }
 
   async function eventPhase(cards) { setPhase(0); World.frame('event'); World.weather(null); for (const c of cards) { if (G.over) return; await showCard(c); } }
+  // ---- Outcome scene: after a choice the island plays what happened (weather, building, crowd, fireworks) ----
+  const PLAY_WX = { sel: 'rain', firtina: 'storm', denizsev: 'rain', deprem: 'quake', kumfirt: 'sand', kurak: 'heat', gunes: 'heat', orman: 'heat', enerji: 'snow', buzdolabi: 'snow' };
+  const PLAY_PARTY = ['festival', 'bayram', 'halay', 'mercan', 'futbol', 'dugun', 'sarki', 'yarisma', 'deve', 'gures', 'mehter', 'kulup'];
+  const BUILD_RE = /(yap|kur|inşa|dik|aç|başlat|yenile)[a-zığüşöç]*\b/i;
+  let playSkip = null;
+  async function playOutcome(c, o, r) {
+    const d = r.delta || {}, keys = Object.keys(d).filter(k => KB[k] && Math.abs(d[k]) >= .5).sort((a, b) => Math.abs(d[b]) - Math.abs(d[a]));
+    if (REDUCED || !el.ov.hidden) { react(d, 150); return false; }
+    const main = keys.length ? KB[keys[0]] : 'palace', wx = PLAY_WX[c.id], party = PLAY_PARTY.includes(c.id) && (r.good !== false), build = BUILD_RE.test((o && o.l) || '');
+    await sheetOut(); el.panel.classList.add('playing');
+    const tip = document.createElement('button'); tip.id = 'playSkip'; tip.className = 'playskip'; tip.textContent = 'Dokun · geç'; document.body.appendChild(tip);
+    let skipped = false; const skip = new Promise(res => { playSkip = () => { skipped = true; res(); }; tip.onclick = playSkip; });
+    const step = ms => Promise.race([wait(ms), skip]);
+    World.look(main); await step(450);
+    if (!skipped && wx) { World.weather(wx); Sound.play(wx === 'quake' ? 'boom' : 'fwip'); }
+    if (!skipped && build) { World.construct(main); Sound.play('stamp'); }
+    if (!skipped) react(d, 0);
+    if (!skipped && (d.appr || 0) >= 3) World.crowd('party'); else if (!skipped && (d.appr || 0) <= -3) World.crowd('protest');
+    if (!skipped && (party || r.good === true)) setTimeout(() => !skipped && World.fireworks(party ? 4 : 2), 350);
+    if (!skipped && r.good === false) { World.shake(.5); World.fx('dark', main); }
+    await step(wx || build ? 2300 : 1500);
+    if (wx) setTimeout(() => World.weather(null), skipped ? 0 : 700);
+    tip.remove(); playSkip = null; el.panel.classList.remove('playing'); World.endLook();
+    return true;
+  }
   function showCard(c) {
     return new Promise(async res => {
       await sheetOut(); Sound.play('card'); if (c.wx) World.weather(c.wx);
@@ -2747,11 +2774,11 @@ const Game = (() => {
         const st = document.createElement('div'); st.className = 'mstamp'; st.textContent = c.kind === 'news' ? 'Görüldü' : c.kind === 'coup' ? 'Emir verildi!' : 'Onaylandı!'; s.appendChild(st);
         if (REC) REC.c.push(+b.dataset.i); buzz(12); const r = Sim.choose(G, c, +b.dataset.i); saveRun(); renderHUD(c.kind !== 'news'); await wait(480);
         if (c.kind === 'news') { res(); return; }
-        World.sync(G); react(r.delta, 150);
         if (r.good === true) Sound.play('good'); else if (r.good === false) Sound.play('bad');
+        const played = await playOutcome(c, c.opts[+b.dataset.i], r); World.sync(G);
         if (c.kind === 'coup') Sound.setMood('calm');
         const lbl = r.good === true ? 'Şans yüzüne güldü' : r.good === false ? 'Eyvah' : 'Karar verildi';
-        await sheetOut('flipout'); nextAnim = 'flipin'; Sound.play('flip');
+        if (!played) await sheetOut('flipout'); nextAnim = 'flipin'; Sound.play('flip');
         const s2 = sheet(`<div class="card">${evr}<div class="kind">${lbl}</div><p class="res">${esc(r.msg || 'Karar uygulandı. Sonuçlarını zamanla göreceğiz.')}</p>${chips(r.delta)}${r.pending ? '<p class="hint">Bu kararın gecikmeli bir etkisi olabilir…</p>' : ''}<button class="btn wide" id="cont">${G.over ? 'Tarih Kitabını Aç' : 'Devam'}</button></div>`, 'card', false, UCK[c.kind]);
         flyChips(s2).then(() => renderHUD()); $('#cont', s2).onclick = () => { Sound.play('click'); res(); };
       });
