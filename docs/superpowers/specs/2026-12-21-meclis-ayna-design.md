@@ -142,7 +142,7 @@ indirimi hızlı büyüme ama gecikmeli eşitsizlik ve emekli/işçi kaybı; ort
 
 ## Benim kararlarım (önerildi, itiraz gelmedi)
 
-- Yasalar kalıcı ve birikir; bazı etkiler gecikmeli.
+- Yasalar kalıcı ve birikir; bazı etkiler gecikmeli. (Kullanıcı onayladı: her tur etki ederler.)
 - Meclis her çift turda.
 - Ton hiciv; Ayna'da puanın yanında kalır, puan kaldırılmaz.
 - Gerçek dünya bağlantısı küçük kütüphaneden parça eşleşmesiyle seçilir.
@@ -166,6 +166,20 @@ indirimi hızlı büyüme ama gecikmeli eşitsizlik ve emekli/işçi kaybı; ort
   ilerler (mevcut kağıt bina ve emoji yüzler), görseller paralel iş olarak eklenir; kritik yolda değil.
 - **Seçim turunda sıra:** Meclis seçimden önce gelir; reddedilen yasanın bedeli seçimi etkiler
   (bilinçli gerilim). Denge botu bunu da ölçer.
+
+## Yasaların sürekli etkisi (kullanıcı kararı: her tur etki eder)
+
+- Her parça anlık ve gecikmeli etkilerine ek olarak bir **tur başı etkisi** taşır (küçük gelir/bedel,
+  güç ve grup kayması). Yasanın tur başı etkisi üç parçasının toplamıdır.
+- `beginTurn` gelir hesabından sonra yürürlükteki tüm yasaların tur başı etkilerini uygular
+  (deterministik, rng'siz). Etkiler sessizdir; yalnızca belirgin eşik aşımları (bir grup < 25,
+  hazine eksi) haber kartı olarak görünür.
+- Benim kararım: aynı anda en fazla **4 yürürlükte yasa**. Dolu iken yeni yasa sunmak için Meclis
+  ekranında birini yürürlükten kaldırmak gerekir (kaldırma da bir seçimdir, ilgili gruplar tepki verir).
+- Ayna, yürürlükte kalmış ve kaldırılmış yasaların tamamını okur; düzen adı yürürlükteki yasalardan,
+  geçmiş bölümü hepsinden üretilir.
+- Denge: tur başı etkiler küçük tutulur (bir yasa tek başına turda en fazla ±1 hazine, ±2 güç,
+  ±3 grup memnuniyeti); birikim 4 yasada anlamlı hale gelir.
 
 ## Ölçüm ve test
 
